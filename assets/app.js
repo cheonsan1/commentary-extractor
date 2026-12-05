@@ -343,7 +343,9 @@
 
   function chapterLabel(c) {
     if (c.n === 0) return '서론';
-    if (c.label && /[가-힣]/.test(c.label) === false && c.label.indexOf(' ') > 0) return c.label;
+    /* "CHAPTER 2 40 Chapter 2" 처럼 목차 줄이 붙어 온 이름은 장 번호만 쓴다 */
+    if (c.label && /^(chapter|chap\.?)\s*\d/i.test(c.label)) return c.n ? c.n + '장' : '서론';
+    if (c.label && !/[가-힣]/.test(c.label) && c.label.indexOf(' ') > 0 && c.label.length < 46) return c.label;
     return (c.n ? c.n + '장' : '서론');
   }
 

@@ -333,6 +333,24 @@ var CE = (function () {
     return list;
   }
 
+  /* 본문 머리글에서 '책 N장' 만 깔끔하게 남긴다 (예: "Philippians 1:1-6 1. Paulus ...") */
+  function cleanChapterLabel(line, bookId, n) {
+    var en = BOOK_BY_ID[bookId] ? BOOK_BY_ID[bookId][2] : null;
+    if (en) {
+      var names = [en];
+      if (/s$/.test(en)) names.push(en.replace(/s$/, ''));
+      else names.push(en + 's');
+      if (en === 'Psalms') names.push('Psalm');
+      for (var i = 0; i < names.length; i++) {
+        var re = new RegExp('^' + names[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
+          '\\s+' + n + '(:[0-9]+(\\s*[-–]\\s*[0-9]+)?)?', 'i');
+        var m = re.exec(line);
+        if (m) return m[0].replace(/\s+/g, ' ');
+      }
+    }
+    return line.length > 40 ? line.slice(0, 40) : line;
+  }
+
   /* 목차가 없을 때: 페이지 텍스트에서 장 머리글 찾기
      pages: [{page, text}] → indexFromOutline 과 같은 모양 */
   function indexFromText(pages) {
@@ -378,7 +396,7 @@ var CE = (function () {
         if (n > canon) continue;
         if (!b.seen[n]) {
           b.seen[n] = 1;
-          b.chapters.push({ n: n, label: ln.length > 40 ? ln.slice(0, 40) : ln, start: pages[i].page });
+          b.chapters.push({ n: n, label: cleanChapterLabel(ln, bookId, n), start: pages[i].page });
         }
         break;
       }

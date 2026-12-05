@@ -653,6 +653,8 @@
 
   function renderChapters(bookNameText, meta, chapters) {
     var cur = S.commentary ? cName(S.commentary) : t('uploadedPdf');
+    var pv = $('preview');
+    if (pv) { pv.hidden = true; pv.innerHTML = ''; }
     setHeader(bookNameText, cur + ' · ' + t('chCount', { n: chapters.length }));
     var head = $('chapterHead');
     head.innerHTML = '';

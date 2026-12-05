@@ -393,7 +393,45 @@ def main():
         if "Commentary_Habakkuk_Ch1-2.md" not in ui(ctx2, "fileNameHint"):
             print("  !! english upload filename wrong"); ok = False
 
-    # ----------------------------------------------- 11) 한국어 모드 회귀
+    # ------------------- 12) 4개 시나리오 × 3형식(.md/.docx/.doc) 한글 0자
+    cases = [
+        ("calvin", "exodus", "Exodus", 2, 2, "Exodus Chapter 3", "Calvin_Exodus_Ch3"),
+        ("calvin", "philippians", "Philippians", 0, 0, "Philippians Chapter 1", "Calvin_Philippians_Ch1"),
+        ("kd", "genesis", "Genesis", 1, 1, "Genesis Chapter 1", "Keil-Delitzsch_Genesis_Ch1"),
+        ("mh", "john", "John", 0, 0, "John Chapter 1", "Matthew_Henry_John_Ch1"),
+    ]
+    fmts = [(0, "md"), (1, "docx"), (2, "doc")]
+    for cid, book, en_name, a, b, heading, fname_base in cases:
+        home(ctx2)
+        feed(ctx2, cid, book)
+        card = {"calvin": 0, "kd": 1, "mh": 2}[cid]
+        ctx2.eval("document.getElementById('commentaryList').children[%d].click()" % card)
+        flush(ctx2)
+        pick_book(ctx2, en_name)
+        flush(ctx2)
+        for fi, ext in fmts:
+            set_range(ctx2, a, b)
+            set_mode(ctx2, fi, 0)
+            raw = download(ctx2)
+            if raw is None:
+                print("  !! [%s %s .%s] download failed" % (cid, book, ext)); ok = False
+                continue
+            if ext == "docx":
+                body = docx_xml(raw)
+                open(os.path.join(OUT, "en_%s_%s_1.docx" % (cid, book)), "wb").write(raw)
+            else:
+                body = raw.decode("utf-8-sig")
+                open(os.path.join(OUT, "en_%s_%s_1.%s" % (cid, book, ext)), "w", encoding="utf-8").write(body)
+            hangul = len(HANGUL.findall(body))
+            hint = ui(ctx2, "fileNameHint")
+            has_head = heading in body
+            has_name = (fname_base + "." + ext) in hint
+            print("[%s %s .%s] 한글 %d자 | 장 제목 %s | 파일명 %s" %
+                  (cid, book, ext, hangul, "O" if has_head else "X", hint.split(" · ")[0]))
+            if hangul or not has_head or not has_name:
+                print("  !! [%s %s .%s] hangul/heading/filename check failed" % (cid, book, ext)); ok = False
+
+    # ----------------------------------------------- 13) 한국어 모드 회귀
     ctx3 = build_ctx()
     flush(ctx3)
     feed(ctx3, "calvin", "genesis")

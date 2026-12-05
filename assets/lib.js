@@ -171,6 +171,123 @@ var CE = (function () {
   KO_MAP['요한계시록'] = 'revelation';
   KO_MAP['계시록'] = 'revelation';
 
+  /* ------------------------------------------------ 영문 표기(영어 모드) */
+  /* 한글 책 이름·약자 → 영문 책 이름. 영어 모드 추출물에 한글이 남지 않게 치환한다. */
+  var KO_TO_EN = {};
+  for (var ke = 0; ke < BIBLE.length; ke++) {
+    KO_TO_EN[BIBLE[ke][1]] = BIBLE[ke][2];
+    KO_TO_EN[BIBLE[ke][3]] = BIBLE[ke][2];
+  }
+  KO_TO_EN['시편'] = 'Psalms';
+  KO_TO_EN['아가서'] = 'Song of Solomon';
+  KO_TO_EN['요한계시록'] = 'Revelation';
+  KO_TO_EN['계시록'] = 'Revelation';
+  var KO_KEYS = Object.keys(KO_TO_EN).sort(function (a, b) { return b.length - a.length; });
+
+  function hasKorean(s) { return /[가-힣]/.test(String(s === null || s === undefined ? '' : s)); }
+
+  /* 한글 책 이름을 영문 책 이름으로 (+ "3장" → "Ch. 3", "서론" → "Introduction") */
+  function toEnglish(s) {
+    if (s === null || s === undefined) return s;
+    var t = String(s);
+    if (!hasKorean(t)) return t;
+    for (var i = 0; i < KO_KEYS.length; i++) {
+      var ko = KO_KEYS[i];
+      if (t.indexOf(ko) >= 0) t = t.split(ko).join(KO_TO_EN[ko]);
+    }
+    t = t.replace(/제?\s*([0-9]+)\s*장/g, 'Ch. $1');
+    t = t.split('서론').join('Introduction');
+    return t;
+  }
+
+  /* -------------------------------------------------------- 언어 문자열 */
+  var STR = {
+    ko: {
+      author: '저자', publisher: '출판', edition: '판본', firstPublished: '초판',
+      publicationHistory: '간행', printBasis: '저본', electronicEdition: '전자본',
+      sourceUrl: '원문', copyright: '저작권', terms: '이용 조건', scope: '인용 범위',
+      downloaded: '내려받은 날', commentary: '주석', range: '범위', source: '출처',
+      frontHeading: '원본 표지·저작권 (PDF 앞부분',
+      intro: '서론', chapter: '장'
+    },
+    en: {
+      author: 'Author', publisher: 'Publisher', edition: 'Edition',
+      firstPublished: 'First published', publicationHistory: 'Publication history',
+      printBasis: 'Print basis', electronicEdition: 'Electronic Edition',
+      sourceUrl: 'Source', copyright: 'Copyright', terms: 'Terms of Use',
+      scope: 'Extracted Scope', downloaded: 'Downloaded', commentary: 'Commentary',
+      range: 'Scope', source: 'Source',
+      frontHeading: 'Original title & copyright pages (PDF front matter',
+      intro: 'Introduction', chapter: 'Chapter'
+    }
+  };
+
+  function langOf(meta) { return (meta && meta.lang === 'en') ? 'en' : 'ko'; }
+  function strings(lang) { return STR[lang === 'en' ? 'en' : 'ko']; }
+
+  /* 영어 모드에서 쓰는 내장 주석 3종의 영문 이름·소개·표지 서지 */
+  var COMMENTARY_EN = {
+    calvin: {
+      name: "Calvin's Commentaries",
+      full: "Calvin's Commentaries (complete, Calvin Translation Society edition)",
+      note: 'Extracted from the complete 45-volume set. Exodus–Deuteronomy are taken from the Harmony of the Law, and Matthew–Luke from the Harmony of the Gospels.',
+      source: '01.Calvins Commentaries - Complete (John Calvin) allvols.pdf · 16,461 pages',
+      short: 'Calvin',
+      cover: {
+        title: "Calvin's Commentaries",
+        subtitle: 'Complete — from the Calvin Translation Society edition',
+        author: 'John Calvin (1509–1564)',
+        publisher: 'Grand Rapids, MI: Christian Classics Ethereal Library',
+        edition: 'Calvin Translation Society English edition',
+        source: 'Christian Classics Ethereal Library (ccel.org) · 45 volumes, 16,461 pages',
+        url: 'https://www.ccel.org/ccel/calvin',
+        rights: 'Copyright Christian Classics Ethereal Library',
+        terms: 'This PDF file is copyrighted by the Christian Classics Ethereal Library. It may be freely copied for non-commercial purposes as long as it is not modified. All other rights are reserved. Written permission is required for commercial use.',
+        note: 'The text is the English of the CCEL electronic edition (calcom01–45), unchanged. The original is Calvin’s Latin commentary as translated by the Calvin Translation Society.'
+      }
+    },
+    kd: {
+      name: 'Keil & Delitzsch Commentary on the Old Testament',
+      full: 'Keil & Delitzsch Commentary on the Old Testament',
+      note: 'All 39 books of the Old Testament. Each book’s Introduction is included as “Introduction”.',
+      source: '02.Commentary-on-the-Old-Testament (Keil & Delitzsch).pdf · 11,702 pages',
+      short: 'Keil-Delitzsch',
+      cover: {
+        title: 'Commentary on the Old Testament',
+        subtitle: 'All 39 books of the Old Testament',
+        author: 'C. F. Keil and Franz Delitzsch',
+        publisher: 'English translation of the 19th-century German original — this PDF carries no publisher or copyright notice',
+        edition: 'English translation (late 19th century)',
+        source: '02.Commentary-on-the-Old-Testament (Keil & Delitzsch).pdf · 11,702 pages',
+        url: '',
+        rights: 'Public Domain',
+        terms: 'Keil and Delitzsch’s commentary on the Old Testament was published in the 19th century, and its copyright has expired; it is in the public domain. This PDF has no separate copyright page.',
+        note: 'Original title page: “Commentary on the Old Testament — C. F. Keil and Franz Delitzsch” (PDF p. 2). Authors: Carl Friedrich Keil (1807–1888), Franz Delitzsch (1813–1890).'
+      }
+    },
+    mh: {
+      name: "Matthew Henry's Commentary on the Whole Bible",
+      full: "Matthew Henry's Commentary on the Whole Bible (unabridged)",
+      note: 'All 66 books of the Old and New Testaments.',
+      source: "03.Unabridged-Matthew-Henry's Commentary (Matthew Henry).pdf",
+      short: 'Matthew Henry',
+      cover: {
+        title: "Unabridged Matthew Henry's Commentary on the Whole Bible",
+        subtitle: 'All 66 books of the Old and New Testaments',
+        author: 'Matthew Henry (1662–1714)',
+        publisher: 'Public Domain — original published 1706–1721',
+        edition: 'Unabridged',
+        source: "03.Unabridged-Matthew-Henry's Commentary (Matthew Henry).pdf · 66 books",
+        url: '',
+        rights: 'Public Domain',
+        terms: 'Based on Matthew Henry’s (1662–1714) “An Exposition of the Old and New Testament” (1706–1721), this work is in the public domain. It may be quoted and distributed without copyright restriction.',
+        note: 'Original title page: “MATTHEW HENRY’S COMPLETE COMMENTARY ON THE WHOLE BIBLE” (36.Matthew-Henrys-Philippians PDF p. 2).'
+      }
+    }
+  };
+
+  function commentaryEn(id) { return COMMENTARY_EN[id] || null; }
+
   var ROMAN = { i: 1, v: 4, x: 9, l: 50, c: 100, d: 500, m: 1000 };
 
   function romanToInt(s) {
@@ -536,25 +653,26 @@ var CE = (function () {
        source, url, rights, terms, note, range, created,
        front, frontPages   // 직접 올린 PDF 에서 읽은 앞부분 원문(선택)
      } */
-  function coverFields(cv) {
+  function coverFields(cv, lang) {
+    var L = strings(lang);
     var out = [];
     function add(label, value) {
       if (value === null || value === undefined) return;
       var v = String(value).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
       if (v) out.push([label, v]);
     }
-    add('저자', cv.author);
-    add('출판', cv.publisher);
-    add('판본', cv.edition);
-    add('초판', cv.firstPublished);
-    add('간행', cv.publicationHistory);
-    add('저본', cv.printBasis);
-    add('전자본', cv.source);
-    add('원문', cv.url);
-    add('저작권', cv.rights);
-    add('이용 조건', cv.terms);
-    add('인용 범위', cv.range);
-    add('내려받은 날', cv.created);
+    add(L.author, cv.author);
+    add(L.publisher, cv.publisher);
+    add(L.edition, cv.edition);
+    add(L.firstPublished, cv.firstPublished);
+    add(L.publicationHistory, cv.publicationHistory);
+    add(L.printBasis, cv.printBasis);
+    add(L.electronicEdition, cv.source);
+    add(L.sourceUrl, cv.url);
+    add(L.copyright, cv.rights);
+    add(L.terms, cv.terms);
+    add(L.scope, cv.range);
+    add(L.downloaded, cv.created);
     return out;
   }
 
@@ -563,18 +681,19 @@ var CE = (function () {
   }
 
   /* Markdown 표지 블록(줄 배열). 끝에 구분선 --- 을 붙인다. */
-  function coverMarkdown(cv) {
+  function coverMarkdown(cv, lang) {
     var L = [];
     if (!cv) return L;
-    L.push('# ' + coverTitle(cv));
+    var S = strings(lang);
+    L.push('# ' + (lang === 'en' ? toEnglish(coverTitle(cv)) : coverTitle(cv)));
     L.push('');
-    if (cv.subtitle) { L.push('**' + cv.subtitle + '**'); L.push(''); }
-    var f = coverFields(cv);
+    if (cv.subtitle) { L.push('**' + (lang === 'en' ? toEnglish(cv.subtitle) : cv.subtitle) + '**'); L.push(''); }
+    var f = coverFields(cv, lang);
     for (var i = 0; i < f.length; i++) L.push('- ' + f[i][0] + ': ' + f[i][1]);
-    if (cv.note) { L.push(''); L.push('> ' + cv.note); }
+    if (cv.note) { L.push(''); L.push('> ' + (lang === 'en' ? toEnglish(cv.note) : cv.note)); }
     if (cv.front) {
       L.push('');
-      L.push('### 원본 표지·저작권 (PDF 앞부분' + (cv.frontPages ? ' · ' + cv.frontPages : '') + ')');
+      L.push('### ' + S.frontHeading + (cv.frontPages ? ' · ' + cv.frontPages : '') + ')');
       L.push('');
       L.push(String(cv.front).replace(/\s+$/g, ''));
       if (cv.frontNote) { L.push(''); L.push('> ' + cv.frontNote); }
@@ -588,30 +707,32 @@ var CE = (function () {
   function escapeMd(s) { return String(s); }
 
   function renderMarkdown(meta, chapters) {
+    var lang = langOf(meta), S = strings(lang);
+    function loc(s) { return lang === 'en' ? toEnglish(s) : s; }
     var L = [];
     if (meta.cover) {
-      L = L.concat(coverMarkdown(meta.cover));
+      L = L.concat(coverMarkdown(meta.cover, lang));
       L.push('');
     } else {
-      L.push('# ' + meta.title);
+      L.push('# ' + loc(meta.title));
       L.push('');
-      if (meta.subtitle) { L.push('> ' + meta.subtitle); L.push(''); }
-      L.push('- 주석: ' + meta.commentary);
-      if (meta.book) L.push('- 범위: ' + meta.book);
-      L.push('- 출처: ' + meta.source);
-      L.push('- 내려받은 날: ' + meta.created);
+      if (meta.subtitle) { L.push('> ' + loc(meta.subtitle)); L.push(''); }
+      L.push('- ' + S.commentary + ': ' + loc(meta.commentary));
+      if (meta.book) L.push('- ' + S.range + ': ' + loc(meta.book));
+      L.push('- ' + S.source + ': ' + loc(meta.source));
+      L.push('- ' + S.downloaded + ': ' + meta.created);
       L.push('');
       L.push('---');
       L.push('');
     }
     for (var i = 0; i < chapters.length; i++) {
       var ch = chapters[i];
-      L.push('## ' + ch.heading);
+      L.push('## ' + loc(ch.heading));
       L.push('');
       var blocks = ch.blocks || [];
       for (var b = 0; b < blocks.length; b++) {
-        if (blocks[b].type === 'h3') { L.push('### ' + blocks[b].text); L.push(''); }
-        else { L.push(blocks[b].text); L.push(''); }
+        if (blocks[b].type === 'h3') { L.push('### ' + loc(blocks[b].text)); L.push(''); }
+        else { L.push(loc(blocks[b].text)); L.push(''); }
       }
       if (i < chapters.length - 1) { L.push('---'); L.push(''); }
     }
@@ -619,20 +740,25 @@ var CE = (function () {
   }
 
   function chapterMarkdown(meta, ch) {
+    var lang = langOf(meta), S = strings(lang);
+    function loc(s) { return lang === 'en' ? toEnglish(s) : s; }
     var L = [];
     if (meta.cover) {
-      L = L.concat(coverMarkdown(meta.cover));
+      L = L.concat(coverMarkdown(meta.cover, lang));
       L.push('');
     } else {
-      L.push('# ' + meta.title);
+      L.push('# ' + loc(meta.title));
       L.push('');
-      L.push('> ' + meta.commentary + ' · 출처: ' + meta.source);
+      L.push('> ' + loc(meta.commentary) + ' · ' + S.source + ': ' + loc(meta.source));
       L.push('');
     }
-    if (meta.title.indexOf(ch.heading) < 0) { L.push('## ' + ch.heading); L.push(''); }
+    if (meta.title.indexOf(ch.heading) < 0 && loc(meta.title).indexOf(ch.heading) < 0) {
+      L.push('## ' + loc(ch.heading));
+      L.push('');
+    }
     for (var b = 0; b < (ch.blocks || []).length; b++) {
-      if (ch.blocks[b].type === 'h3') { L.push('### ' + ch.blocks[b].text); L.push(''); }
-      else { L.push(ch.blocks[b].text); L.push(''); }
+      if (ch.blocks[b].type === 'h3') { L.push('### ' + loc(ch.blocks[b].text)); L.push(''); }
+      else { L.push(loc(ch.blocks[b].text)); L.push(''); }
     }
     return L.join('\n');
   }
@@ -643,12 +769,14 @@ var CE = (function () {
   }
 
   /* .doc(HTML) 표지 블록 + 페이지 나눔 */
-  function coverHtml(cv) {
+  function coverHtml(cv, lang) {
+    var S = strings(lang);
+    function loc(s) { return lang === 'en' ? toEnglish(s) : s; }
     var H = [];
     H.push('<div class="cover">');
-    H.push('<p class="ctitle">' + escapeHtml(coverTitle(cv)) + '</p>');
-    if (cv.subtitle) H.push('<p class="csub">' + escapeHtml(cv.subtitle) + '</p>');
-    var f = coverFields(cv);
+    H.push('<p class="ctitle">' + escapeHtml(loc(coverTitle(cv))) + '</p>');
+    if (cv.subtitle) H.push('<p class="csub">' + escapeHtml(loc(cv.subtitle)) + '</p>');
+    var f = coverFields(cv, lang);
     if (f.length) {
       H.push('<table class="cmeta">');
       for (var i = 0; i < f.length; i++) {
@@ -657,10 +785,10 @@ var CE = (function () {
       }
       H.push('</table>');
     }
-    if (cv.note) H.push('<p class="cnote">' + escapeHtml(cv.note) + '</p>');
+    if (cv.note) H.push('<p class="cnote">' + escapeHtml(loc(cv.note)) + '</p>');
     if (cv.front) {
       H.push('<div class="cfront">');
-      H.push('<h3>원본 표지·저작권 (PDF 앞부분' + (cv.frontPages ? ' · ' + escapeHtml(cv.frontPages) : '') + ')</h3>');
+      H.push('<h3>' + escapeHtml(S.frontHeading + (cv.frontPages ? ' · ' + cv.frontPages : '') + ')') + '</h3>');
       var paras = String(cv.front).split(/\n{2,}/);
       for (var p = 0; p < paras.length; p++) {
         var t = paras[p].replace(/\s+$/, '');
@@ -675,8 +803,13 @@ var CE = (function () {
   }
 
   function renderDocHtml(meta, chapters) {
+    var lang = langOf(meta), S = strings(lang);
+    function loc(s) { return lang === 'en' ? toEnglish(s) : s; }
+    var fontFamily = lang === 'en' ?
+      'Georgia,"Times New Roman",serif' :
+      '"Malgun Gothic","맑은 고딕",AppleSDGothicNeo,"Times New Roman",serif';
     var css =
-      'body{font-family:"Malgun Gothic","맑은 고딕",AppleSDGothicNeo,"Times New Roman",serif;font-size:10.5pt;line-height:165%;color:#111}' +
+      'body{font-family:' + fontFamily + ';font-size:10.5pt;line-height:165%;color:#111}' +
       'h1{font-size:19pt;margin:0 0 6pt 0}' +
       'h2{font-size:14pt;margin:18pt 0 6pt 0;border-bottom:0.5pt solid #999;padding-bottom:3pt}' +
       'h3{font-size:11pt;margin:12pt 0 4pt 0;color:#333}' +
@@ -700,20 +833,20 @@ var CE = (function () {
     H.push('<title>' + escapeHtml(meta.title) + '</title>');
     H.push('<style>' + css + '</style></head><body>');
     if (meta.cover) {
-      H = H.concat(coverHtml(meta.cover));
+      H = H.concat(coverHtml(meta.cover, lang));
     } else {
-      H.push('<h1>' + escapeHtml(meta.title) + '</h1>');
-      H.push('<div class="lead"><p class="meta">주석: ' + escapeHtml(meta.commentary) + '</p>');
-      if (meta.book) H.push('<p class="meta">범위: ' + escapeHtml(meta.book) + '</p>');
-      H.push('<p class="meta">출처: ' + escapeHtml(meta.source) + '</p>');
-      H.push('<p class="meta">내려받은 날: ' + escapeHtml(meta.created) + '</p></div>');
+      H.push('<h1>' + escapeHtml(loc(meta.title)) + '</h1>');
+      H.push('<div class="lead"><p class="meta">' + S.commentary + ': ' + escapeHtml(loc(meta.commentary)) + '</p>');
+      if (meta.book) H.push('<p class="meta">' + S.range + ': ' + escapeHtml(loc(meta.book)) + '</p>');
+      H.push('<p class="meta">' + S.source + ': ' + escapeHtml(loc(meta.source)) + '</p>');
+      H.push('<p class="meta">' + S.downloaded + ': ' + escapeHtml(meta.created) + '</p></div>');
     }
     for (var i = 0; i < chapters.length; i++) {
-      H.push('<h2>' + escapeHtml(chapters[i].heading) + '</h2>');
+      H.push('<h2>' + escapeHtml(loc(chapters[i].heading)) + '</h2>');
       var blocks = chapters[i].blocks || [];
       for (var b = 0; b < blocks.length; b++) {
-        if (blocks[b].type === 'h3') H.push('<h3>' + escapeHtml(blocks[b].text) + '</h3>');
-        else H.push('<p>' + escapeHtml(blocks[b].text).replace(/\n/g, '<br>') + '</p>');
+        if (blocks[b].type === 'h3') H.push('<h3>' + escapeHtml(loc(blocks[b].text)) + '</h3>');
+        else H.push('<p>' + escapeHtml(loc(blocks[b].text)).replace(/\n/g, '<br>') + '</p>');
       }
     }
     H.push('</body></html>');
@@ -772,16 +905,18 @@ var CE = (function () {
   var PAGE_BREAK = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
 
   /* .docx 표지 블록 — 끝에 페이지 나눔을 붙인다 */
-  function coverDocxParts(cv) {
+  function coverDocxParts(cv, lang) {
+    var S = strings(lang);
+    function loc(s) { return lang === 'en' ? toEnglish(s) : s; }
     var body = [];
     body.push(wp('', { after: 0, line: 240 }));
-    body.push(wp(coverTitle(cv), { align: 'center', bold: true, size: 44, color: '1F3864', after: 120, line: 320 }));
-    if (cv.subtitle) body.push(wp(cv.subtitle, { align: 'center', size: 22, color: '555555', after: 280 }));
-    var f = coverFields(cv);
+    body.push(wp(loc(coverTitle(cv)), { align: 'center', bold: true, size: 44, color: '1F3864', after: 120, line: 320 }));
+    if (cv.subtitle) body.push(wp(loc(cv.subtitle), { align: 'center', size: 22, color: '555555', after: 280 }));
+    var f = coverFields(cv, lang);
     for (var i = 0; i < f.length; i++) body.push(wpKV(f[i][0], f[i][1], { indent: 900 }));
-    if (cv.note) body.push(wp(cv.note, { size: 18, italic: true, color: '666666', before: 200, after: 80, indent: 900 }));
+    if (cv.note) body.push(wp(loc(cv.note), { size: 18, italic: true, color: '666666', before: 200, after: 80, indent: 900 }));
     if (cv.front) {
-      body.push(wp('원본 표지·저작권 (PDF 앞부분' + (cv.frontPages ? ' · ' + cv.frontPages : '') + ')',
+      body.push(wp(S.frontHeading + (cv.frontPages ? ' · ' + cv.frontPages : '') + ')',
         { bold: true, size: 20, color: '7F6000', before: 280, after: 100 }));
       var paras = String(cv.front).split(/\n{2,}/);
       for (var p = 0; p < paras.length; p++) {
@@ -795,30 +930,32 @@ var CE = (function () {
   }
 
   function docxParts(meta, chapters) {
+    var lang = langOf(meta), S = strings(lang);
+    function loc(s) { return lang === 'en' ? toEnglish(s) : s; }
     var body = [];
     if (meta.cover) {
-      body = body.concat(coverDocxParts(meta.cover));
+      body = body.concat(coverDocxParts(meta.cover, lang));
     } else {
-      body.push(wp(meta.title, { align: 'center', bold: true, size: 36, after: 120, line: 320 }));
+      body.push(wp(loc(meta.title), { align: 'center', bold: true, size: 36, after: 120, line: 320 }));
       var metaLine = [];
-      metaLine.push('주석: ' + meta.commentary);
-      if (meta.book) metaLine.push('범위: ' + meta.book);
-      metaLine.push('출처: ' + meta.source);
-      metaLine.push('내려받은 날: ' + meta.created);
+      metaLine.push(S.commentary + ': ' + loc(meta.commentary));
+      if (meta.book) metaLine.push(S.range + ': ' + loc(meta.book));
+      metaLine.push(S.source + ': ' + loc(meta.source));
+      metaLine.push(S.downloaded + ': ' + meta.created);
       body.push(wp(metaLine.join('   |   '), { align: 'center', size: 18, color: '666666', after: 240 }));
     }
     for (var i = 0; i < chapters.length; i++) {
       var ch = chapters[i];
-      body.push(wp(ch.heading, {
+      body.push(wp(loc(ch.heading), {
         style: 'Heading1', bold: true, size: 28, color: '1F3864',
         before: i === 0 ? 120 : 360, after: 120, line: 300
       }));
       var blocks = ch.blocks || [];
       for (var b = 0; b < blocks.length; b++) {
         if (blocks[b].type === 'h3') {
-          body.push(wp(blocks[b].text, { style: 'Heading2', bold: true, size: 21, color: '7F6000', before: 160, after: 60 }));
+          body.push(wp(loc(blocks[b].text), { style: 'Heading2', bold: true, size: 21, color: '7F6000', before: 160, after: 60 }));
         } else {
-          body.push(wp(blocks[b].text, { size: 21, after: 80, line: 320, align: 'both' }));
+          body.push(wp(loc(blocks[b].text), { size: 21, after: 80, line: 320, align: 'both' }));
         }
       }
     }
@@ -966,6 +1103,13 @@ var CE = (function () {
     zipFiles: zipFiles,
     safeName: safeName,
     rangeLabel: rangeLabel,
+    STR: STR,
+    strings: strings,
+    langOf: langOf,
+    hasKorean: hasKorean,
+    toEnglish: toEnglish,
+    COMMENTARY_EN: COMMENTARY_EN,
+    commentaryEn: commentaryEn,
     coverTitle: coverTitle,
     coverFields: coverFields,
     coverMarkdown: coverMarkdown,

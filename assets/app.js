@@ -1,5 +1,7 @@
 /* ============================================================================
- * 성경 주석 범위 추출 — 화면/동작
+ * 성경 주석 범위 추출 — 화면/동작 (한국어 · English)
+ *  - 최상단 언어 토글(한국어 / English) · ?lang=en · localStorage 기억
+ *  - 영어 모드에서는 화면·파일 이름·추출물이 모두 영어로 만들어진다
  * ========================================================================== */
 (function () {
   'use strict';
@@ -7,6 +9,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var S = {
+    lang: 'ko',
     manifest: null,
     commentary: null,     /* manifest 의 주석 객체 */
     bookId: null,
@@ -25,14 +28,254 @@
 
   var DB_NAME = 'commentary-extractor';
   var DB_STORE = 'indexes';
+  var LANG_KEY = 'commentary-extractor-lang';
+
+  /* ------------------------------------------------------- 화면 문자열 */
+  var UI = {
+    ko: {
+      back: '뒤로',
+      appTitle: '성경 주석 범위 추출',
+      appSub: '주석에서 원하는 책·장만 골라 Markdown · Word로 저장합니다',
+      uploadKicker: '직접 PDF 올리기',
+      uploadName: 'PDF 주석 올리기',
+      uploadMeta: '내장 목차로 1초 만에 책·장을 인덱싱합니다',
+      footnote: '모든 문서는 이 브라우저 안에서 만들어집니다. 올린 PDF는 서버로 전송되지 않습니다.',
+      booksHint: '회색 책은 이 주석에 없는 책입니다. ‘조화’ 표시가 있는 책은 칼빈의 조화주석(율법·복음서)에서 가져온 것입니다.',
+      startLabel: '시작 장',
+      endLabel: '끝 장',
+      formatLabel: '형식',
+      modeLabel: '묶음',
+      coverLabel: '표지',
+      fmtMd: 'Markdown',
+      fmtDocx: 'Word .docx',
+      fmtDoc: 'Word .doc',
+      modeOne: '합본 1개',
+      modeEach: '장별 파일',
+      coverText: '출처(표지·저작권) 맨 앞장 포함',
+      btnDownload: '내려받기',
+      btnCopy: '복사',
+      btnPreview: '미리보기',
+      quickAll: '전체',
+      quickFirst1: '처음 1장',
+      quickFirst5: '첫 5장',
+      ot: '구약 39권',
+      nt: '신약 27권',
+      otShort: '구약',
+      ntShort: '신약',
+      other: '기타 (목차에서 찾은 구분)',
+      noBook: '수록 없음',
+      harmony: '조화',
+      badgeCalvin: '율법·복음서 조화주석 포함',
+      badgeKd: '구약 39권 전체',
+      badgeMh: '66권 전체',
+      booksCount: '{n}권',
+      chCount: '{n}장',
+      itemsCount: '{n}개 항목',
+      intro: '서론',
+      chLabel: '{n}장',
+      chooseBook: ' — 책 선택',
+      uploadIndexed: '목차에서 찾은 {n}권',
+      foundChapters: '장 {n}개를 찾았습니다. 책을 고르세요.',
+      harmonyLaw: '율법 조화주석',
+      harmonyGospel: '복음서 조화주석',
+      open: '열기',
+      remove: '삭제',
+      savedMeta: '{books}권 · 장 {chapters}개 · {size} · {date}',
+      busyLoad: '본문을 불러오는 중…',
+      busyDoc: '문서를 만드는 중…',
+      busyCopy: '복사할 내용을 준비하는 중…',
+      busyPreview: '미리보기를 만드는 중…',
+      busyPdf: 'PDF를 여는 중…',
+      busyOutline: '목차를 읽는 중…',
+      busyOutlineN: '목차 {n}개 읽는 중…',
+      busyNoOutline: '목차가 없어 본문에서 장을 찾는 중…',
+      busyPages: '본문 {page} / {total} 쪽 보는 중…',
+      busyRead: '{done} / {total} 쪽 읽는 중…',
+      busyFront: '표지·저작권 앞부분을 읽는 중…',
+      busyReady: '준비 중…',
+      toastRemoved: '목록에서 지웠습니다.',
+      toastLoadFail: '본문을 불러오지 못했습니다: {msg}',
+      toastSaved: '내려받았습니다. 파일 앱 → 다운로드에서 확인하세요.',
+      toastZip: '{n}개 파일을 ZIP으로 저장했습니다.',
+      toastMakeFail: '문서를 만들지 못했습니다: {msg}',
+      toastCopied: '본문을 복사했습니다. 붙여넣기 하세요.',
+      toastCopyBlocked: '복사가 막혀 있습니다.',
+      toastCopyFail: '복사 실패: {msg}',
+      toastPreviewFail: '미리보기 실패: {msg}',
+      toastPickChapters: '장을 선택해 주세요.',
+      toastPdfOnly: 'PDF 파일만 올릴 수 있습니다.',
+      toastBigFile: '큰 파일({size})입니다. 인덱싱까지 조금 걸릴 수 있습니다.',
+      toastNoIndex: '책·장을 찾지 못했습니다. 이 PDF는 목차도 장 표제도 없습니다.',
+      toastPdfFail: 'PDF를 열지 못했습니다: {msg}',
+      toastPickSame: '「{name}」 파일을 다시 선택해 주세요.',
+      toastOtherFile: '목록을 만들 때와 다른 파일입니다. 같은 파일을 선택해 주세요.',
+      toastNoPdf: 'PDF가 연결되어 있지 않습니다. 파일을 다시 선택해 주세요.',
+      toastPdfEngine: 'PDF 엔진을 불러오지 못했습니다. 새로고침 해 주세요.',
+      toastDataFail: '데이터를 불러오지 못했습니다: {msg}',
+      previewHead: '미리보기 ({n}자)',
+      previewCut: '… (미리보기는 여기까지)',
+      pdfCommentary: 'PDF 주석',
+      uploadedPdf: '직접 올린 PDF',
+      zipHint: '장별 파일 {n}개를 ZIP 하나로 묶어 {name} 로 저장합니다.',
+      fileHint: '{name} · {n}개 장',
+      frontNoteRead: '표지·저작권 정보는 올린 PDF 앞부분에서 자동으로 읽어 넣었습니다. 원문 그대로 확인하세요.',
+      frontNoteNone: '올린 PDF 앞 8쪽에서는 표지·저작권 페이지를 찾지 못해 파일 이름만 표지로 넣었습니다.',
+      commentaryLabel: '주석',
+      scopeLabel: '범위',
+      sourceLabel: '출처',
+      downloadedLabel: '내려받은 날',
+      uploadedNote: '직접 올린 PDF'
+    },
+    en: {
+      back: 'Back',
+      appTitle: 'Commentary Extractor',
+      appSub: 'Choose the books and chapters you want from a commentary — saved as Markdown or Word',
+      uploadKicker: 'Upload your own PDF',
+      uploadName: 'Upload a commentary PDF',
+      uploadMeta: 'Indexes books and chapters in a second from the built-in outline',
+      footnote: 'Everything is created inside this browser. Uploaded PDFs are never sent to a server.',
+      booksHint: 'Greyed-out books are not covered by this commentary. Books marked ‘Harmony’ come from Calvin’s Harmony of the Law or Harmony of the Gospels.',
+      startLabel: 'From chapter',
+      endLabel: 'To chapter',
+      formatLabel: 'Format',
+      modeLabel: 'Files',
+      coverLabel: 'Cover',
+      fmtMd: 'Markdown',
+      fmtDocx: 'Word .docx',
+      fmtDoc: 'Word .doc',
+      modeOne: 'Combined single file',
+      modeEach: 'Per-chapter ZIP',
+      coverText: 'Include cover & copyright front page',
+      btnDownload: 'Download',
+      btnCopy: 'Copy',
+      btnPreview: 'Preview',
+      quickAll: 'All',
+      quickFirst1: 'First chapter',
+      quickFirst5: 'First 5',
+      ot: 'Old Testament · 39 books',
+      nt: 'New Testament · 27 books',
+      otShort: 'Old Testament',
+      ntShort: 'New Testament',
+      other: 'Other (sections found in the outline)',
+      noBook: 'Not included',
+      harmony: 'Harmony',
+      badgeCalvin: 'Includes the Harmony of the Law and Gospels',
+      badgeKd: 'All 39 Old Testament books',
+      badgeMh: 'All 66 books',
+      booksCount: '{n} books',
+      chCount: '{n} chapters',
+      itemsCount: '{n} items',
+      intro: 'Introduction',
+      chLabel: 'Chapter {n}',
+      chooseBook: ' — Choose a book',
+      uploadIndexed: '{n} books found in the outline',
+      foundChapters: 'Found {n} chapters. Choose a book.',
+      harmonyLaw: 'Harmony of the Law',
+      harmonyGospel: 'Harmony of the Gospels',
+      open: 'Open',
+      remove: 'Delete',
+      savedMeta: '{books} books · {chapters} chapters · {size} · {date}',
+      busyLoad: 'Loading the text…',
+      busyDoc: 'Preparing the document…',
+      busyCopy: 'Preparing the text to copy…',
+      busyPreview: 'Preparing the preview…',
+      busyPdf: 'Opening the PDF…',
+      busyOutline: 'Reading the outline…',
+      busyOutlineN: 'Reading outline item {n}…',
+      busyNoOutline: 'No outline — finding chapters in the text…',
+      busyPages: 'Scanning page {page} of {total}…',
+      busyRead: 'Reading {done} of {total} pages…',
+      busyFront: 'Reading the title and copyright pages…',
+      busyReady: 'Working…',
+      toastRemoved: 'Removed from the list.',
+      toastLoadFail: 'Could not load the text: {msg}',
+      toastSaved: 'Downloaded. Check Files → Downloads.',
+      toastZip: 'Saved {n} files as a ZIP.',
+      toastMakeFail: 'Could not build the document: {msg}',
+      toastCopied: 'Copied to the clipboard. Paste it where you need it.',
+      toastCopyBlocked: 'Copying is blocked in this browser.',
+      toastCopyFail: 'Copy failed: {msg}',
+      toastPreviewFail: 'Preview failed: {msg}',
+      toastPickChapters: 'Choose at least one chapter.',
+      toastPdfOnly: 'Only PDF files can be uploaded.',
+      toastBigFile: 'This is a large file ({size}). Indexing may take a moment.',
+      toastNoIndex: 'No books or chapters found. This PDF has neither an outline nor chapter headings.',
+      toastPdfFail: 'Could not open the PDF: {msg}',
+      toastPickSame: 'Please choose the file “{name}” again.',
+      toastOtherFile: 'That is a different file from the one indexed. Please choose the same file.',
+      toastNoPdf: 'No PDF is connected. Please choose the file again.',
+      toastPdfEngine: 'The PDF engine could not be loaded. Please reload the page.',
+      toastDataFail: 'Could not load the data: {msg}',
+      previewHead: 'Preview ({n} characters)',
+      previewCut: '… (preview ends here)',
+      pdfCommentary: 'PDF commentary',
+      uploadedPdf: 'Uploaded PDF',
+      zipHint: 'Bundles {n} per-chapter files into one ZIP: {name}',
+      fileHint: '{name} · {n} chapters',
+      frontNoteRead: 'The title and copyright details were read automatically from the front matter of the uploaded PDF. Please check them against the original.',
+      frontNoteNone: 'No title or copyright page was found in the first 8 pages of the uploaded PDF, so only its name was used for the cover.',
+      commentaryLabel: 'Commentary',
+      scopeLabel: 'Scope',
+      sourceLabel: 'Source',
+      downloadedLabel: 'Downloaded',
+      uploadedNote: 'Uploaded PDF'
+    }
+  };
+
+  function t(key, vars) {
+    var table = UI[S.lang] || UI.ko;
+    var s = table[key];
+    if (s === undefined) s = UI.ko[key];
+    if (s === undefined) return key;
+    if (vars) {
+      for (var k in vars) {
+        if (Object.prototype.hasOwnProperty.call(vars, k)) s = s.split('{' + k + '}').join(String(vars[k]));
+      }
+      if (S.lang === 'en' && Number(vars.n) === 1) {
+        s = s.replace(' chapters', ' chapter').replace(' books', ' book').replace(' items', ' item');
+      }
+    }
+    return s;
+  }
+
+  /* ------------------------------------------------------- 언어 기억·주소 */
+  function queryLang() {
+    try {
+      var q = (window.location && window.location.search) || '';
+      var m = /[?&]lang=(ko|en)(?:&|$)/.exec(q);
+      return m ? m[1] : null;
+    } catch (e) { return null; }
+  }
+  function storedLang() {
+    try { return window.localStorage ? window.localStorage.getItem(LANG_KEY) : null; } catch (e) { return null; }
+  }
+  function saveLang(v) {
+    try { if (window.localStorage) window.localStorage.setItem(LANG_KEY, v); } catch (e) {}
+  }
+  function initialLang() {
+    var q = queryLang();
+    if (q) return q;
+    return storedLang() === 'en' ? 'en' : 'ko';
+  }
+  function syncUrlLang(v) {
+    try {
+      if (!window.history || !window.history.replaceState || !window.location) return;
+      var path = window.location.pathname || '';
+      var hash = window.location.hash || '';
+      var search = window.location.search || '';
+      var rest = search.replace(/([?&])lang=(?:ko|en)/, '$1').replace(/^&/, '?').replace(/[?&]$/, '');
+      var qs = v === 'en' ? (rest ? rest + '&lang=en' : '?lang=en') : rest;
+      window.history.replaceState(null, '', path + qs + hash);
+    } catch (e) {}
+  }
 
   /* ------------------------------------------------------------ 작은 도구 */
   function toast(msg, ms) {
-    var t = $('toast');
-    t.textContent = msg;
-    t.hidden = false;
+    var el0 = $('toast');
+    el0.textContent = msg;
+    el0.hidden = false;
     clearTimeout(toast._t);
-    toast._t = setTimeout(function () { t.hidden = true; }, ms || 2200);
+    toast._t = setTimeout(function () { el0.hidden = true; }, ms || 2200);
   }
   function busy(on, text) {
     $('busy').hidden = !on;
@@ -112,6 +355,110 @@
     $('pageSub').textContent = sub || '';
   }
 
+  /* ------------------------------------------------------------- 언어 반영 */
+  function applyStatic() {
+    try { if (document.documentElement) document.documentElement.lang = S.lang === 'en' ? 'en' : 'ko'; } catch (e) {}
+    document.title = t('appTitle');
+    if ($('docTitle')) $('docTitle').textContent = t('appTitle');
+    var pairs = {
+      uploadKicker: 'uploadKicker', uploadName: 'uploadName', uploadMeta: 'uploadMeta',
+      footnote: 'footnote', booksHint: 'booksHint',
+      startLabel: 'startLabel', endLabel: 'endLabel',
+      formatLabel: 'formatLabel', modeLabel: 'modeLabel', coverLabel: 'coverLabel',
+      fmtMd: 'fmtMd', fmtDocx: 'fmtDocx', fmtDoc: 'fmtDoc',
+      modeOne: 'modeOne', modeEach: 'modeEach', coverText: 'coverText',
+      downloadBtn: 'btnDownload', copyBtn: 'btnCopy', previewBtn: 'btnPreview',
+      busyText: 'busyReady'
+    };
+    for (var id in pairs) {
+      if (!Object.prototype.hasOwnProperty.call(pairs, id)) continue;
+      var node = $(id);
+      if (node) node.textContent = t(pairs[id]);
+    }
+    var back = $('backBtn');
+    if (back && back.setAttribute) back.setAttribute('aria-label', t('back'));
+    var lk = $('langKo'), le = $('langEn');
+    if (lk && le) {
+      if (S.lang === 'en') { le.classList.add('on'); lk.classList.remove('on'); }
+      else { lk.classList.add('on'); le.classList.remove('on'); }
+      if (le.setAttribute) { lk.setAttribute('aria-pressed', S.lang === 'en' ? 'false' : 'true'); le.setAttribute('aria-pressed', S.lang === 'en' ? 'true' : 'false'); }
+    }
+    if ($('screenHome') && !$('screenHome').hidden) setHeader(t('appTitle'), t('appSub'));
+  }
+
+  function setLang(v) {
+    var next = v === 'en' ? 'en' : 'ko';
+    if (S.lang === next) return;
+    S.lang = next;
+    saveLang(next);
+    syncUrlLang(next);
+    applyStatic();
+    rerender();
+  }
+
+  function rerender() {
+    applyStatic();
+    if (!S.manifest) return;
+    if (!$('screenChapters').hidden && S.chapters && S.chapters.length) {
+      var s0 = S.start, e0 = S.end;
+      renderChapters(bookName(), S.bookMeta, S.chapters);
+      S.start = Math.min(s0, S.chapters.length - 1);
+      S.end = Math.min(Math.max(e0, S.start), S.chapters.length - 1);
+      $('startCh').value = String(S.start);
+      $('endCh').value = String(S.end);
+      updateHint();
+      $('preview').hidden = true;
+      return;
+    }
+    if (!$('screenBooks').hidden) {
+      if (S.source === 'upload' && S.upload.index) renderUploadBooks(S.upload.index);
+      else if (S.commentary) renderBooks(cName(S.commentary) + t('chooseBook'), cNote(S.commentary), S.commentary.books);
+      return;
+    }
+    setHeader(t('appTitle'), t('appSub'));
+    renderHome();
+  }
+
+  /* --------------------------------------------------------- 주석 이름 */
+  function cName(c) {
+    if (!c) return '';
+    if (S.lang === 'en') {
+      var e = CE.commentaryEn(c.id);
+      if (e) return e.name;
+    }
+    return c.name;
+  }
+  function cFull(c) {
+    if (!c) return '';
+    if (S.lang === 'en') {
+      var e = CE.commentaryEn(c.id);
+      if (e) return e.full;
+    }
+    return c.full;
+  }
+  function cNote(c) {
+    if (!c) return '';
+    if (S.lang === 'en') {
+      var e = CE.commentaryEn(c.id);
+      if (e) return e.note;
+    }
+    return c.note || '';
+  }
+  function cShort(c) {
+    if (S.lang === 'en' && c) {
+      var e = CE.commentaryEn(c.id);
+      if (e && e.short) return e.short;
+    }
+    return c ? c.name.replace(/\s*주석.*$/, '') : 'Commentary';
+  }
+  function cSource(c) {
+    if (S.lang === 'en' && c) {
+      var e = CE.commentaryEn(c.id);
+      if (e) return e.source;
+    }
+    return c ? (c.source || '') : '';
+  }
+
   /* ------------------------------------------------------------- 첫 화면 */
   function renderHome() {
     var list = $('commentaryList');
@@ -119,16 +466,14 @@
     S.manifest.commentaries.forEach(function (c) {
       var btn = el('button', 'card');
       btn.type = 'button';
-      btn.appendChild(el('span', 'card-kicker', c.lang + ' · ' + c.books.length + '권'));
-      btn.appendChild(el('span', 'card-name', c.name));
-      btn.appendChild(el('span', 'card-meta', c.full));
+      btn.appendChild(el('span', 'card-kicker', (S.lang === 'en' ? 'English' : c.lang) + ' · ' + t('booksCount', { n: c.books.length })));
+      btn.appendChild(el('span', 'card-name', cName(c)));
+      btn.appendChild(el('span', 'card-meta', cFull(c)));
       var badges = el('div', 'card-badges');
-      badges.appendChild(el('em', 'badge', '책 ' + c.books.length + '권'));
-      if (c.id === 'calvin') {
-        badges.appendChild(el('em', 'badge', '율법·복음서 조화주석 포함'));
-      }
-      if (c.id === 'kd') badges.appendChild(el('em', 'badge', '구약 39권 전체'));
-      if (c.id === 'mh') badges.appendChild(el('em', 'badge', '66권 전체'));
+      badges.appendChild(el('em', 'badge', t('booksCount', { n: c.books.length })));
+      if (c.id === 'calvin') badges.appendChild(el('em', 'badge', t('badgeCalvin')));
+      if (c.id === 'kd') badges.appendChild(el('em', 'badge', t('badgeKd')));
+      if (c.id === 'mh') badges.appendChild(el('em', 'badge', t('badgeMh')));
       btn.appendChild(badges);
       btn.addEventListener('click', function () { openCommentary(c); });
       list.appendChild(btn);
@@ -146,14 +491,19 @@
         var info = el('div');
         info.appendChild(el('b', null, r.name));
         var chc = (r.books || []).reduce(function (a, b) { return a + b.chapters.length; }, 0);
-        info.appendChild(el('span', null, (r.books || []).length + '권 · 장 ' + chc + '개 · ' + fmtBytes(r.size) + ' · ' + (r.indexedAt ? new Date(r.indexedAt).toLocaleDateString('ko-KR') : '')));
+        info.appendChild(el('span', null, t('savedMeta', {
+          books: (r.books || []).length,
+          chapters: chc,
+          size: fmtBytes(r.size),
+          date: r.indexedAt ? new Date(r.indexedAt).toLocaleDateString(S.lang === 'en' ? 'en-US' : 'ko-KR') : ''
+        })));
         item.appendChild(info);
-        var open = el('button', null, '열기');
+        var open = el('button', null, t('open'));
         open.addEventListener('click', function () { reopenSaved(r); });
         item.appendChild(open);
-        var del = el('button', 'del', '삭제');
+        var del = el('button', 'del', t('remove'));
         del.addEventListener('click', function () {
-          idbDel(r.key).then(function () { renderSavedIndexes(); toast('목록에서 지웠습니다.'); });
+          idbDel(r.key).then(function () { renderSavedIndexes(); toast(t('toastRemoved')); });
         });
         item.appendChild(del);
         box.appendChild(item);
@@ -169,7 +519,7 @@
     var byId = {};
     c.books.forEach(function (b) { byId[b.id] = b; });
     S.bookMap = byId;
-    renderBooks(c.name + ' — 책 선택', c.note || '', c.books);
+    renderBooks(cName(c) + t('chooseBook'), cNote(c), c.books);
     show('books');
   }
 
@@ -186,26 +536,26 @@
 
     var ot = $('testamentOT'), nt = $('testamentNT');
     ot.innerHTML = ''; nt.innerHTML = '';
-    ot.appendChild(el('h3', null, '구약 39권'));
-    nt.appendChild(el('h3', null, '신약 27권'));
+    ot.appendChild(el('h3', null, t('ot')));
+    nt.appendChild(el('h3', null, t('nt')));
     var got = el('div', 'bookgrid'), gnt = el('div', 'bookgrid');
     ot.appendChild(got); nt.appendChild(gnt);
 
     CE.BIBLE.forEach(function (b) {
       var meta = byId[b[0]];
-      var btn = el('button', meta ? 'bookbtn' : 'bookbtn');
+      var btn = el('button', 'bookbtn');
       btn.type = 'button';
-      btn.appendChild(document.createTextNode(b[1]));
+      btn.appendChild(document.createTextNode(S.lang === 'en' ? b[2] : b[1]));
       var small = el('small');
       if (meta) {
-        small.textContent = meta.nums.length + '장';
-        if (meta.source) small.textContent += ' · 조화';
+        small.textContent = t('chCount', { n: meta.nums.length });
+        if (meta.source) small.textContent += ' · ' + t('harmony');
         btn.addEventListener('click', function () { openBook(b[0], meta); });
         if (meta.source) btn.classList.add('harmony');
         var dot = el('span', 'dot');
         btn.appendChild(dot);
       } else {
-        small.textContent = '수록 없음';
+        small.textContent = t('noBook');
         btn.disabled = true;
       }
       btn.appendChild(small);
@@ -215,11 +565,13 @@
 
   /* 업로드 PDF 의 책 목록 (성경 순서로 아는 책 먼저, 나머지는 뒤에) */
   function renderUploadBooks(index) {
-    setHeader(index.name + ' — 책 선택', '목차에서 찾은 ' + index.books.length + '권');
+    var idxName = S.lang === 'en' && CE.hasKorean(index.name) ? t('uploadedPdf') : index.name;
+    var total = index.books.reduce(function (a, b) { return a + b.chapters.length; }, 0);
+    setHeader(idxName + t('chooseBook'), t('uploadIndexed', { n: index.books.length }));
     var info = $('bookInfo');
     info.innerHTML = '';
-    info.appendChild(el('h2', index.name));
-    info.appendChild(el('p', null, '장 ' + index.books.reduce(function (a, b) { return a + b.chapters.length; }, 0) + '개를 찾았습니다. 책을 고르세요.'));
+    info.appendChild(el('h2', idxName));
+    info.appendChild(el('p', null, t('foundChapters', { n: total })));
 
     var known = [], unknown = [];
     index.books.forEach(function (b) { (CE.BOOK_BY_ID[b.id] ? known : unknown).push(b); });
@@ -227,16 +579,16 @@
 
     var ot = $('testamentOT'), nt = $('testamentNT');
     ot.innerHTML = ''; nt.innerHTML = '';
-    ot.appendChild(el('h3', null, '구약'));
-    nt.appendChild(el('h3', null, '신약'));
+    ot.appendChild(el('h3', null, t('otShort')));
+    nt.appendChild(el('h3', null, t('ntShort')));
     var got = el('div', 'bookgrid'), gnt = el('div', 'bookgrid');
     ot.appendChild(got); nt.appendChild(gnt);
 
     known.forEach(function (b) {
       var btn = el('button', 'bookbtn');
       btn.type = 'button';
-      btn.appendChild(document.createTextNode(CE.BOOK_BY_ID[b.id][1]));
-      var small = el('small', null, b.chapters.length + '장');
+      btn.appendChild(document.createTextNode(S.lang === 'en' ? CE.BOOK_BY_ID[b.id][2] : CE.BOOK_BY_ID[b.id][1]));
+      var small = el('small', null, t('chCount', { n: b.chapters.length }));
       btn.appendChild(small);
       btn.addEventListener('click', function () { openUploadBook(b); });
       var isOt = CE.BOOK_BY_ID[b.id][5] === 'ot';
@@ -244,13 +596,13 @@
     });
 
     if (unknown.length) {
-      ot.appendChild(el('h3', null, '기타 (목차에서 찾은 구분)'));
+      ot.appendChild(el('h3', null, t('other')));
       var gx = el('div', 'bookgrid');
       unknown.forEach(function (b) {
         var btn = el('button', 'bookbtn');
         btn.type = 'button';
         btn.appendChild(document.createTextNode(b.name));
-        btn.appendChild(el('small', null, b.chapters.length + '개 항목'));
+        btn.appendChild(el('small', null, t('itemsCount', { n: b.chapters.length })));
         btn.addEventListener('click', function () { openUploadBook(b); });
         gx.appendChild(btn);
       });
@@ -264,16 +616,16 @@
     S.bookId = bookId;
     S.bookMeta = meta;
     S.source = 'builtin';
-    busy(true, '본문을 불러오는 중…');
+    busy(true, t('busyLoad'));
     loadBook(S.commentary.id, bookId).then(function (obj) {
       busy(false);
       var chapters = obj.chapters.map(function (c) { return { n: c.n, label: c.label, text: c.text }; });
       S.chapters = chapters;
-      renderChapters(CE.BOOK_BY_ID[bookId][1], meta, chapters);
+      renderChapters(bookName(), meta, chapters);
       show('chapters');
     }).catch(function (e) {
       busy(false);
-      toast('본문을 불러오지 못했습니다: ' + e.message, 3500);
+      toast(t('toastLoadFail', { msg: e.message }), 3500);
     });
   }
 
@@ -282,7 +634,7 @@
     S.bookMeta = b;
     S.source = 'upload';
     S.chapters = b.chapters.map(function (c) { return { n: c.n, label: c.label, start: c.start, end: c.end }; });
-    renderChapters(b.name, { source: null }, S.chapters);
+    renderChapters(bookName(), { source: null }, S.chapters);
     show('chapters');
   }
 
@@ -299,21 +651,21 @@
     });
   }
 
-  function renderChapters(bookName, meta, chapters) {
-    var cur = S.commentary ? S.commentary.name : 'PDF';
-    setHeader(bookName, cur + ' · ' + chapters.length + '장');
+  function renderChapters(bookNameText, meta, chapters) {
+    var cur = S.commentary ? cName(S.commentary) : t('uploadedPdf');
+    setHeader(bookNameText, cur + ' · ' + t('chCount', { n: chapters.length }));
     var head = $('chapterHead');
     head.innerHTML = '';
-    head.appendChild(el('h2', null, bookName));
-    if (meta && meta.source) head.appendChild(el('span', 'src', meta.source === 'Harmony of the Law' ? '율법 조화주석' : '복음서 조화주석'));
+    head.appendChild(el('h2', null, bookNameText));
+    if (meta && meta.source) {
+      head.appendChild(el('span', 'src',
+        S.lang === 'en' ? meta.source : (meta.source === 'Harmony of the Law' ? t('harmonyLaw') : t('harmonyGospel'))));
+    }
 
     var sc = $('startCh'), ec = $('endCh');
     sc.innerHTML = ''; ec.innerHTML = '';
     chapters.forEach(function (c, i) {
-      var label;
-      if (c.n === 0) label = '서론';
-      else if (c.label && c.label.length < 46 && !/^(CHAPTER|Chapter)/.test(c.label) && /[A-Za-z가-힣]/.test(c.label)) label = c.label;
-      else label = chapterLabel(c);
+      var label = chapterLabel(c);
       sc.appendChild(new Option(label, String(i)));
       ec.appendChild(new Option(label, String(i)));
     });
@@ -326,7 +678,7 @@
 
     var q = $('quickBtns');
     q.innerHTML = '';
-    [['전체', 0, chapters.length - 1], ['처음 1장', 0, 0], ['첫 5장', 0, Math.min(4, chapters.length - 1)]]
+    [[t('quickAll'), 0, chapters.length - 1], [t('quickFirst1'), 0, 0], [t('quickFirst5'), 0, Math.min(4, chapters.length - 1)]]
       .forEach(function (spec) {
         if (spec[2] > chapters.length - 1) return;
         var b = el('button', null, spec[0]);
@@ -342,7 +694,12 @@
   }
 
   function chapterLabel(c) {
-    if (c.n === 0) return '서론';
+    if (c.n === 0) return t('intro');
+    if (S.lang === 'en') {
+      if (c.label && /^(chapter|chap\.?)\s*\d/i.test(c.label)) return t('chLabel', { n: c.n });
+      if (c.label && !CE.hasKorean(c.label) && c.label.length < 46 && /[A-Za-z]/.test(c.label)) return c.label;
+      return t('chLabel', { n: c.n });
+    }
     /* "CHAPTER 2 40 Chapter 2" 처럼 목차 줄이 붙어 온 이름은 장 번호만 쓴다 */
     if (c.label && /^(chapter|chap\.?)\s*\d/i.test(c.label)) return c.n ? c.n + '장' : '서론';
     if (c.label && !/[가-힣]/.test(c.label) && c.label.indexOf(' ') > 0 && c.label.length < 46) return c.label;
@@ -355,19 +712,31 @@
   }
 
   function bookName() {
-    if (S.source === 'upload') return S.bookMeta.name;
-    return CE.BOOK_BY_ID[S.bookId][1];
+    if (S.source === 'upload') {
+      var b = S.bookMeta || {};
+      if (S.lang === 'en' && CE.BOOK_BY_ID[b.id]) return CE.BOOK_BY_ID[b.id][2];
+      return b.name || t('uploadedPdf');
+    }
+    return S.lang === 'en' ? CE.BOOK_BY_ID[S.bookId][2] : CE.BOOK_BY_ID[S.bookId][1];
   }
 
-  function metaObj(rangeText) {
+  function metaObj(rangeTextValue) {
+    var cname = S.commentary ? cName(S.commentary) : t('pdfCommentary');
+    var cfull = S.commentary ? cFull(S.commentary) : '';
+    var fname = S.upload.file ? S.upload.file.name : t('uploadedPdf');
+    if (S.lang === 'en' && CE.hasKorean(fname)) fname = t('uploadedPdf');
+    var src;
+    if (S.commentary) src = cSource(S.commentary);
+    else src = fname + (S.upload.pdf ? ' · ' + S.upload.pdf.numPages + (S.lang === 'en' ? ' pages' : '쪽') : '');
     return {
-      title: (S.commentary ? S.commentary.name : 'PDF 주석') + ' — ' + rangeText,
-      subtitle: rangeText,
-      commentary: S.commentary ? S.commentary.name + ' (' + S.commentary.full + ')' : (S.upload.file ? S.upload.file.name : 'PDF'),
-      book: rangeText,
-      source: S.commentary ? (S.commentary.source || '') : (S.upload.file ? S.upload.file.name : 'PDF'),
+      lang: S.lang,
+      title: cname + ' — ' + rangeTextValue,
+      subtitle: rangeTextValue,
+      commentary: cfull ? cname + ' (' + cfull + ')' : cname,
+      book: rangeTextValue,
+      source: src,
       created: todayStr(),
-      cover: coverFor(rangeText)
+      cover: coverFor(rangeTextValue)
     };
   }
 
@@ -377,50 +746,58 @@
     return box ? !!box.checked : true;
   }
 
-  function coverFor(rangeText) {
+  function coverFor(rangeTextValue) {
     if (!coverChecked()) return null;
     if (S.source === 'builtin' && S.commentary) {
       var base = S.commentary.cover || {};
       var vol = (S.bookMeta && S.bookMeta.volume) || null;
+      var en = S.lang === 'en' ? CE.commentaryEn(S.commentary.id) : null;
+      var ben = en ? en.cover : null;
+      var rights = (vol && vol.rights) || base.rights;
+      if (en && CE.hasKorean(rights)) rights = ben.rights;
       var cv = {
-        title: (vol && vol.title) || base.title || S.commentary.full || S.commentary.name,
-        subtitle: rangeText + ' · ' + S.commentary.name,
-        author: base.author,
-        publisher: base.publisher,
-        edition: base.edition,
+        lang: S.lang,
+        title: (vol && vol.title) || (ben && ben.title) || base.title || cFull(S.commentary) || cName(S.commentary),
+        subtitle: rangeTextValue + ' · ' + cName(S.commentary),
+        author: (ben && ben.author) || base.author,
+        publisher: (ben && ben.publisher) || base.publisher,
+        edition: (ben && ben.edition) || base.edition,
         firstPublished: (vol && vol.firstPublished) || base.firstPublished,
         publicationHistory: (vol && vol.publicationHistory) || base.publicationHistory,
         printBasis: (vol && vol.printBasis) || base.printBasis,
         source: (vol && vol.codes && vol.codes.length) ?
-          (base.source ? base.source : '') + ' · ' + vol.codes.join(', ') : base.source,
-        url: (vol && vol.url) || base.url,
-        rights: (vol && vol.rights) || base.rights,
-        terms: base.terms,
-        note: base.note,
-        range: rangeText,
+          ((ben ? ben.source : base.source) || '') + ' · ' + vol.codes.join(', ') : ((ben && ben.source) || base.source),
+        url: (vol && vol.url) || (ben && ben.url) || base.url,
+        rights: rights,
+        terms: (ben && ben.terms) || base.terms,
+        note: (ben && ben.note) || base.note,
+        range: rangeTextValue,
         created: todayStr()
       };
       return cv;
     }
     /* 직접 올린 PDF — 원본 앞부분(표지·서지·저작권)을 그대로 함께 넣는다 */
     var front = S.upload.front || null;
-    var fname = S.upload.file ? S.upload.file.name : 'PDF 주석';
+    var fname = S.upload.file ? S.upload.file.name : t('pdfCommentary');
+    var frontTitle = front && front.title && !(S.lang === 'en' && CE.hasKorean(front.title)) ? front.title : null;
+    if (!frontTitle && S.lang === 'en') frontTitle = CE.BOOK_BY_ID[S.bookId] ? bookName() + ' — Commentary' : null;
     var cv2 = {
-      title: (front && front.title) || fname.replace(/\.pdf$/i, ''),
-      subtitle: rangeText + ' · 직접 올린 PDF',
+      lang: S.lang,
+      title: frontTitle || (S.lang === 'en' ? null : fname.replace(/\.pdf$/i, '')),
+      subtitle: rangeTextValue + ' · ' + (S.lang === 'en' ? t('uploadedNote') : '직접 올린 PDF'),
       author: front && front.author,
       publisher: front && front.publisher,
-      source: fname + (S.upload.pdf ? ' · ' + S.upload.pdf.numPages + '쪽' : ''),
+      source: S.lang === 'en' ?
+        t('uploadedNote') + (S.upload.pdf ? ' · ' + S.upload.pdf.numPages + ' pages' : '') :
+        fname + (S.upload.pdf ? ' · ' + S.upload.pdf.numPages + '쪽' : ''),
       rights: front && front.rights,
-      note: front && front.text ?
-        '표지·저작권 정보는 올린 PDF 앞부분에서 자동으로 읽어 넣었습니다. 원문 그대로 확인하세요.' :
-        '올린 PDF 앞 8쪽에서는 표지·저작권 페이지를 찾지 못해 파일 이름만 표지로 넣었습니다.',
-      range: rangeText,
+      note: front && front.text ? t('frontNoteRead') : t('frontNoteNone'),
+      range: rangeTextValue,
       created: todayStr(),
       front: front && front.text,
       frontPages: front && front.pages
     };
-    if (!cv2.title) return null;
+    if (!cv2.title) cv2.title = S.lang === 'en' ? t('uploadedNote') : fname.replace(/\.pdf$/i, '');
     return cv2;
   }
 
@@ -429,14 +806,47 @@
     if (!sel.length) return bookName();
     var nums = sel.map(function (c) { return c.n; });
     var name = bookName();
-    if (sel.length === 1) return name + ' ' + (sel[0].n === 0 ? '서론' : sel[0].n + '장');
+    if (sel.length === 1) {
+      if (sel[0].n === 0) return name + ' ' + t('intro');
+      return S.lang === 'en' ? name + ' ' + sel[0].n : name + ' ' + sel[0].n + '장';
+    }
     var consecutive = true;
     for (var i = 1; i < nums.length; i++) if (nums[i] !== nums[i - 1] + 1) consecutive = false;
-    if (consecutive) return name + ' ' + nums[0] + '-' + nums[nums.length - 1] + '장';
-    return name + ' ' + nums[0] + '장 외 ' + (nums.length - 1) + '장';
+    if (consecutive) {
+      if (nums[0] === 0) return name + ' ' + t('intro') + '–' + t('chLabel', { n: nums[nums.length - 1] });
+      return S.lang === 'en' ?
+        name + ' ' + nums[0] + '–' + nums[nums.length - 1] :
+        name + ' ' + nums[0] + '-' + nums[nums.length - 1] + '장';
+    }
+    return S.lang === 'en' ?
+      name + ' ' + nums.join(', ') :
+      name + ' ' + nums[0] + '장 외 ' + (nums.length - 1) + '장';
+  }
+
+  /* 영어 파일 이름: Calvin_Philippians_Ch1-4.docx / Keil-Delitzsch_Genesis_Ch1-3.md */
+  function bookFilePart() {
+    return CE.safeName(bookName()).replace(/\s+/g, '_');
+  }
+
+  function chapterChunk(nums) {
+    if (!nums.length) return 'Ch1';
+    var hasIntro = nums[0] === 0;
+    var real = hasIntro ? nums.slice(1) : nums;
+    if (!real.length) return 'Introduction';
+    var consecutive = true;
+    for (var i = 1; i < real.length; i++) if (real[i] !== real[i - 1] + 1) consecutive = false;
+    var body;
+    if (real.length === 1) body = 'Ch' + real[0];
+    else if (consecutive) body = 'Ch' + real[0] + '-' + real[real.length - 1];
+    else body = real.map(function (n) { return 'Ch' + n; }).join('-');
+    return hasIntro ? 'Introduction-' + body : body;
   }
 
   function fileName(ext) {
+    if (S.lang === 'en') {
+      var prefix = (S.source === 'upload' ? 'Commentary' : cShort(S.commentary)).replace(/\s+/g, '_');
+      return CE.safeName(prefix + '_' + bookFilePart() + '_' + chapterChunk(selectedChapters().map(function (c) { return c.n; }))) + '.' + ext;
+    }
     var cname = S.commentary ? S.commentary.name.replace(/\s*주석.*$/, '') : 'PDF주석';
     var base = CE.safeName(cname + ' ' + rangeText());
     return base + '.' + ext;
@@ -444,10 +854,11 @@
 
   function updateHint() {
     var ext = S.format === 'md' ? 'md' : S.format;
+    var n = selectedChapters().length;
     if (S.mode === 'each') {
-      $('fileNameHint').textContent = '장별 파일 ' + selectedChapters().length + '개를 ZIP 하나로 묶어 ' + fileName('zip') + ' 로 저장합니다.';
+      $('fileNameHint').textContent = t('zipHint', { n: n, name: fileName('zip') });
     } else {
-      $('fileNameHint').textContent = fileName(ext) + ' · ' + selectedChapters().length + '개 장';
+      $('fileNameHint').textContent = t('fileHint', { name: fileName(ext), n: n });
     }
   }
 
@@ -456,17 +867,22 @@
     var sel = selectedChapters();
     if (S.source === 'builtin') {
       return Promise.resolve(sel.map(function (c) {
-        return { heading: (c.n === 0 ? bookName() + ' 서론' : bookName() + ' ' + c.n + '장'), n: c.n, text: c.text || '' };
+        return {
+          heading: bookName() + ' ' + (c.n === 0 ? t('intro') : t('chLabel', { n: c.n })),
+          n: c.n,
+          text: c.text || ''
+        };
       }));
     }
-    busy(true, '0 / ' + sel.length + ' 읽는 중…');
+    busy(true, t('busyRead', { done: 0, total: sel.length }));
     var out = [];
     var chain = Promise.resolve();
     sel.forEach(function (c, i) {
       chain = chain.then(function () {
-        busy(true, (i + 1) + ' / ' + sel.length + ' 쪽 읽는 중…');
+        busy(true, t('busyRead', { done: i + 1, total: sel.length }));
         return extractPages(c.start, c.end).then(function (text) {
-          out.push({ heading: c.label && c.n ? bookName() + ' ' + c.n + '장' : (c.label || bookName()), n: c.n, text: text });
+          var heading = (c.n === 0 || !c.n) ? (c.label || (bookName() + ' ' + t('intro'))) : (bookName() + ' ' + t('chLabel', { n: c.n }));
+          out.push({ heading: heading, n: c.n, text: text });
         });
       });
     });
@@ -475,7 +891,7 @@
 
   function toBlocks(list) {
     return list.map(function (c) {
-      return { heading: c.heading, blocks: CE.parseBlocks(c.text) };
+      return { heading: c.heading, n: c.n, blocks: CE.parseBlocks(c.text) };
     });
   }
 
@@ -495,29 +911,28 @@
 
   function doDownload() {
     var sel = selectedChapters();
-    if (!sel.length) { toast('장을 선택해 주세요.'); return; }
-    busy(true, '문서를 만드는 중…');
+    if (!sel.length) { toast(t('toastPickChapters')); return; }
+    busy(true, t('busyDoc'));
     collectChapters().then(function (list) {
       var chs = toBlocks(list);
       var meta = metaObj(rangeText());
       if (S.mode === 'each') {
         var files = [];
-        chs.forEach(function (ch, i) {
+        chs.forEach(function (ch) {
           var m = metaObj(ch.heading);
+          var base = fileBase(ch);
           if (S.format === 'md') {
-            files.push({ name: CE.safeName(fileBase(ch.heading) + '.md'), data: CE.chapterMarkdown(m, ch) });
+            files.push({ name: CE.safeName(base + '.md'), data: CE.chapterMarkdown(m, ch) });
           } else if (S.format === 'doc') {
-            files.push({ name: CE.safeName(fileBase(ch.heading) + '.doc'),
-              data: '\ufeff' + CE.renderDocHtml(m, [ch]) });
+            files.push({ name: CE.safeName(base + '.doc'), data: '\ufeff' + CE.renderDocHtml(m, [ch]) });
           } else {
-            files.push({ name: CE.safeName(fileBase(ch.heading) + '.docx'),
-              data: CE.renderDocx(m, [ch]) });
+            files.push({ name: CE.safeName(base + '.docx'), data: CE.renderDocx(m, [ch]) });
           }
         });
         var bytes = CE.zipFiles(files);
         download(new Blob([new Uint8Array(bytes)], { type: 'application/zip' }), fileName('zip'));
         busy(false);
-        toast(sel.length + '개 파일을 ZIP으로 저장했습니다.');
+        toast(t('toastZip', { n: sel.length }));
         return;
       }
       if (S.format === 'md') {
@@ -533,24 +948,29 @@
         }), fileName('docx'));
       }
       busy(false);
-      toast('내려받았습니다. 파일 앱 → 다운로드에서 확인하세요.', 3200);
+      toast(t('toastSaved'), 3200);
     }).catch(function (e) {
       busy(false);
-      toast('문서를 만들지 못했습니다: ' + e.message, 4000);
+      toast(t('toastMakeFail', { msg: e.message }), 4000);
     });
   }
 
-  function fileBase(heading) {
+  function fileBase(ch) {
+    if (S.lang === 'en') {
+      var prefix = (S.source === 'upload' ? 'Commentary' : cShort(S.commentary)).replace(/\s+/g, '_');
+      var chunk = (!ch || ch.n === 0 || !ch.n) ? 'Introduction' : 'Ch' + ch.n;
+      return prefix + '_' + bookFilePart() + '_' + chunk;
+    }
     var cname = S.commentary ? S.commentary.name.replace(/\s*주석.*$/, '') : 'PDF주석';
-    return cname + ' ' + heading;
+    return cname + ' ' + ch.heading;
   }
 
   function doCopy() {
-    busy(true, '복사할 내용을 준비하는 중…');
+    busy(true, t('busyCopy'));
     collectChapters().then(function (list) {
       busy(false);
       var md = CE.renderMarkdown(metaObj(rangeText()), toBlocks(list));
-      var done = function () { toast('본문을 복사했습니다. 붙여넣기 하세요.'); };
+      var done = function () { toast(t('toastCopied')); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(md).then(done).catch(fallback);
       } else fallback();
@@ -560,30 +980,30 @@
         ta.style.position = 'fixed'; ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
-        try { document.execCommand('copy'); done(); } catch (e) { toast('복사가 막혀 있습니다.'); }
+        try { document.execCommand('copy'); done(); } catch (e) { toast(t('toastCopyBlocked')); }
         document.body.removeChild(ta);
       }
-    }).catch(function (e) { busy(false); toast('복사 실패: ' + e.message); });
+    }).catch(function (e) { busy(false); toast(t('toastCopyFail', { msg: e.message })); });
   }
 
   function doPreview() {
     var box = $('preview');
     if (!box.hidden) { box.hidden = true; return; }
-    busy(true, '미리보기를 만드는 중…');
+    busy(true, t('busyPreview'));
     collectChapters().then(function (list) {
       busy(false);
       var md = CE.renderMarkdown(metaObj(rangeText()), toBlocks(list));
-      var cut = md.length > 12000 ? md.slice(0, 12000) + '\n\n… (미리보기는 여기까지)' : md;
+      var cut = md.length > 12000 ? md.slice(0, 12000) + '\n\n' + t('previewCut') : md;
       box.innerHTML = '';
-      box.appendChild(el('h3', null, '미리보기 (' + md.length.toLocaleString() + '자)'));
+      box.appendChild(el('h3', null, t('previewHead', { n: md.length.toLocaleString(S.lang === 'en' ? 'en-US' : 'ko-KR') })));
       box.appendChild(document.createTextNode(cut));
       box.hidden = false;
-    }).catch(function (e) { busy(false); toast('미리보기 실패: ' + e.message); });
+    }).catch(function (e) { busy(false); toast(t('toastPreviewFail', { msg: e.message })); });
   }
 
   /* ------------------------------------------------------- 업로드한 PDF */
   function loadPdf(file) {
-    if (typeof pdfjsLib === 'undefined') return Promise.reject(new Error('PDF 엔진을 불러오지 못했습니다. 새로고침 해 주세요.'));
+    if (typeof pdfjsLib === 'undefined') return Promise.reject(new Error(t('toastPdfEngine')));
     return file.arrayBuffer().then(function (buf) {
       return pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
     });
@@ -716,8 +1136,8 @@
         chain = chain.then(function () {
           return pdf.getPage(p).then(function (pg) {
             return pg.getTextContent().then(function (tc) {
-              var t = CE.itemsToLines(tc.items).replace(/\s+$/, '');
-              if (t.trim()) pages.push({ page: p, text: t });
+              var text = CE.itemsToLines(tc.items).replace(/\s+$/, '');
+              if (text.trim()) pages.push({ page: p, text: text });
             });
           }).catch(function () {});
         });
@@ -737,7 +1157,7 @@
       var text = keep.map(function (x) { return x.text; }).join('\n\n');
       var meta = detectBiblio(text);
       meta.text = text;
-      meta.pages = keep.length ? (keep[0].page + (keep.length > 1 ? '–' + keep[keep.length - 1].page : '') + '쪽') : '';
+      meta.pages = keep.length ? (keep[0].page + (keep.length > 1 ? '–' + keep[keep.length - 1].page : '') + (S.lang === 'en' ? ' pp.' : '쪽')) : '';
       return meta;
     });
   }
@@ -755,33 +1175,33 @@
   function handleFile(file) {
     if (!file) return;
     if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
-      toast('PDF 파일만 올릴 수 있습니다.'); return;
+      toast(t('toastPdfOnly')); return;
     }
     S.source = 'upload';
     S.commentary = null;
     if (file.size > 90 * 1024 * 1024) {
-      toast('큰 파일(' + fmtBytes(file.size) + ')입니다. 인덱싱까지 조금 걸릴 수 있습니다.', 3500);
+      toast(t('toastBigFile', { size: fmtBytes(file.size) }), 3500);
     }
-    busy(true, 'PDF를 여는 중…');
+    busy(true, t('busyPdf'));
     var kind = 'outline';
     loadPdf(file).then(function (pdf) {
       S.upload.file = file;
       S.upload.pdf = pdf;
-      busy(true, '목차를 읽는 중…');
-      return outlineToToc(pdf, function (n) { busy(true, '목차 ' + n + '개 읽는 중…'); }).then(function (toc) {
+      busy(true, t('busyOutline'));
+      return outlineToToc(pdf, function (n) { busy(true, t('busyOutlineN', { n: n })); }).then(function (toc) {
         var books = null;
         if (toc && toc.length) books = CE.indexFromOutline(toc);
         if (!books || !books.length) {
           kind = 'text';
-          busy(true, '목차가 없어 본문에서 장을 찾는 중…');
-          return textIndex(pdf, function (p, t) { busy(true, '본문 ' + p + ' / ' + t + ' 쪽 보는 중…'); })
+          busy(true, t('busyNoOutline'));
+          return textIndex(pdf, function (p, total) { busy(true, t('busyPages', { page: p, total: total })); })
             .then(function (b) { books = b; return b; });
         }
         return books;
       }).then(function (books) {
         busy(false);
         if (!books || !books.length) {
-          toast('책·장을 찾지 못했습니다. 이 PDF는 목차도 장 표제도 없습니다.', 5000);
+          toast(t('toastNoIndex'), 5000);
           return;
         }
         var rec = {
@@ -796,7 +1216,7 @@
         };
         S.upload.index = rec;
         S.upload.key = rec.key;
-        busy(true, '표지·저작권 앞부분을 읽는 중…');
+        busy(true, t('busyFront'));
         return readFrontMatter(pdf, firstChapterPage(books)).then(function (front) {
           rec.front = front;
           S.upload.front = front;
@@ -808,43 +1228,43 @@
       });
     }).catch(function (e) {
       busy(false);
-      toast('PDF를 열지 못했습니다: ' + (e && e.message ? e.message : e), 4500);
+      toast(t('toastPdfFail', { msg: e && e.message ? e.message : e }), 4500);
     });
   }
 
   function reopenSaved(rec) {
     var inp = $('fileInput');
     inp.value = '';
-    toast('「' + rec.name + '」 파일을 다시 선택해 주세요.', 4000);
+    toast(t('toastPickSame', { name: rec.name }), 4000);
     inp.onchange = function () {
       var f = inp.files && inp.files[0];
       if (!f) return;
       if (f.name !== rec.name || f.size !== rec.size) {
-        toast('목록을 만들 때와 다른 파일입니다. 같은 파일을 선택해 주세요.', 4500);
+        toast(t('toastOtherFile'), 4500);
         return;
       }
-      busy(true, 'PDF를 여는 중…');
+      busy(true, t('busyPdf'));
       loadPdf(f).then(function (pdf) {
         S.source = 'upload';
         S.commentary = null;
         S.upload = { file: f, pdf: pdf, index: rec, key: rec.key, front: rec.front || null };
         var shown = function () { busy(false); renderUploadBooks(rec); };
         if (rec.front) { shown(); return; }
-        busy(true, '표지·저작권 앞부분을 읽는 중…');
+        busy(true, t('busyFront'));
         readFrontMatter(pdf, firstChapterPage(rec.books)).then(function (front) {
           S.upload.front = front;
           rec.front = front;
           idbPut(rec);
           shown();
         }).catch(shown);
-      }).catch(function (e) { busy(false); toast('PDF를 열지 못했습니다: ' + e.message, 4000); });
+      }).catch(function (e) { busy(false); toast(t('toastPdfFail', { msg: e.message }), 4000); });
     };
     inp.click();
   }
 
   function extractPages(startPage, endPage) {
     var pdf = S.upload.pdf;
-    if (!pdf) return Promise.reject(new Error('PDF가 연결되어 있지 않습니다. 파일을 다시 선택해 주세요.'));
+    if (!pdf) return Promise.reject(new Error(t('toastNoPdf')));
     var from = Math.max(1, startPage);
     var to = Math.min(pdf.numPages, Math.max(startPage, endPage));
     var out = [];
@@ -861,7 +1281,7 @@
       })(p);
     }
     return chain.then(function () {
-      return out.filter(function (t) { return t && t.trim(); }).join('\n\n');
+      return out.filter(function (txt) { return txt && txt.trim(); }).join('\n\n');
     });
   }
 
@@ -870,10 +1290,10 @@
     $('backBtn').addEventListener('click', function () {
       if (!$('screenChapters').hidden) {
         if (S.source === 'upload') renderUploadBooks(S.upload.index);
-        else renderBooks(S.commentary.name + ' — 책 선택', S.commentary.note || '', S.commentary.books);
+        else renderBooks(cName(S.commentary) + t('chooseBook'), cNote(S.commentary), S.commentary.books);
         show('books');
       } else if (!$('screenBooks').hidden) {
-        setHeader('성경 주석 범위 추출', '주석에서 원하는 책·장만 골라 Markdown · Word로 저장합니다');
+        setHeader(t('appTitle'), t('appSub'));
         show('home');
       }
     });
@@ -911,13 +1331,19 @@
       cov.checked = S.cover !== false;
       cov.addEventListener('change', function () { S.cover = !!cov.checked; });
     }
+
+    var lk = $('langKo'), le = $('langEn');
+    if (lk) lk.addEventListener('click', function () { setLang('ko'); });
+    if (le) le.addEventListener('click', function () { setLang('en'); });
   }
 
   /* ---------------------------------------------------------------- 시작 */
   function start() {
     if (S.started) return;
     S.started = true;
+    S.lang = initialLang();
     bind();
+    applyStatic();
     if (typeof pdfjsLib !== 'undefined') {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
     }
@@ -928,7 +1354,7 @@
       S.manifest = m;
       renderHome();
     }).catch(function (e) {
-      $('commentaryList').textContent = '데이터를 불러오지 못했습니다: ' + e.message;
+      $('commentaryList').textContent = t('toastDataFail', { msg: e.message });
     });
   }
 

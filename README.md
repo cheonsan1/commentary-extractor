@@ -32,6 +32,21 @@
   자동으로 골라(목차 페이지는 제외, 최대 4쪽) 표지에 원문 그대로 넣고,
   제목·저자·출판사·저작권 문장을 함께 추정해 보여 줍니다.
 
+## 한국어 / English 이중언어
+
+화면 최상단의 **한국어 | English** 토글로 언어를 바꿉니다. 선택은 `localStorage`에 저장되고,
+공유 링크로는 `?lang=en` / `?lang=ko` 를 쓸 수 있습니다.
+
+- **한국어**: 지금까지와 똑같이 한국어 책명·장 표기·표지 라벨·파일 이름으로 내려받습니다.
+- **English**: 화면 UI, 책 이름(Genesis·Exodus …), 표지·저작권 라벨(Author · Publisher ·
+  Edition · Electronic Edition · Source · Copyright · Terms of Use · Extracted Scope · Downloaded),
+  장 제목(`## Philippians Chapter 1`), 파일 이름(`Calvin_Philippians_Ch1-4.docx`,
+  `Keil-Delitzsch_Genesis_Ch1.md`)이 모두 영어입니다. 칼빈 조화주석 본문에 섞여 있는
+  한글 소제목(`### 출애굽기 3:1-5`)도 `### Exodus 3:1-5` 로 바뀌어, 추출물에 한글이 남지 않습니다.
+- 검증: `python3 tests/test_i18n.py` — 토글·`?lang=en`·localStorage, 화면 한글 0자,
+  칼빈 출애굽기 3장·빌립보서 1-4장, 카일·델리치 창세기 1장, 매튜 헨리 요한복음 1장의
+  `.md` / `.docx` / `.doc` 결과에 한글(가-힣) 0자를 확인합니다.
+
 ## 실행
 
 정적 파일이라 서버만 있으면 됩니다. `fetch`·Web Worker 때문에 `file://` 로는

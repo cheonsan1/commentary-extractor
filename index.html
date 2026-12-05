@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3ea">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>성경 주석 범위 추출</title>
+<title id="docTitle">성경 주석 범위 추출</title>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -17,6 +17,10 @@
       <h1 id="pageTitle">성경 주석 범위 추출</h1>
       <p id="pageSub">주석에서 원하는 책·장만 골라 Markdown · Word로 저장합니다</p>
     </div>
+    <div class="langsw" id="langSw" role="group" aria-label="Language / 언어">
+      <button id="langKo" type="button" class="on" lang="ko">한국어</button>
+      <button id="langEn" type="button" lang="en">English</button>
+    </div>
   </header>
 
   <!-- 1. 주석 선택 -->
@@ -25,15 +29,15 @@
 
     <section class="upload">
       <button id="uploadBtn" class="card upload-card">
-        <span class="card-kicker">직접 PDF 올리기</span>
-        <span class="card-name">PDF 주석 올리기</span>
-        <span class="card-meta">내장 목차로 1초 만에 책·장을 인덱싱합니다</span>
+        <span class="card-kicker" id="uploadKicker">직접 PDF 올리기</span>
+        <span class="card-name" id="uploadName">PDF 주석 올리기</span>
+        <span class="card-meta" id="uploadMeta">내장 목차로 1초 만에 책·장을 인덱싱합니다</span>
       </button>
       <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden>
       <div id="savedIndexes" class="saved"></div>
     </section>
 
-    <p class="footnote">
+    <p class="footnote" id="footnote">
       모든 문서는 이 브라우저 안에서 만들어집니다. 올린 PDF는 서버로 전송되지 않습니다.
     </p>
   </main>
@@ -43,7 +47,7 @@
     <div id="bookInfo" class="bookinfo"></div>
     <div id="testamentOT" class="testament"></div>
     <div id="testamentNT" class="testament"></div>
-    <p class="hint">회색 책은 이 주석에 없는 책입니다. ‘조화’ 표시가 있는 책은 칼빈의 조화주석(율법·복음서)에서 가져온 것입니다.</p>
+    <p class="hint" id="booksHint">회색 책은 이 주석에 없는 책입니다. ‘조화’ 표시가 있는 책은 칼빈의 조화주석(율법·복음서)에서 가져온 것입니다.</p>
   </main>
 
   <!-- 3. 장 선택 + 내보내기 -->
@@ -52,11 +56,11 @@
 
     <div class="panel">
       <div class="range">
-        <label>시작 장
+        <label><span id="startLabel">시작 장</span>
           <select id="startCh"></select>
         </label>
         <span class="dash">–</span>
-        <label>끝 장
+        <label><span id="endLabel">끝 장</span>
           <select id="endCh"></select>
         </label>
       </div>
@@ -64,25 +68,25 @@
 
       <div class="options">
         <div class="opt-row">
-          <span class="opt-label">형식</span>
+          <span class="opt-label" id="formatLabel">형식</span>
           <div class="seg" id="formatSeg">
-            <button data-v="md" class="on">Markdown</button>
-            <button data-v="docx">Word .docx</button>
-            <button data-v="doc">Word .doc</button>
+            <button data-v="md" class="on" id="fmtMd">Markdown</button>
+            <button data-v="docx" id="fmtDocx">Word .docx</button>
+            <button data-v="doc" id="fmtDoc">Word .doc</button>
           </div>
         </div>
         <div class="opt-row">
-          <span class="opt-label">묶음</span>
+          <span class="opt-label" id="modeLabel">묶음</span>
           <div class="seg" id="modeSeg">
-            <button data-v="one" class="on">합본 1개</button>
-            <button data-v="each">장별 파일</button>
+            <button data-v="one" class="on" id="modeOne">합본 1개</button>
+            <button data-v="each" id="modeEach">장별 파일</button>
           </div>
         </div>
         <div class="opt-row">
-          <span class="opt-label">표지</span>
+          <span class="opt-label" id="coverLabel">표지</span>
           <label class="chk" for="coverChk">
             <input type="checkbox" id="coverChk" checked>
-            <span>출처(표지·저작권) 맨 앞장 포함</span>
+            <span id="coverText">출처(표지·저작권) 맨 앞장 포함</span>
           </label>
         </div>
       </div>

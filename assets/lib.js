@@ -1,0 +1,794 @@
+/* ============================================================================
+ * 성경 주석 범위 추출 — 공용 로직 (브라우저 + 테스트 양쪽에서 사용)
+ *  - UTF-8 / CRC32 / ZIP(무압축) 작성
+ *  - 본문 → 문단 블록 변환
+ *  - Markdown / Word(.docx) / Word 호환 HTML(.doc) 생성
+ *  - PDF 목차(outline)에서 책·장 인덱스 만들기
+ *  - pdf.js 텍스트 아이템 → 문단
+ * 의존성 없음(ES5 문법). 브라우저에서는 window.CE, 테스트에서는 전역 CE.
+ * ========================================================================== */
+var CE = (function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ 성경 */
+  var BIBLE = [
+    ['genesis', '창세기', 'Genesis', '창', 50, 'ot'],
+    ['exodus', '출애굽기', 'Exodus', '출', 40, 'ot'],
+    ['leviticus', '레위기', 'Leviticus', '레', 27, 'ot'],
+    ['numbers', '민수기', 'Numbers', '민', 36, 'ot'],
+    ['deuteronomy', '신명기', 'Deuteronomy', '신', 34, 'ot'],
+    ['joshua', '여호수아', 'Joshua', '수', 24, 'ot'],
+    ['judges', '사사기', 'Judges', '삿', 21, 'ot'],
+    ['ruth', '룻기', 'Ruth', '룻', 4, 'ot'],
+    ['1samuel', '사무엘상', '1 Samuel', '삼상', 31, 'ot'],
+    ['2samuel', '사무엘하', '2 Samuel', '삼하', 24, 'ot'],
+    ['1kings', '열왕기상', '1 Kings', '왕상', 22, 'ot'],
+    ['2kings', '열왕기하', '2 Kings', '왕하', 25, 'ot'],
+    ['1chronicles', '역대상', '1 Chronicles', '대상', 29, 'ot'],
+    ['2chronicles', '역대하', '2 Chronicles', '대하', 36, 'ot'],
+    ['ezra', '에스라', 'Ezra', '스', 10, 'ot'],
+    ['nehemiah', '느헤미야', 'Nehemiah', '느', 13, 'ot'],
+    ['esther', '에스더', 'Esther', '에', 10, 'ot'],
+    ['job', '욥기', 'Job', '욥', 42, 'ot'],
+    ['psalms', '시편', 'Psalms', '시', 150, 'ot'],
+    ['proverbs', '잠언', 'Proverbs', '잠', 31, 'ot'],
+    ['ecclesiastes', '전도서', 'Ecclesiastes', '전', 12, 'ot'],
+    ['song', '아가', 'Song of Solomon', '아', 8, 'ot'],
+    ['isaiah', '이사야', 'Isaiah', '사', 66, 'ot'],
+    ['jeremiah', '예레미야', 'Jeremiah', '렘', 52, 'ot'],
+    ['lamentations', '예레미야애가', 'Lamentations', '애', 5, 'ot'],
+    ['ezekiel', '에스겔', 'Ezekiel', '겔', 48, 'ot'],
+    ['daniel', '다니엘', 'Daniel', '단', 12, 'ot'],
+    ['hosea', '호세아', 'Hosea', '호', 14, 'ot'],
+    ['joel', '요엘', 'Joel', '욜', 3, 'ot'],
+    ['amos', '아모스', 'Amos', '암', 9, 'ot'],
+    ['obadiah', '오바댜', 'Obadiah', '옵', 1, 'ot'],
+    ['jonah', '요나', 'Jonah', '욘', 4, 'ot'],
+    ['micah', '미가', 'Micah', '미', 7, 'ot'],
+    ['nahum', '나훔', 'Nahum', '나', 3, 'ot'],
+    ['habakkuk', '하박국', 'Habakkuk', '합', 3, 'ot'],
+    ['zephaniah', '스바냐', 'Zephaniah', '습', 3, 'ot'],
+    ['haggai', '학개', 'Haggai', '학', 2, 'ot'],
+    ['zechariah', '스가랴', 'Zechariah', '슥', 14, 'ot'],
+    ['malachi', '말라기', 'Malachi', '말', 4, 'ot'],
+    ['matthew', '마태복음', 'Matthew', '마', 28, 'nt'],
+    ['mark', '마가복음', 'Mark', '막', 16, 'nt'],
+    ['luke', '누가복음', 'Luke', '눅', 24, 'nt'],
+    ['john', '요한복음', 'John', '요', 21, 'nt'],
+    ['acts', '사도행전', 'Acts', '행', 28, 'nt'],
+    ['romans', '로마서', 'Romans', '롬', 16, 'nt'],
+    ['1corinthians', '고린도전서', '1 Corinthians', '고전', 16, 'nt'],
+    ['2corinthians', '고린도후서', '2 Corinthians', '고후', 13, 'nt'],
+    ['galatians', '갈라디아서', 'Galatians', '갈', 6, 'nt'],
+    ['ephesians', '에베소서', 'Ephesians', '엡', 6, 'nt'],
+    ['philippians', '빌립보서', 'Philippians', '빌', 4, 'nt'],
+    ['colossians', '골로새서', 'Colossians', '골', 4, 'nt'],
+    ['1thessalonians', '데살로니가전서', '1 Thessalonians', '살전', 5, 'nt'],
+    ['2thessalonians', '데살로니가후서', '2 Thessalonians', '살후', 3, 'nt'],
+    ['1timothy', '디모데전서', '1 Timothy', '딤전', 6, 'nt'],
+    ['2timothy', '디모데후서', '2 Timothy', '딤후', 4, 'nt'],
+    ['titus', '디도서', 'Titus', '딛', 3, 'nt'],
+    ['philemon', '빌레몬서', 'Philemon', '몬', 1, 'nt'],
+    ['hebrews', '히브리서', 'Hebrews', '히', 13, 'nt'],
+    ['james', '야고보서', 'James', '약', 5, 'nt'],
+    ['1peter', '베드로전서', '1 Peter', '벧전', 5, 'nt'],
+    ['2peter', '베드로후서', '2 Peter', '벧후', 3, 'nt'],
+    ['1john', '요한일서', '1 John', '요일', 5, 'nt'],
+    ['2john', '요한이서', '2 John', '요이', 1, 'nt'],
+    ['3john', '요한삼서', '3 John', '요삼', 1, 'nt'],
+    ['jude', '유다서', 'Jude', '유', 1, 'nt'],
+    ['revelation', '요한계시록', 'Revelation', '계', 22, 'nt']
+  ];
+
+  var BOOK_BY_ID = {}, ORDER = {}, CHAPTERS = {};
+  for (var bi = 0; bi < BIBLE.length; bi++) {
+    BOOK_BY_ID[BIBLE[bi][0]] = BIBLE[bi];
+    ORDER[BIBLE[bi][0]] = bi;
+    CHAPTERS[BIBLE[bi][0]] = BIBLE[bi][4];
+  }
+
+  /* 책 이름 별칭(대소문자 무시) */
+  var ALIAS = [
+    ['genesis', ['genesis', 'gen', 'the first book of moses']],
+    ['exodus', ['exodus', 'exo', 'ex']],
+    ['leviticus', ['leviticus', 'lev']],
+    ['numbers', ['numbers', 'num', 'nu']],
+    ['deuteronomy', ['deuteronomy', 'deut', 'deu']],
+    ['joshua', ['joshua', 'josh', 'jos']],
+    ['judges', ['judges', 'judg', 'jdg']],
+    ['ruth', ['ruth', 'rut']],
+    ['1samuel', ['1 samuel', 'first samuel', 'i samuel', '1samuel', '1 sa', '1sam']],
+    ['2samuel', ['2 samuel', 'second samuel', 'ii samuel', '2samuel', '2 sa', '2sam']],
+    ['1kings', ['1 kings', 'first kings', 'i kings', '1kings', '1 kgs', '1ki']],
+    ['2kings', ['2 kings', 'second kings', 'ii kings', '2kings', '2 kgs', '2ki']],
+    ['1chronicles', ['1 chronicles', 'first chronicles', 'i chronicles', '1chronicles', '1 chr', '1ch']],
+    ['2chronicles', ['2 chronicles', 'second chronicles', 'ii chronicles', '2chronicles', '2 chr', '2ch']],
+    ['ezra', ['ezra', 'ezr']],
+    ['nehemiah', ['nehemiah', 'neh']],
+    ['esther', ['esther', 'esth', 'est']],
+    ['job', ['job']],
+    ['psalms', ['psalms', 'psalm', 'psa', 'ps']],
+    ['proverbs', ['proverbs', 'prov', 'pro']],
+    ['ecclesiastes', ['ecclesiastes', 'eccles', 'eccl', 'ecc']],
+    ['song', ['song of solomon', 'song of songs', 'canticles', 'song', 'sng']],
+    ['isaiah', ['isaiah', 'isa']],
+    ['jeremiah', ['jeremiah', 'jer']],
+    ['lamentations', ['lamentations', 'lam']],
+    ['ezekiel', ['ezekiel', 'ezek', 'eze']],
+    ['daniel', ['daniel', 'dan']],
+    ['hosea', ['hosea', 'hos']],
+    ['joel', ['joel', 'jol']],
+    ['amos', ['amos', 'amo']],
+    ['obadiah', ['obadiah', 'obad', 'oba']],
+    ['jonah', ['jonah', 'jon']],
+    ['micah', ['micah', 'mic', 'mi']],
+    ['nahum', ['nahum', 'nah']],
+    ['habakkuk', ['habakkuk', 'hab']],
+    ['zephaniah', ['zephaniah', 'zeph', 'zep']],
+    ['haggai', ['haggai', 'hag']],
+    ['zechariah', ['zechariah', 'zech', 'zec', 'zecharias']],
+    ['malachi', ['malachi', 'mal']],
+    ['matthew', ['matthew', 'matt', 'mat']],
+    ['mark', ['mark', 'marcus', 'mrk']],
+    ['luke', ['luke', 'luk']],
+    ['john', ['john', 'jhn', 'the gospel of john']],
+    ['acts', ['acts', 'the acts of the apostles', 'act']],
+    ['romans', ['romans', 'rom']],
+    ['1corinthians', ['1 corinthians', 'first corinthians', 'i corinthians', '1cor', '1co']],
+    ['2corinthians', ['2 corinthians', 'second corinthians', 'ii corinthians', '2cor', '2co']],
+    ['galatians', ['galatians', 'gal']],
+    ['ephesians', ['ephesians', 'eph']],
+    ['philippians', ['philippians', 'phil', 'php']],
+    ['colossians', ['colossians', 'col']],
+    ['1thessalonians', ['1 thessalonians', 'first thessalonians', 'i thessalonians', '1thess', '1th']],
+    ['2thessalonians', ['2 thessalonians', 'second thessalonians', 'ii thessalonians', '2thess', '2th']],
+    ['1timothy', ['1 timothy', 'first timothy', 'i timothy', '1tim', '1ti']],
+    ['2timothy', ['2 timothy', 'second timothy', 'ii timothy', '2tim', '2ti']],
+    ['titus', ['titus', 'tit']],
+    ['philemon', ['philemon', 'philem', 'phm']],
+    ['hebrews', ['hebrews', 'heb']],
+    ['james', ['james', 'jas']],
+    ['1peter', ['1 peter', 'first peter', 'i peter', '1 pet', '1pe']],
+    ['2peter', ['2 peter', 'second peter', 'ii peter', '2 pet', '2pe']],
+    ['1john', ['1 john', 'first john', 'i john', 'first epistle of john', '1 jn', '1jn']],
+    ['2john', ['2 john', 'second john', 'ii john', 'second epistle of john', '2 jn', '2jn']],
+    ['3john', ['3 john', 'third john', 'iii john', 'third epistle of john', '3 jn', '3jn']],
+    ['jude', ['jude', 'jud']],
+    ['revelation', ['revelation', 'rev', 'apocalypse', 'the revelation of john']]
+  ];
+  var ALIAS_MAP = {};
+  for (var ai = 0; ai < ALIAS.length; ai++) {
+    for (var aj = 0; aj < ALIAS[ai][1].length; aj++) ALIAS_MAP[ALIAS[ai][1][aj]] = ALIAS[ai][0];
+  }
+  /* 한글 책 이름 */
+  var KO_MAP = {};
+  for (var ki = 0; ki < BIBLE.length; ki++) {
+    KO_MAP[BIBLE[ki][1]] = BIBLE[ki][0];
+    KO_MAP[BIBLE[ki][3]] = BIBLE[ki][0];
+  }
+  KO_MAP['시편'] = 'psalms';
+  KO_MAP['아가서'] = 'song';
+  KO_MAP['요한계시록'] = 'revelation';
+  KO_MAP['계시록'] = 'revelation';
+
+  var ROMAN = { i: 1, v: 4, x: 9, l: 50, c: 100, d: 500, m: 1000 };
+
+  function romanToInt(s) {
+    s = String(s).toLowerCase();
+    if (!/^[ivxlcdm]+$/.test(s)) return NaN;
+    var total = 0;
+    for (var i = 0; i < s.length; i++) {
+      var v = ROMAN[s.charAt(i)];
+      var nv = ROMAN[s.charAt(i + 1)] || 0;
+      total += v < nv ? -v : v;
+    }
+    return total;
+  }
+
+  function normTitle(t) {
+    return String(t || '')
+      .replace(/[\u2018\u2019\u201c\u201d]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /* 제목에서 성경 책 찾기: "Commentary on the First Epistle of John" → 1john */
+  function findBook(title) {
+    var t = normTitle(title).toLowerCase();
+    t = t.replace(/^(commentary on|commentaries on|the commentary of|commentary upon)\s+/, '');
+    if (KO_MAP[title]) return KO_MAP[title];
+    var keys = Object.keys(KO_MAP);
+    for (var k = 0; k < keys.length; k++) {
+      if (String(title).indexOf(keys[k]) === 0) return KO_MAP[keys[k]];
+    }
+    var best = null, bestLen = 0;
+    for (var key in ALIAS_MAP) {
+      if (!Object.prototype.hasOwnProperty.call(ALIAS_MAP, key)) continue;
+      var re = new RegExp('(^|[^a-z])' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(s)?($|[^a-z])');
+      if (re.test(t)) {
+        var isNumStart = /^[1-3] /.test(key);
+        if (isNumStart && !/^\s*(1|2|3|first|second|third|i|ii|iii)\s/.test(t)) continue;
+        if (key.length > bestLen) { best = ALIAS_MAP[key]; bestLen = key.length; }
+      }
+    }
+    return best;
+  }
+
+  /* 제목이 책 이름으로 '시작'하는지 (문장 속에 책 이름이 들어간 경우와 구분) */
+  var BOOK_PREFIX_RE = /^(commentary on|commentaries on|commentary upon|an exposition of|the book of|the gospel according to|the gospel of|the epistle of)\s+/;
+  function startBook(title) {
+    var t = normTitle(title).toLowerCase();
+    for (var pass = 0; pass < 3; pass++) {
+      t = t.replace(/^the\s+/, '');
+      t = t.replace(BOOK_PREFIX_RE, '');
+    }
+    var kk;
+    for (kk in KO_MAP) {
+      if (Object.prototype.hasOwnProperty.call(KO_MAP, kk) && t.indexOf(kk) === 0) return KO_MAP[kk];
+    }
+    var keys = Object.keys(ALIAS_MAP).sort(function (a, b) { return b.length - a.length; });
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      if (t.indexOf(key) !== 0) continue;
+      var after = t.charAt(key.length);
+      if (after && !/[\s:.,;\-–0-9]/.test(after)) continue;
+      return ALIAS_MAP[key];
+    }
+    return null;
+  }
+
+  /* 항목이 '책' 머리글인지 (장 번호가 붙지 않은 책 이름) */
+  function isBookHeading(title) {
+    var b = startBook(title);
+    if (!b) return null;
+    var t = normTitle(title);
+    if (chapterNumber(t, b) !== null) return null;
+    if (t.length > 70) return null;
+    return b;
+  }
+
+  var EXCLUDE_RE = /^(cover|about this book|table of contents|translation of|translations?|scripture translations?|a translation of|indexes?|index of|footnotes?|notes|addenda|bibliography|list of|ancient |analysis of|appendix|tables and indices|dissertations?|preface to the law)/i;
+
+  /* 장 번호 뽑기: "Chapter 3", "CHAPTER IV", "제3장", "3장", "Genesis 12:1-9" 등 */
+  function chapterNumber(title, book) {
+    var t = normTitle(title);
+    var m = t.match(/^(?:chapter|chap\.?)\s+([0-9]+|[IVXLCDM]+)\b/i);
+    if (m) {
+      var n = /^[0-9]+$/.test(m[1]) ? parseInt(m[1], 10) : romanToInt(m[1]);
+      return isNaN(n) ? null : n;
+    }
+    m = t.match(/^제?\s*([0-9]+)\s*장/);
+    if (m) return parseInt(m[1], 10);
+    m = t.match(/^(.*?)\s*제?\s*([0-9]+)\s*장/);
+    if (m && KO_MAP[m[1].replace(/\s+$/, '')]) return parseInt(m[2], 10);
+    m = t.match(/^([0-9]+)\.\s+\S/);   /* "3. The healing ..." 은 장으로 보지 않는다 */
+    if (m) return null;
+    if (book) {
+      var en = BOOK_BY_ID[book] ? BOOK_BY_ID[book][2] : null;
+      if (en) {
+        var names = [en];
+        if (/s$/.test(en)) names.push(en.replace(/s$/, ''));
+        else names.push(en + 's');
+        if (en === 'Psalms') names.push('Psalm');
+        for (var ni = 0; ni < names.length; ni++) {
+          var re = new RegExp('^' + names[ni].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
+            '\\s+([0-9]+)(?=$|[\\s:.,;–-])', 'i');
+          var mm = t.match(re);
+          if (mm) {
+            var num = parseInt(mm[1], 10);
+            if (!(num > CHAPTERS[book])) return num;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  /* ------------------------------------------------------ 목차 → 책·장 인덱스 */
+  /* toc: [[level, title, page], ...]  →  [{id,name,chapters:[{n,label,start,end}]}] */
+  function indexFromOutline(toc) {
+    var order = [], byId = {}, cur = null, generic = null, suppressed = false;
+    function bookFor(id, fallbackName, page) {
+      if (byId[id]) return byId[id];
+      var nm = BOOK_BY_ID[id] ? BOOK_BY_ID[id][1] : (fallbackName || '본문');
+      var b = { id: id, name: nm, chapters: [], seen: {}, startPage: page };
+      byId[id] = b; order.push(b);
+      return b;
+    }
+    for (var i = 0; i < toc.length; i++) {
+      var lvl = toc[i][0], title = normTitle(toc[i][1]), page = toc[i][2];
+      if (lvl < 1 || page < 1) continue;
+      var book = findBook(title);
+      var isHead = isBookHeading(title);
+      if (!isHead && lvl === 1 && book && chapterNumber(title, null) === null) isHead = book;
+      if (isHead) { cur = bookFor(book, title, page); generic = null; suppressed = false; continue; }
+      if (EXCLUDE_RE.test(title) && chapterNumber(title, null) === null) { suppressed = true; cur = null; continue; }
+      var n = chapterNumber(title, book || (cur ? cur.id : null));
+      if (n !== null) {
+        if (suppressed && !book) continue;
+        var target = book ? bookFor(book, title, page) : cur;
+        if (!target) { target = generic || (generic = bookFor('_g' + order.length, '본문', page)); }
+        if (!target.seen[n]) {
+          target.seen[n] = 1;
+          target.chapters.push({ n: n, label: title, start: page });
+        }
+        continue;
+      }
+      if (lvl <= 2 && !/argument|preface|dedicat|translator|epistle|to the reader/i.test(title)) {
+        cur = null; generic = null;
+      }
+    }
+    /* 같은 책이 두 번 나오면 합치고, 끝 페이지를 계산한다 */
+    var list = [];
+    for (var b = 0; b < order.length; b++) if (order[b].chapters.length) list.push(order[b]);
+    var all = [];
+    for (var c = 0; c < list.length; c++) {
+      list[c].chapters.sort(function (x, y) { return x.start - y.start; });
+      for (var d = 0; d < list[c].chapters.length; d++) all.push(list[c].chapters[d]);
+    }
+    all.sort(function (x, y) { return x.start - y.start; });
+    for (var e = 0; e < all.length; e++) {
+      all[e].end = (e + 1 < all.length && all[e + 1].start > all[e].start) ? all[e + 1].start - 1 : all[e].start;
+    }
+    return list;
+  }
+
+  /* 목차가 없을 때: 페이지 텍스트에서 장 머리글 찾기
+     pages: [{page, text}] → indexFromOutline 과 같은 모양 */
+  function indexFromText(pages) {
+    var books = [], byBook = {}, curBook = null, lastBookPage = 0;
+    var i, j;
+    function addBook(id, page) {
+      if (!byBook[id]) {
+        byBook[id] = { id: id, name: BOOK_BY_ID[id] ? BOOK_BY_ID[id][1] : id, chapters: [], seen: {} };
+        books.push(byBook[id]);
+      }
+      return byBook[id];
+    }
+    for (i = 0; i < pages.length; i++) {
+      var text = String(pages[i].text || '');
+      var cands = [];
+      var head = text.replace(/\s+/g, ' ').slice(0, 64).replace(/^\s+|\s+$/g, '');
+      if (head) cands.push(head);
+      var lines = text.split('\n');
+      for (j = 0; j < Math.min(lines.length, 6); j++) {
+        var l = normTitle(lines[j]);
+        if (l && l.length <= 90) cands.push(l);
+      }
+      var handledBook = false;
+      for (j = 0; j < cands.length; j++) {
+        var line = cands[j];
+        var bk = findBook(line);
+        if (bk && isBookHeading(line)) {
+          curBook = bk;
+          lastBookPage = pages[i].page;
+          addBook(bk, pages[i].page);
+          handledBook = true;
+          break;
+        }
+      }
+      if (handledBook) continue;
+      for (j = 0; j < cands.length; j++) {
+        var ln = cands[j];
+        var n = chapterNumber(ln, findBook(ln) || curBook);
+        if (n === null || n <= 0) continue;
+        var bookId = findBook(ln) || curBook || '_';
+        var b = addBook(bookId, pages[i].page);
+        var canon = BOOK_BY_ID[bookId] ? CHAPTERS[bookId] : 999;
+        if (n > canon) continue;
+        if (!b.seen[n]) {
+          b.seen[n] = 1;
+          b.chapters.push({ n: n, label: ln.length > 40 ? ln.slice(0, 40) : ln, start: pages[i].page });
+        }
+        break;
+      }
+    }
+    for (i = 0; i < books.length; i++) {
+      books[i].chapters.sort(function (x, y) { return x.start - y.start; });
+      for (j = 0; j < books[i].chapters.length; j++) {
+        books[i].chapters[j].end = (j + 1 < books[i].chapters.length)
+          ? books[i].chapters[j + 1].start - 1
+          : pages[pages.length - 1].page;
+      }
+    }
+    return books.filter(function (bk) { return bk.chapters.length > 0; });
+  }
+
+  /* --------------------------------------------------------- 텍스트 → 블록 */
+  /* "### 소제목" 줄을 소제목 블록으로 나눈다 */
+  function parseBlocks(text) {
+    var out = [], buf = [];
+    var lines = String(text || '').split(/\r?\n/);
+    function flush() {
+      if (buf.length) {
+        var p = buf.join('\n').replace(/^\s+|\s+$/g, '');
+        if (p) out.push({ type: 'p', text: p });
+        buf = [];
+      }
+    }
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i];
+      var m = ln.match(/^\s*###\s+(.+?)\s*$/);
+      if (m) { flush(); out.push({ type: 'h3', text: m[1] }); }
+      else if (/^\s*$/.test(ln)) { flush(); }
+      else buf.push(ln);
+    }
+    flush();
+    return out;
+  }
+
+  /* ---------------------------------------------------------------- UTF-8 */
+  function utf8Bytes(str) {
+    var s = String(str), out = [], i, c;
+    for (i = 0; i < s.length; i++) {
+      c = s.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) {
+        out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
+        var c2 = s.charCodeAt(i + 1);
+        if (c2 >= 0xdc00 && c2 <= 0xdfff) {
+          var cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+          out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+          i++;
+        } else out.push(0xef, 0xbf, 0xbd);
+      } else if (c >= 0xdc00 && c <= 0xdfff) {
+        out.push(0xef, 0xbf, 0xbd);
+      } else {
+        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      }
+    }
+    return out;
+  }
+
+  /* ---------------------------------------------------------------- CRC32 */
+  var CRC_TABLE = null;
+  function crc32(bytes) {
+    if (!CRC_TABLE) {
+      CRC_TABLE = [];
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        CRC_TABLE[n] = c >>> 0;
+      }
+    }
+    var crc = 0xffffffff;
+    for (var i = 0; i < bytes.length; i++) {
+      crc = (CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8)) >>> 0;
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  /* ------------------------------------------------------- ZIP (무압축) */
+  function u16(n) { return [n & 0xff, (n >>> 8) & 0xff]; }
+  function u32(n) { return [n & 0xff, (n >>> 8) & 0xff, (n >>> 16) & 0xff, (n >>> 24) & 0xff]; }
+
+  function dosTime(d) {
+    var year = d.getFullYear();
+    if (year < 1980) year = 1980;
+    return {
+      time: ((d.getHours() << 11) | (d.getMinutes() << 5) | (Math.floor(d.getSeconds() / 2))) & 0xffff,
+      date: (((year - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xffff
+    };
+  }
+
+  /* files: [{name, data(문자열 또는 바이트 배열)}] → byte[] */
+  function zipFiles(files, when) {
+    var out = [], central = [], offset = 0;
+    var dt = dosTime(when || new Date());
+    for (var i = 0; i < files.length; i++) {
+      var nameBytes = utf8Bytes(files[i].name);
+      var data = typeof files[i].data === 'string' ? utf8Bytes(files[i].data) : files[i].data;
+      var crc = crc32(data);
+      var local = [];
+      local = local.concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(dt.time), u16(dt.date),
+        u32(crc), u32(data.length), u32(data.length), u16(nameBytes.length), u16(0));
+      var head = local;
+      out = out.concat(head, nameBytes, data);
+      central = central.concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0),
+        u16(dt.time), u16(dt.date), u32(crc), u32(data.length), u32(data.length),
+        u16(nameBytes.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset));
+      central = central.concat(nameBytes);
+      offset += head.length + nameBytes.length + data.length;
+    }
+    var cdStart = offset;
+    out = out.concat(central);
+    out = out.concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length),
+      u32(central.length), u32(cdStart), u16(0));
+    return out;
+  }
+
+  /* ------------------------------------------------------------- 파일 이름 */
+  function safeName(s) {
+    return String(s).replace(/[\\/:*?"<>|\n\r\t]/g, ' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 80);
+  }
+
+  function rangeLabel(nums, bookKo) {
+    if (!nums.length) return '';
+    if (nums.length === 1) return bookKo + ' ' + nums[0] + '장';
+    var consecutive = true;
+    for (var i = 1; i < nums.length; i++) if (nums[i] !== nums[i - 1] + 1) { consecutive = false; break; }
+    if (consecutive) return bookKo + ' ' + nums[0] + '-' + nums[nums.length - 1] + '장';
+    return bookKo + ' ' + nums[0] + '장 외 ' + (nums.length - 1) + '장';
+  }
+
+  /* ------------------------------------------------------------ Markdown */
+  function escapeMd(s) { return String(s); }
+
+  function renderMarkdown(meta, chapters) {
+    var L = [];
+    L.push('# ' + meta.title);
+    L.push('');
+    if (meta.subtitle) { L.push('> ' + meta.subtitle); L.push(''); }
+    L.push('- 주석: ' + meta.commentary);
+    if (meta.book) L.push('- 범위: ' + meta.book);
+    L.push('- 출처: ' + meta.source);
+    L.push('- 내려받은 날: ' + meta.created);
+    L.push('');
+    L.push('---');
+    L.push('');
+    for (var i = 0; i < chapters.length; i++) {
+      var ch = chapters[i];
+      L.push('## ' + ch.heading);
+      L.push('');
+      var blocks = ch.blocks || [];
+      for (var b = 0; b < blocks.length; b++) {
+        if (blocks[b].type === 'h3') { L.push('### ' + blocks[b].text); L.push(''); }
+        else { L.push(blocks[b].text); L.push(''); }
+      }
+      if (i < chapters.length - 1) { L.push('---'); L.push(''); }
+    }
+    return L.join('\n');
+  }
+
+  function chapterMarkdown(meta, ch) {
+    var L = [];
+    L.push('# ' + meta.title);
+    L.push('');
+    L.push('> ' + meta.commentary + ' · 출처: ' + meta.source);
+    L.push('');
+    if (meta.title.indexOf(ch.heading) < 0) { L.push('## ' + ch.heading); L.push(''); }
+    for (var b = 0; b < (ch.blocks || []).length; b++) {
+      if (ch.blocks[b].type === 'h3') { L.push('### ' + ch.blocks[b].text); L.push(''); }
+      else { L.push(ch.blocks[b].text); L.push(''); }
+    }
+    return L.join('\n');
+  }
+
+  /* -------------------------------------------------- Word 호환 HTML(.doc) */
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderDocHtml(meta, chapters) {
+    var css =
+      'body{font-family:"Malgun Gothic","맑은 고딕",AppleSDGothicNeo,"Times New Roman",serif;font-size:10.5pt;line-height:165%;color:#111}' +
+      'h1{font-size:19pt;margin:0 0 6pt 0}' +
+      'h2{font-size:14pt;margin:18pt 0 6pt 0;border-bottom:0.5pt solid #999;padding-bottom:3pt}' +
+      'h3{font-size:11pt;margin:12pt 0 4pt 0;color:#333}' +
+      'p{margin:0 0 7pt 0;text-align:justify}' +
+      '.meta{font-size:9pt;color:#666;margin:0 0 2pt 0}' +
+      '.lead{border-left:3pt solid #b9a06a;padding:4pt 8pt;background:#faf7ef;margin:8pt 0 14pt 0}';
+    var H = [];
+    H.push('<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">');
+    H.push('<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8">');
+    H.push('<title>' + escapeHtml(meta.title) + '</title>');
+    H.push('<style>' + css + '</style></head><body>');
+    H.push('<h1>' + escapeHtml(meta.title) + '</h1>');
+    H.push('<div class="lead"><p class="meta">주석: ' + escapeHtml(meta.commentary) + '</p>');
+    if (meta.book) H.push('<p class="meta">범위: ' + escapeHtml(meta.book) + '</p>');
+    H.push('<p class="meta">출처: ' + escapeHtml(meta.source) + '</p>');
+    H.push('<p class="meta">내려받은 날: ' + escapeHtml(meta.created) + '</p></div>');
+    for (var i = 0; i < chapters.length; i++) {
+      H.push('<h2>' + escapeHtml(chapters[i].heading) + '</h2>');
+      var blocks = chapters[i].blocks || [];
+      for (var b = 0; b < blocks.length; b++) {
+        if (blocks[b].type === 'h3') H.push('<h3>' + escapeHtml(blocks[b].text) + '</h3>');
+        else H.push('<p>' + escapeHtml(blocks[b].text).replace(/\n/g, '<br>') + '</p>');
+      }
+    }
+    H.push('</body></html>');
+    return H.join('\n');
+  }
+
+  /* --------------------------------------------------------- Word(.docx) */
+  function xmlEsc(s) {
+    return String(s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+  }
+
+  function wp(text, opts) {
+    opts = opts || {};
+    var pr = ['<w:pPr>'];
+    if (opts.style) pr.push('<w:pStyle w:val="' + opts.style + '"/>');
+    if (opts.align) pr.push('<w:jc w:val="' + opts.align + '"/>');
+    pr.push('<w:spacing w:before="' + (opts.before || 0) + '" w:after="' + (opts.after || 0) + '" w:line="' + (opts.line || 300) + '" w:lineRule="auto"/>');
+    if (opts.indent) pr.push('<w:ind w:left="' + opts.indent + '"/>');
+    pr.push('</w:pPr>');
+    var rpr = ['<w:rPr>'];
+    rpr.push('<w:rFonts w:ascii="' + (opts.ascii || 'Times New Roman') + '" w:hAnsi="' + (opts.ascii || 'Times New Roman') + '" w:eastAsia="' + (opts.eastAsia || 'Malgun Gothic') + '"/>');
+    if (opts.bold) rpr.push('<w:b/>');
+    if (opts.italic) rpr.push('<w:i/>');
+    if (opts.size) rpr.push('<w:sz w:val="' + opts.size + '"/><w:szCs w:val="' + opts.size + '"/>');
+    if (opts.color) rpr.push('<w:color w:val="' + opts.color + '"/>');
+    rpr.push('</w:rPr>');
+    var runs = [];
+    var parts = String(text).split('\n');
+    for (var i = 0; i < parts.length; i++) {
+      if (i > 0) runs.push('<w:r>' + rpr.join('') + '<w:br/></w:r>');
+      runs.push('<w:r>' + rpr.join('') + '<w:t xml:space="preserve">' + xmlEsc(parts[i]) + '</w:t></w:r>');
+    }
+    return '<w:p>' + pr.join('') + runs.join('') + '</w:p>';
+  }
+
+  function docxParts(meta, chapters) {
+    var body = [];
+    body.push(wp(meta.title, { align: 'center', bold: true, size: 36, after: 120, line: 320 }));
+    var metaLine = [];
+    metaLine.push('주석: ' + meta.commentary);
+    if (meta.book) metaLine.push('범위: ' + meta.book);
+    metaLine.push('출처: ' + meta.source);
+    metaLine.push('내려받은 날: ' + meta.created);
+    body.push(wp(metaLine.join('   |   '), { align: 'center', size: 18, color: '666666', after: 240 }));
+    for (var i = 0; i < chapters.length; i++) {
+      var ch = chapters[i];
+      body.push(wp(ch.heading, {
+        style: 'Heading1', bold: true, size: 28, color: '1F3864',
+        before: i === 0 ? 120 : 360, after: 120, line: 300
+      }));
+      var blocks = ch.blocks || [];
+      for (var b = 0; b < blocks.length; b++) {
+        if (blocks[b].type === 'h3') {
+          body.push(wp(blocks[b].text, { style: 'Heading2', bold: true, size: 21, color: '7F6000', before: 160, after: 60 }));
+        } else {
+          body.push(wp(blocks[b].text, { size: 21, after: 80, line: 320, align: 'both' }));
+        }
+      }
+    }
+    var sectPr = '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>' +
+      '<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>';
+    var documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      '<w:body>' + body.join('') + sectPr + '</w:body></w:document>';
+
+    var stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      '<w:docDefaults><w:rPrDefault><w:rPr>' +
+      '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Malgun Gothic" w:cs="Times New Roman"/>' +
+      '<w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr></w:rPrDefault>' +
+      '<w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault>' +
+      '</w:docDefaults>' +
+      '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/>' +
+      '<w:qFormat/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/>' +
+      '<w:qFormat/><w:pPr><w:outlineLvl w:val="1"/></w:pPr></w:style>' +
+      '</w:styles>';
+
+    var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+      '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+      '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' +
+      '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>' +
+      '</Types>';
+
+    var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>' +
+      '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>' +
+      '</Relationships>';
+
+    var docRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      '</Relationships>';
+
+    var core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ' +
+      'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" ' +
+      'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+      '<dc:title>' + xmlEsc(meta.title) + '</dc:title>' +
+      '<dc:subject>' + xmlEsc(meta.commentary) + '</dc:subject>' +
+      '<cp:lastModifiedBy>Commentary Extractor</cp:lastModifiedBy>' +
+      '</cp:coreProperties>';
+
+    var app = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">' +
+      '<Application>Commentary Extractor</Application></Properties>';
+
+    return [
+      { name: '[Content_Types].xml', data: contentTypes },
+      { name: '_rels/.rels', data: rels },
+      { name: 'word/document.xml', data: documentXml },
+      { name: 'word/styles.xml', data: stylesXml },
+      { name: 'word/_rels/document.xml.rels', data: docRels },
+      { name: 'docProps/core.xml', data: core },
+      { name: 'docProps/app.xml', data: app }
+    ];
+  }
+
+  function renderDocx(meta, chapters) {
+    return zipFiles(docxParts(meta, chapters), new Date());
+  }
+
+  /* ------------------------------------------------- pdf.js 텍스트 → 문단 */
+  /* items: pdf.js TextContent.items (transform, str, height) */
+  function itemsToText(items) {
+    var lines = [], cur = null;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it || typeof it.str !== 'string') continue;
+      var y = it.transform ? Math.round(it.transform[5] * 2) / 2 : 0;
+      var x = it.transform ? it.transform[4] : 0;
+      if (!cur || Math.abs(cur.y - y) > 1.5) {
+        cur = { y: y, parts: [], x0: x };
+        lines.push(cur);
+      }
+      cur.parts.push({ x: x, s: it.str, w: it.width || 0 });
+      if (it.hasEOL) cur = null;
+    }
+    var out = [], prevY = null, prevBottom = null, buf = [];
+    function flush() {
+      if (buf.length) { out.push(buf.join(' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '')); buf = []; }
+    }
+    var heights = [];
+    for (var l = 0; l < lines.length; l++) heights.push(lines[l].y);
+    for (var m = 0; m < lines.length; m++) {
+      var ln = lines[m];
+      ln.parts.sort(function (a, b) { return a.x - b.x; });
+      var text = '';
+      var lastX = null;
+      for (var p = 0; p < ln.parts.length; p++) {
+        var part = ln.parts[p];
+        if (lastX !== null && part.x - lastX > 2 && text.charAt(text.length - 1) !== ' ' && part.s.charAt(0) !== ' ') text += ' ';
+        text += part.s;
+        lastX = part.x + part.w;
+      }
+      text = text.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      if (!text) continue;
+      if (prevY !== null) {
+        var gap = Math.abs(prevY - ln.y);
+        if (gap > 24) { flush(); }
+      }
+      buf.push(text);
+      prevY = ln.y;
+    }
+    flush();
+    return out.join('\n\n');
+  }
+
+  /* ---------------------------------------------------------------- 공개 */
+  return {
+    BIBLE: BIBLE,
+    BOOK_BY_ID: BOOK_BY_ID,
+    ORDER: ORDER,
+    CHAPTERS: CHAPTERS,
+    findBook: findBook,
+    startBook: startBook,
+    isBookHeading: isBookHeading,
+    chapterNumber: chapterNumber,
+    romanToInt: romanToInt,
+    indexFromOutline: indexFromOutline,
+    indexFromText: indexFromText,
+    parseBlocks: parseBlocks,
+    utf8Bytes: utf8Bytes,
+    crc32: crc32,
+    zipFiles: zipFiles,
+    safeName: safeName,
+    rangeLabel: rangeLabel,
+    renderMarkdown: renderMarkdown,
+    chapterMarkdown: chapterMarkdown,
+    renderDocHtml: renderDocHtml,
+    docxParts: docxParts,
+    renderDocx: renderDocx,
+    itemsToText: itemsToText
+  };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = CE;

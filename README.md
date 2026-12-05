@@ -1,0 +1,113 @@
+# 성경 주석 범위 추출 (Commentary Extractor)
+
+천산중앙교회 박재덕 목사님을 위한 웹앱. 주석에서 **책 → 장(범위)** 을 고르면
+**Markdown(.md)** 과 **Word(.docx / .doc)** 로 내려받는 정적 웹앱입니다.
+
+- 기존 앱(`commentary-extract-cheonsan.vercel.app`)에서 빠져 있던
+  **칼빈의 율법 조화주석(출애굽기·레위기·민수기·신명기)** 과
+  **복음서 조화주석(마태·마가·누가복음)** 을 정식 책으로 넣었습니다.
+- 내장 주석 3종: 칼빈(48권) · 카일·델리치 구약(39권) · 매튜 헨리(66권).
+- 「직접 PDF 올리기」: PDF 내장 목차를 먼저 읽어 1초 만에 책·장 인덱스를 만들고,
+  내려받을 때 **선택한 장의 페이지만** 읽습니다(16,000쪽 PDF도 가능).
+  목차가 없으면 본문 머리글 패턴으로 자동 인덱싱하고, 결과는 IndexedDB에 남겨
+  다음 방문 때 다시 쓸 수 있습니다(파일만 다시 연결).
+
+## 실행
+
+정적 파일이라 서버만 있으면 됩니다. `fetch`·Web Worker 때문에 `file://` 로는
+동작하지 않습니다.
+
+```bash
+cd work/commentary-extractor
+python3 serve.py            # http://localhost:8000
+```
+
+배포는 폴더 전체를 그대로 올리면 됩니다(GitHub Pages / Vercel / Netlify).
+`.nojekyll` 이 있어 GitHub Pages 에서도 `vendor/`, `data/` 가 그대로 서빙됩니다.
+
+## 폴더 구조
+
+```
+index.html              화면 뼈대
+assets/style.css        스타일
+assets/lib.js           공용 로직(문서 생성·목차 인덱싱·텍스트 정리) — DOM 의존 없음
+assets/app.js           화면 동작(fetch·IndexedDB·pdf.js)
+vendor/pdf.min.js       pdf.js 3.11.174 (UMD)
+vendor/pdf.worker.min.js
+data/manifest.json      주석 3종의 책·장 목록(첫 화면에서 바로 사용)
+data/calvin/*.json      칼빈 주석 48권 (책별 1파일)
+data/kd/*.json          카일·델리치 39권 (0장 = 각 권 서론)
+data/mh/*.json          매튜 헨리 66권
+scripts/build_data.py   PDF → data/*.json 추출 스크립트
+scripts/fetch_mh.py     매튜 헨리 원본 JSON 내려받기
+tests/                  검증 스크립트(아래 참고)
+```
+
+### 책별 JSON 형식
+
+```json
+{
+  "id": "calvin/exodus", "commentary": "calvin", "book": "exodus",
+  "name": "출애굽기", "nameEn": "Exodus", "abbr": "출", "testament": "ot",
+  "chapters": [
+    { "n": 3, "label": "Exodus 3", "text": "### Exodus 3:1-5\n…본문…" }
+  ]
+}
+```
+
+- `n` 은 장 번호(카일·델리치의 `0` 은 권 서론).
+- 조화주석에서 가져온 장은 `"source": "Harmony of the Law"` 처럼 표시가 붙습니다.
+- `text` 안의 `### 소제목` 줄은 Word 에서 소제목으로, Markdown 에서 `###` 로 나갑니다.
+
+## 데이터 다시 만들기
+
+```bash
+python3 scripts/build_data.py            # calvin + kd + mh + manifest 전체
+python3 scripts/build_data.py calvin     # 하나만
+python3 scripts/build_data.py manifest   # manifest 만 다시
+```
+
+- 입력 PDF: `attachments/2026-12-05/` 의 칼빈 합본(16,461쪽)과 카일·델리치(11,702쪽).
+- **칼빈**: 권별 목차에서 `Chapter N` / `Psalm N` 표제를 장으로 삼고, 표제가 빠진
+  장(아모스 2장 등)은 구절 표제(`Amos 2:1-3`)로 보충합니다.
+  율법·복음서 조화주석은 절 제목의 성경 참조를 읽어 해당 책·장에 배치합니다.
+- **카일·델리치**: 권별 `Introduction` + `Book N` 표제. 목차에 빠진 장
+  (역대하 22장)은 본문 머리글을 찾아 보충합니다.
+- **매튜 헨리**: 원본 PDF(132MB)는 런타임 다운로드 한도(64MB)를 넘어 직접 받을 수
+  없어, 기존 앱이 공개한 장별 JSON 을 `scripts/fetch_mh.py` 로 받아 변환합니다
+  (줄바꿈만 문단 단위로 정리).
+
+### 네 번째 주석을 넣으려면
+
+1. `scripts/build_data.py` 에 빌더 함수를 하나 추가하고 `main()` 의 목록에 넣습니다.
+   (책 이름 → 장 시작쪽을 뽑아 `{"n", "label", "text"}` 목록만 만들면 됩니다.)
+2. `COMMENTARY_META` 에 이름·설명을 추가합니다.
+3. `python3 scripts/build_data.py 내이름` → `data/manifest.json` 이 자동 갱신됩니다.
+
+앱 코드는 manifest 만 읽으므로 화면은 고칠 필요가 없습니다.
+
+## 검증
+
+브라우저 없이도 앱 로직을 그대로 돌려 확인합니다(QuickJS + 작은 DOM 스텁).
+
+```bash
+python3 tests/verify_data.py     # 3종 주석의 책·장 수를 정경과 대조, 빈 본문 확인
+python3 tests/test_lib.py        # 실제 PDF 목차 인덱싱, .md/.doc/.docx/.zip 생성
+python3 tests/test_app.py        # 화면 흐름: 주석→책→장→내려받기(칼빈 창세기)
+python3 tests/test_flows.py      # 3종 주석·조화주석·.doc·큰 책(시편 150장)
+python3 tests/test_upload.py     # '직접 PDF 올리기'(목차 있음/없음)
+```
+
+산출물은 `tests/out/` 에 남습니다. `.docx` 는 `python-docx` 로 다시 열어
+문단·한글 제목이 살아 있는지 확인합니다.
+
+## 알려진 한계
+
+- **칼빈 주석에 없는 책**: 사사기·룻기·사무엘상하·열왕기상하·역대상하·에스라·
+  느헤미야·에스더·욥기·잠언·전도서·아가·요한이서·요한삼서·요한계시록.
+  화면에서 회색으로 표시되며, 해당 구약은 카일·델리치로 볼 수 있습니다.
+- **칼빈 에스겔은 1–20장까지**입니다(원저가 20장에서 끝남).
+- 복음서 조화주석의 **성구 대조표**는 원본이 여러 단으로 인쇄되어 있어, 절 본문
+  인용 부분은 단이 섞여 나올 수 있습니다. 해설 본문은 정상입니다.
+- 매튜 헨리 원본에는 각 장 첫머리에 권 표제가 함께 들어 있습니다.
+- 텍스트는 모두 **영문**입니다(국역 주석 PDF를 넣으면 그대로 추출됩니다).

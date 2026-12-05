@@ -682,9 +682,10 @@
     for (var k = 0; k < lines.length; k++) {
       var l = lines[k].trim();
       if (!l) continue;
-      if (!out.author && (/(^|[\s(])\d{4}\s*[-–~]\s*\d{4}/.test(l) ||
-          (/^[A-Z][A-Za-z.\-']+\s+[A-Z][A-Za-z.\-']+$/.test(l) && /Keil|Delitzsch|Henry|Calvin/.test(l)))) {
-        out.author = l;
+      var clean = l.replace(/^(?:author\(s\)|authors?|written by|by|publisher|published by|title) *: */i, '');
+      if (!out.author && (/(^|[\s(])\d{4}\s*[-–~]\s*\d{4}/.test(clean) ||
+          (/^[A-Z][A-Za-z.\-']+\s+[A-Z][A-Za-z.\-']+$/.test(clean) && /Keil|Delitzsch|Henry|Calvin/.test(clean)))) {
+        out.author = clean;
       }
     }
     if (!out.publisher) {
@@ -692,7 +693,10 @@
         var ln2 = lines[q].trim();
         if (!ln2 || ln2.length > 90 || /copyright/i.test(ln2)) continue;
         if (/(Grand Rapids|Etc\. Lib|Christian Classics Ethereal)/.test(ln2) ||
-            /(Press|Publishing|Publishers)/.test(ln2)) { out.publisher = ln2; break; }
+            /(Press|Publishing|Publishers)/.test(ln2)) {
+          out.publisher = ln2.replace(/^(?:publisher|published by)\s*:\s*/i, '');
+          break;
+        }
       }
     }
     var rm = flat.match(/(this [^.\n]{0,90}?copyrighted [^.\n]{0,200}\.)/i) ||

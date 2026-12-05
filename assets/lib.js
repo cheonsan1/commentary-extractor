@@ -748,7 +748,7 @@ var CE = (function () {
         (color ? '<w:color w:val="' + color + '"/>' : '') + '</w:rPr>';
       return '<w:r>' + rpr + '<w:t xml:space="preserve">' + xmlEsc(text) + '</w:t></w:r>';
     }
-    return '<w:p>' + pr.join('') + run(label, true, '1F3864') + run('  ' + value, false, '222222') + '</w:p>';
+    return '<w:p>' + pr.join('') + run(label + ':', true, '1F3864') + run(' ' + value, false, '222222') + '</w:p>';
   }
 
   var PAGE_BREAK = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';

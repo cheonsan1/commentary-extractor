@@ -12,6 +12,26 @@
   목차가 없으면 본문 머리글 패턴으로 자동 인덱싱하고, 결과는 IndexedDB에 남겨
   다음 방문 때 다시 쓸 수 있습니다(파일만 다시 연결).
 
+## 표지·저작권(출처) 맨 앞장
+
+장을 내려받으면 **그 책의 원래 표지·저작권 정보가 맨 앞장**에 함께 들어갑니다.
+(화면의 **표지 · 출처(표지·저작권) 맨 앞장 포함** 체크박스, 기본 켜짐)
+
+- **`.docx` / `.doc`**: 표지 페이지(권명·저자·출판·전자본·원문 주소·저작권·이용 조건·인용 범위)를
+  넣고 **페이지 나누기** 후 본문 1장이 2쪽부터 시작합니다. 장별 ZIP의 각 파일에도 같은 표지가 들어갑니다.
+- **`.md`**: 문서 맨 앞에 표지 블록과 구분선(`---`)을 넣고 본문이 이어집니다.
+- **책별 서지**: `data/manifest.json` 의 `commentaries[].cover`(주석 공통)와
+  `commentaries[].books[].volume`(책별 원래 권명·CCEL 권 코드·URL·저작권)에서 가져옵니다.
+  - 칼빈: PDF 각 권의 `About this book` 페이지에서 뽑은 46권 서지 — 예) 빌립보서는
+    `Commentary on Philippians, Colossians, and Thessalonians`(calcom42),
+    출애굽기는 `Harmony of the Law` Vol. 1–4(calcom03–06).
+  - 카일·델리치: `Commentary on the Old Testament` / C. F. Keil and Franz Delitzsch / 공유 영역.
+  - 매튜 헨리: `Unabridged Matthew Henry's Commentary on the Whole Bible` /
+    Matthew Henry (1662–1714) / Public Domain.
+- **직접 올린 PDF**는 앞 8쪽까지 읽어 본문이 시작되기 전의 표지·서지·저작권 페이지를
+  자동으로 골라(목차 페이지는 제외, 최대 4쪽) 표지에 원문 그대로 넣고,
+  제목·저자·출판사·저작권 문장을 함께 추정해 보여 줍니다.
+
 ## 실행
 
 정적 파일이라 서버만 있으면 됩니다. `fetch`·Web Worker 때문에 `file://` 로는
@@ -39,6 +59,7 @@ data/calvin/*.json      칼빈 주석 48권 (책별 1파일)
 data/kd/*.json          카일·델리치 39권 (0장 = 각 권 서론)
 data/mh/*.json          매튜 헨리 66권
 scripts/build_data.py   PDF → data/*.json 추출 스크립트
+scripts/calvin_volumes.json  칼빈 46권 'About this book' 서지 원문 추출본
 scripts/fetch_mh.py     매튜 헨리 원본 JSON 내려받기
 tests/                  검증 스크립트(아래 참고)
 ```
@@ -96,6 +117,7 @@ python3 tests/test_lib.py        # 실제 PDF 목차 인덱싱, .md/.doc/.docx/.
 python3 tests/test_app.py        # 화면 흐름: 주석→책→장→내려받기(칼빈 창세기)
 python3 tests/test_flows.py      # 3종 주석·조화주석·.doc·큰 책(시편 150장)
 python3 tests/test_upload.py     # '직접 PDF 올리기'(목차 있음/없음)
+python3 tests/test_cover.py      # 표지·저작권 맨 앞장(서지 정보·.md/.doc/.docx·옵션·업로드)
 ```
 
 산출물은 `tests/out/` 에 남습니다. `.docx` 는 `python-docx` 로 다시 열어

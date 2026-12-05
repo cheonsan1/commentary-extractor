@@ -22,7 +22,29 @@ CASES = [
 ]
 
 
-def meta(cname, book_part):
+def meta(cname, book_part, cid, book):
+    """manifest 의 표지·서지 정보를 그대로 써서 견본에도 표지를 넣는다."""
+    man = json.load(open(os.path.join(ROOT, "data", "manifest.json"), encoding="utf-8"))
+    comp = [c for c in man["commentaries"] if c["id"] == cid][0]
+    base = comp["cover"]
+    vol = [b for b in comp["books"] if b["id"] == book][0].get("volume") or {}
+    cover = {
+        "title": vol.get("title") or base["title"],
+        "subtitle": book_part + " · " + comp["name"],
+        "author": base["author"],
+        "publisher": base["publisher"],
+        "edition": base.get("edition"),
+        "firstPublished": vol.get("firstPublished") or base.get("firstPublished"),
+        "publicationHistory": vol.get("publicationHistory") or base.get("publicationHistory"),
+        "printBasis": vol.get("printBasis") or base.get("printBasis"),
+        "source": base.get("source"),
+        "url": vol.get("url") or base.get("url"),
+        "rights": vol.get("rights") or base["rights"],
+        "terms": base.get("terms"),
+        "note": base.get("note"),
+        "range": book_part,
+        "created": "2026-12-05",
+    }
     return {
         "title": cname + " — " + book_part,
         "subtitle": book_part,
@@ -30,6 +52,7 @@ def meta(cname, book_part):
         "book": book_part,
         "source": "Commentary Extractor (로컬 생성 견본)",
         "created": "2026-12-05",
+        "cover": cover,
     }
 
 
@@ -46,7 +69,7 @@ def main():
         if not chs:
             print("skip (no chapter)", cid, book, nums)
             continue
-        m = meta(cname, book_part)
+        m = meta(cname, book_part, cid, book)
         CTX.set("M", json.dumps(m, ensure_ascii=False))
         CTX.set("C", json.dumps(chs, ensure_ascii=False))
         md = CTX.eval("CE.renderMarkdown(JSON.parse(M), JSON.parse(C))")

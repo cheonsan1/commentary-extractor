@@ -512,21 +512,80 @@ var CE = (function () {
     return bookKo + ' ' + nums[0] + '장 외 ' + (nums.length - 1) + '장';
   }
 
+  /* ------------------------------------------------ 표지·저작권(맨 앞장) */
+  /* meta.cover = {
+       title, subtitle, author, publisher, edition, firstPublished, publicationHistory,
+       source, url, rights, terms, note, range, created,
+       front, frontPages   // 직접 올린 PDF 에서 읽은 앞부분 원문(선택)
+     } */
+  function coverFields(cv) {
+    var out = [];
+    function add(label, value) {
+      if (value === null || value === undefined) return;
+      var v = String(value).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      if (v) out.push([label, v]);
+    }
+    add('저자', cv.author);
+    add('출판', cv.publisher);
+    add('판본', cv.edition);
+    add('초판', cv.firstPublished);
+    add('간행', cv.publicationHistory);
+    add('저본', cv.printBasis);
+    add('전자본', cv.source);
+    add('원문', cv.url);
+    add('저작권', cv.rights);
+    add('이용 조건', cv.terms);
+    add('인용 범위', cv.range);
+    add('내려받은 날', cv.created);
+    return out;
+  }
+
+  function coverTitle(cv) {
+    return (cv && (cv.title || cv.subtitle)) || '';
+  }
+
+  /* Markdown 표지 블록(줄 배열). 끝에 구분선 --- 을 붙인다. */
+  function coverMarkdown(cv) {
+    var L = [];
+    if (!cv) return L;
+    L.push('# ' + coverTitle(cv));
+    L.push('');
+    if (cv.subtitle) { L.push('**' + cv.subtitle + '**'); L.push(''); }
+    var f = coverFields(cv);
+    for (var i = 0; i < f.length; i++) L.push('- ' + f[i][0] + ': ' + f[i][1]);
+    if (cv.note) { L.push(''); L.push('> ' + cv.note); }
+    if (cv.front) {
+      L.push('');
+      L.push('### 원본 표지·저작권 (PDF 앞부분' + (cv.frontPages ? ' · ' + cv.frontPages : '') + ')');
+      L.push('');
+      L.push(String(cv.front).replace(/\s+$/g, ''));
+      if (cv.frontNote) { L.push(''); L.push('> ' + cv.frontNote); }
+    }
+    L.push('');
+    L.push('---');
+    return L;
+  }
+
   /* ------------------------------------------------------------ Markdown */
   function escapeMd(s) { return String(s); }
 
   function renderMarkdown(meta, chapters) {
     var L = [];
-    L.push('# ' + meta.title);
-    L.push('');
-    if (meta.subtitle) { L.push('> ' + meta.subtitle); L.push(''); }
-    L.push('- 주석: ' + meta.commentary);
-    if (meta.book) L.push('- 범위: ' + meta.book);
-    L.push('- 출처: ' + meta.source);
-    L.push('- 내려받은 날: ' + meta.created);
-    L.push('');
-    L.push('---');
-    L.push('');
+    if (meta.cover) {
+      L = L.concat(coverMarkdown(meta.cover));
+      L.push('');
+    } else {
+      L.push('# ' + meta.title);
+      L.push('');
+      if (meta.subtitle) { L.push('> ' + meta.subtitle); L.push(''); }
+      L.push('- 주석: ' + meta.commentary);
+      if (meta.book) L.push('- 범위: ' + meta.book);
+      L.push('- 출처: ' + meta.source);
+      L.push('- 내려받은 날: ' + meta.created);
+      L.push('');
+      L.push('---');
+      L.push('');
+    }
     for (var i = 0; i < chapters.length; i++) {
       var ch = chapters[i];
       L.push('## ' + ch.heading);
@@ -543,10 +602,15 @@ var CE = (function () {
 
   function chapterMarkdown(meta, ch) {
     var L = [];
-    L.push('# ' + meta.title);
-    L.push('');
-    L.push('> ' + meta.commentary + ' · 출처: ' + meta.source);
-    L.push('');
+    if (meta.cover) {
+      L = L.concat(coverMarkdown(meta.cover));
+      L.push('');
+    } else {
+      L.push('# ' + meta.title);
+      L.push('');
+      L.push('> ' + meta.commentary + ' · 출처: ' + meta.source);
+      L.push('');
+    }
     if (meta.title.indexOf(ch.heading) < 0) { L.push('## ' + ch.heading); L.push(''); }
     for (var b = 0; b < (ch.blocks || []).length; b++) {
       if (ch.blocks[b].type === 'h3') { L.push('### ' + ch.blocks[b].text); L.push(''); }
@@ -560,6 +624,38 @@ var CE = (function () {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  /* .doc(HTML) 표지 블록 + 페이지 나눔 */
+  function coverHtml(cv) {
+    var H = [];
+    H.push('<div class="cover">');
+    H.push('<p class="ctitle">' + escapeHtml(coverTitle(cv)) + '</p>');
+    if (cv.subtitle) H.push('<p class="csub">' + escapeHtml(cv.subtitle) + '</p>');
+    var f = coverFields(cv);
+    if (f.length) {
+      H.push('<table class="cmeta">');
+      for (var i = 0; i < f.length; i++) {
+        H.push('<tr><td class="ck">' + escapeHtml(f[i][0]) + '</td><td class="cv">' +
+          escapeHtml(f[i][1]) + '</td></tr>');
+      }
+      H.push('</table>');
+    }
+    if (cv.note) H.push('<p class="cnote">' + escapeHtml(cv.note) + '</p>');
+    if (cv.front) {
+      H.push('<div class="cfront">');
+      H.push('<h3>원본 표지·저작권 (PDF 앞부분' + (cv.frontPages ? ' · ' + escapeHtml(cv.frontPages) : '') + ')</h3>');
+      var paras = String(cv.front).split(/\n{2,}/);
+      for (var p = 0; p < paras.length; p++) {
+        var t = paras[p].replace(/\s+$/, '');
+        if (t) H.push('<p>' + escapeHtml(t).replace(/\n/g, '<br>') + '</p>');
+      }
+      if (cv.frontNote) H.push('<p>' + escapeHtml(cv.frontNote) + '</p>');
+      H.push('</div>');
+    }
+    H.push('</div>');
+    H.push('<br clear="all" style="page-break-before:always">');
+    return H;
+  }
+
   function renderDocHtml(meta, chapters) {
     var css =
       'body{font-family:"Malgun Gothic","맑은 고딕",AppleSDGothicNeo,"Times New Roman",serif;font-size:10.5pt;line-height:165%;color:#111}' +
@@ -568,17 +664,32 @@ var CE = (function () {
       'h3{font-size:11pt;margin:12pt 0 4pt 0;color:#333}' +
       'p{margin:0 0 7pt 0;text-align:justify}' +
       '.meta{font-size:9pt;color:#666;margin:0 0 2pt 0}' +
-      '.lead{border-left:3pt solid #b9a06a;padding:4pt 8pt;background:#faf7ef;margin:8pt 0 14pt 0}';
+      '.lead{border-left:3pt solid #b9a06a;padding:4pt 8pt;background:#faf7ef;margin:8pt 0 14pt 0}' +
+      '.cover{text-align:center;margin-top:120pt}' +
+      '.cover .ctitle{font-size:23pt;font-weight:bold;color:#1f3864;margin:0 0 8pt 0;line-height:135%;text-align:center}' +
+      '.cover .csub{font-size:12pt;color:#555;margin:0 0 30pt 0;text-align:center}' +
+      '.cover table.cmeta{margin:0 auto;border-collapse:collapse;width:82%}' +
+      '.cover table.cmeta td{font-size:9.5pt;padding:2.5pt 6pt;vertical-align:top;line-height:150%}' +
+      '.cover table.cmeta td.ck{width:88pt;text-align:right;color:#1f3864;font-weight:bold;white-space:nowrap}' +
+      '.cover table.cmeta td.cv{text-align:left;color:#222}' +
+      '.cover .cnote{font-size:9pt;color:#666;margin:18pt 12% 0 12%;text-align:center}' +
+      '.cover .cfront{margin:22pt 8% 0 8%;text-align:left}' +
+      '.cover .cfront h3{font-size:10pt;color:#7f6000;margin:0 0 6pt 0}' +
+      '.cover .cfront p{font-size:9pt;color:#333;line-height:150%;margin:0 0 6pt 0;text-align:left}';
     var H = [];
     H.push('<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">');
     H.push('<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8">');
     H.push('<title>' + escapeHtml(meta.title) + '</title>');
     H.push('<style>' + css + '</style></head><body>');
-    H.push('<h1>' + escapeHtml(meta.title) + '</h1>');
-    H.push('<div class="lead"><p class="meta">주석: ' + escapeHtml(meta.commentary) + '</p>');
-    if (meta.book) H.push('<p class="meta">범위: ' + escapeHtml(meta.book) + '</p>');
-    H.push('<p class="meta">출처: ' + escapeHtml(meta.source) + '</p>');
-    H.push('<p class="meta">내려받은 날: ' + escapeHtml(meta.created) + '</p></div>');
+    if (meta.cover) {
+      H = H.concat(coverHtml(meta.cover));
+    } else {
+      H.push('<h1>' + escapeHtml(meta.title) + '</h1>');
+      H.push('<div class="lead"><p class="meta">주석: ' + escapeHtml(meta.commentary) + '</p>');
+      if (meta.book) H.push('<p class="meta">범위: ' + escapeHtml(meta.book) + '</p>');
+      H.push('<p class="meta">출처: ' + escapeHtml(meta.source) + '</p>');
+      H.push('<p class="meta">내려받은 날: ' + escapeHtml(meta.created) + '</p></div>');
+    }
     for (var i = 0; i < chapters.length; i++) {
       H.push('<h2>' + escapeHtml(chapters[i].heading) + '</h2>');
       var blocks = chapters[i].blocks || [];
@@ -623,15 +734,61 @@ var CE = (function () {
     return '<w:p>' + pr.join('') + runs.join('') + '</w:p>';
   }
 
+  /* 라벨(굵게) + 값 문단 — 표지의 서지 항목용 */
+  function wpKV(label, value, opts) {
+    opts = opts || {};
+    var size = opts.size || 19;
+    var pr = ['<w:pPr><w:spacing w:before="0" w:after="' + (opts.after || 40) +
+      '" w:line="280" w:lineRule="auto"/>'];
+    if (opts.indent) pr.push('<w:ind w:left="' + opts.indent + '"/>');
+    pr.push('</w:pPr>');
+    function run(text, bold, color) {
+      var rpr = '<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Malgun Gothic"/>' +
+        (bold ? '<w:b/>' : '') + '<w:sz w:val="' + size + '"/><w:szCs w:val="' + size + '"/>' +
+        (color ? '<w:color w:val="' + color + '"/>' : '') + '</w:rPr>';
+      return '<w:r>' + rpr + '<w:t xml:space="preserve">' + xmlEsc(text) + '</w:t></w:r>';
+    }
+    return '<w:p>' + pr.join('') + run(label, true, '1F3864') + run('  ' + value, false, '222222') + '</w:p>';
+  }
+
+  var PAGE_BREAK = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+
+  /* .docx 표지 블록 — 끝에 페이지 나눔을 붙인다 */
+  function coverDocxParts(cv) {
+    var body = [];
+    body.push(wp('', { after: 0, line: 240 }));
+    body.push(wp(coverTitle(cv), { align: 'center', bold: true, size: 44, color: '1F3864', after: 120, line: 320 }));
+    if (cv.subtitle) body.push(wp(cv.subtitle, { align: 'center', size: 22, color: '555555', after: 280 }));
+    var f = coverFields(cv);
+    for (var i = 0; i < f.length; i++) body.push(wpKV(f[i][0], f[i][1], { indent: 900 }));
+    if (cv.note) body.push(wp(cv.note, { size: 18, italic: true, color: '666666', before: 200, after: 80, indent: 900 }));
+    if (cv.front) {
+      body.push(wp('원본 표지·저작권 (PDF 앞부분' + (cv.frontPages ? ' · ' + cv.frontPages : '') + ')',
+        { bold: true, size: 20, color: '7F6000', before: 280, after: 100 }));
+      var paras = String(cv.front).split(/\n{2,}/);
+      for (var p = 0; p < paras.length; p++) {
+        var t = paras[p].replace(/\s+$/, '');
+        if (t) body.push(wp(t, { size: 18, after: 60, line: 280 }));
+      }
+      if (cv.frontNote) body.push(wp(cv.frontNote, { size: 17, italic: true, color: '666666', before: 60, after: 60 }));
+    }
+    body.push(PAGE_BREAK);
+    return body;
+  }
+
   function docxParts(meta, chapters) {
     var body = [];
-    body.push(wp(meta.title, { align: 'center', bold: true, size: 36, after: 120, line: 320 }));
-    var metaLine = [];
-    metaLine.push('주석: ' + meta.commentary);
-    if (meta.book) metaLine.push('범위: ' + meta.book);
-    metaLine.push('출처: ' + meta.source);
-    metaLine.push('내려받은 날: ' + meta.created);
-    body.push(wp(metaLine.join('   |   '), { align: 'center', size: 18, color: '666666', after: 240 }));
+    if (meta.cover) {
+      body = body.concat(coverDocxParts(meta.cover));
+    } else {
+      body.push(wp(meta.title, { align: 'center', bold: true, size: 36, after: 120, line: 320 }));
+      var metaLine = [];
+      metaLine.push('주석: ' + meta.commentary);
+      if (meta.book) metaLine.push('범위: ' + meta.book);
+      metaLine.push('출처: ' + meta.source);
+      metaLine.push('내려받은 날: ' + meta.created);
+      body.push(wp(metaLine.join('   |   '), { align: 'center', size: 18, color: '666666', after: 240 }));
+    }
     for (var i = 0; i < chapters.length; i++) {
       var ch = chapters[i];
       body.push(wp(ch.heading, {
@@ -718,32 +875,26 @@ var CE = (function () {
   }
 
   /* ------------------------------------------------- pdf.js 텍스트 → 문단 */
-  /* items: pdf.js TextContent.items (transform, str, height) */
-  function itemsToText(items) {
-    var lines = [], cur = null;
-    for (var i = 0; i < items.length; i++) {
+  /* items: pdf.js TextContent.items (transform, str, height) → [{y, text}] */
+  function itemLines(items) {
+    var lines = [], cur = null, i;
+    for (i = 0; i < items.length; i++) {
       var it = items[i];
       if (!it || typeof it.str !== 'string') continue;
       var y = it.transform ? Math.round(it.transform[5] * 2) / 2 : 0;
       var x = it.transform ? it.transform[4] : 0;
       if (!cur || Math.abs(cur.y - y) > 1.5) {
-        cur = { y: y, parts: [], x0: x };
+        cur = { y: y, parts: [] };
         lines.push(cur);
       }
       cur.parts.push({ x: x, s: it.str, w: it.width || 0 });
       if (it.hasEOL) cur = null;
     }
-    var out = [], prevY = null, prevBottom = null, buf = [];
-    function flush() {
-      if (buf.length) { out.push(buf.join(' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '')); buf = []; }
-    }
-    var heights = [];
-    for (var l = 0; l < lines.length; l++) heights.push(lines[l].y);
+    var rows = [];
     for (var m = 0; m < lines.length; m++) {
       var ln = lines[m];
       ln.parts.sort(function (a, b) { return a.x - b.x; });
-      var text = '';
-      var lastX = null;
+      var text = '', lastX = null;
       for (var p = 0; p < ln.parts.length; p++) {
         var part = ln.parts[p];
         if (lastX !== null && part.x - lastX > 2 && text.charAt(text.length - 1) !== ' ' && part.s.charAt(0) !== ' ') text += ' ';
@@ -751,13 +902,28 @@ var CE = (function () {
         lastX = part.x + part.w;
       }
       text = text.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
-      if (!text) continue;
-      if (prevY !== null) {
-        var gap = Math.abs(prevY - ln.y);
-        if (gap > 24) { flush(); }
-      }
-      buf.push(text);
-      prevY = ln.y;
+      if (text) rows.push({ y: ln.y, text: text });
+    }
+    return rows;
+  }
+
+  /* 줄바꿈을 살려 그대로 (표지·저작권 앞부분 읽기용) */
+  function itemsToLines(items) {
+    var rows = itemLines(items), out = [];
+    for (var i = 0; i < rows.length; i++) out.push(rows[i].text);
+    return out.join('\n');
+  }
+
+  /* 문단 단위로 이어 붙이기(본문 추출용) */
+  function itemsToText(items) {
+    var rows = itemLines(items), out = [], buf = [], prevY = null;
+    function flush() {
+      if (buf.length) { out.push(buf.join(' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '')); buf = []; }
+    }
+    for (var m = 0; m < rows.length; m++) {
+      if (prevY !== null && Math.abs(prevY - rows[m].y) > 24) flush();
+      buf.push(rows[m].text);
+      prevY = rows[m].y;
     }
     flush();
     return out.join('\n\n');
@@ -782,11 +948,18 @@ var CE = (function () {
     zipFiles: zipFiles,
     safeName: safeName,
     rangeLabel: rangeLabel,
+    coverTitle: coverTitle,
+    coverFields: coverFields,
+    coverMarkdown: coverMarkdown,
+    coverHtml: coverHtml,
+    coverDocxParts: coverDocxParts,
     renderMarkdown: renderMarkdown,
     chapterMarkdown: chapterMarkdown,
     renderDocHtml: renderDocHtml,
     docxParts: docxParts,
     renderDocx: renderDocx,
+    itemLines: itemLines,
+    itemsToLines: itemsToLines,
     itemsToText: itemsToText
   };
 })();

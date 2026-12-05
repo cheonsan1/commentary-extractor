@@ -893,6 +893,166 @@ COMMENTARY_META = {
 }
 
 
+# --------------------------------------------------- 표지·저작권(서지) 정보
+# 출처: 01.Calvins ... PDF 의 각 권 'About this book' 페이지(46권 전부)와
+#       02.Commentary-on-the-Old-Testament PDF 1~7쪽, 36.Matthew-Henrys PDF 2쪽,
+#       35.Calvin_Commentary on Philippians PDF 2·7쪽(CCEL 저작권 안내문).
+# 원문 추출본: scripts/calvin_volumes.json
+CCEL_TERMS = (
+    "This PDF file is copyrighted by the Christian Classics Ethereal Library. "
+    "It may be freely copied for non-commercial purposes as long as it is not modified. "
+    "All other rights are reserved. Written permission is required for commercial use."
+)
+
+COMP_COVER = {
+    "calvin": {
+        "title": "Calvin's Commentaries",
+        "subtitle": "Complete — from the Calvin Translation Society edition",
+        "author": "John Calvin (1509–1564)",
+        "publisher": "Grand Rapids, MI: Christian Classics Ethereal Library",
+        "edition": "Calvin Translation Society English edition",
+        "source": "Christian Classics Ethereal Library (ccel.org) · 45권 합본 16,461쪽",
+        "url": "https://www.ccel.org/ccel/calvin",
+        "rights": "Copyright Christian Classics Ethereal Library",
+        "terms": CCEL_TERMS,
+        "note": "본문은 CCEL 전자본(calcom01–45)을 그대로 옮긴 영문입니다. "
+                "원저는 칼빈의 라틴어 주석을 Calvin Translation Society가 영역한 판본입니다.",
+    },
+    "kd": {
+        "title": "Commentary on the Old Testament",
+        "subtitle": "구약 39권 전체",
+        "author": "C. F. Keil and Franz Delitzsch",
+        "publisher": "19세기 독일 원저의 영역본 — 이 PDF에는 출판사·저작권 표시가 없습니다",
+        "edition": "영역본(19세기 후반)",
+        "source": "02.Commentary-on-the-Old-Testament (Keil & Delitzsch).pdf · 11,702쪽",
+        "url": "",
+        "rights": "공유 영역(Public Domain)",
+        "terms": "카일·델리치의 구약주석은 19세기에 출판된 뒤 저작권 보호 기간이 끝난 "
+                 "공유 영역 문헌입니다. 이 PDF에는 별도의 저작권 페이지가 없습니다.",
+        "note": "원저 표지: “Commentary on the Old Testament — C. F. Keil and Franz Delitzsch” "
+                "(PDF 2쪽). 저자: Carl Friedrich Keil (1807–1888), Franz Delitzsch (1813–1890).",
+    },
+    "mh": {
+        "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+        "subtitle": "구약·신약 66권 전체",
+        "author": "Matthew Henry (1662–1714)",
+        "publisher": "공유 영역(Public Domain) — 원저 1706–1721년 출간",
+        "edition": "Unabridged (전문판)",
+        "source": "03.Unabridged-Matthew-Henry's Commentary (Matthew Henry).pdf · 66권",
+        "url": "",
+        "rights": "Public Domain",
+        "terms": "매튜 헨리(1662–1714)의 『An Exposition of the Old and New Testament』(1706–1721)을 "
+                 "저본으로 한 공유 영역 자료입니다. 저작권 제한 없이 인용·배포할 수 있습니다.",
+        "note": "원본 표지: “MATTHEW HENRY'S COMPLETE COMMENTARY ON THE WHOLE BIBLE” "
+                "(36.Matthew-Henrys-Philippians PDF 2쪽).",
+    },
+}
+
+CALVIN_VOL_META = {
+    1: dict(title='Commentary on Genesis - Volume 1', url='http://www.ccel.org/ccel/calvin/calcom01.html', rights='Copyright Christian Classics Ethereal Library', firstPublished='1578', publicationHistory='1847 (Calvin Society)', printBasis='Baker, 1996'),
+    2: dict(title='Commentary on Genesis - Volume 2', url='http://www.ccel.org/ccel/calvin/calcom02.html', rights='Copyright Christian Classics Ethereal Library', firstPublished='1578', publicationHistory='1847 (Calvin Society)', printBasis='Baker, 1996'),
+    3: dict(title='Harmony of the Law - Volume 1', url='http://www.ccel.org/ccel/calvin/calcom03.html', rights='Copyright Christian Classics Ethereal Library'),
+    4: dict(title='Harmony of the Law - Volume 2', url='http://www.ccel.org/ccel/calvin/calcom04.html', rights='Copyright Christian Classics Ethereal Library'),
+    5: dict(title='Harmony of the Law - Volume 3', url='http://www.ccel.org/ccel/calvin/calcom05.html', rights='Copyright Christian Classics Ethereal Library'),
+    6: dict(title='Harmony of the Law - Volume 4', url='http://www.ccel.org/ccel/calvin/calcom06.html', rights='Copyright Christian Classics Ethereal Library'),
+    7: dict(title='Commentary on Joshua', url='http://www.ccel.org/ccel/calvin/calcom07.html', rights='Copyright Christian Classics Ethereal Library'),
+    8: dict(title='Commentary on Psalms - Volume 1', url='http://www.ccel.org/ccel/calvin/calcom08.html', rights='Copyright Christian Classics Ethereal Library'),
+    9: dict(title='Commentary on Psalms - Volume 2', url='http://www.ccel.org/ccel/calvin/calcom09.html', rights='Copyright Christian Classics Ethereal Library'),
+    10: dict(title='Commentary on Psalms - Volume 3', url='http://www.ccel.org/ccel/calvin/calcom10.html', rights='Copyright Christian Classics Ethereal Library'),
+    11: dict(title='Commentary on Psalms - Volume 4', url='http://www.ccel.org/ccel/calvin/calcom11.html', rights='Copyright Christian Classics Ethereal Library'),
+    12: dict(title='Commentary on Psalms - Volume 5', url='http://www.ccel.org/ccel/calvin/calcom12.html', rights='Copyright Christian Classics Ethereal Library'),
+    13: dict(title='Commentary on Isaiah - Volume 1', url='http://www.ccel.org/ccel/calvin/calcom13.html', rights='Copyright Christian Classics Ethereal Library'),
+    14: dict(title='Commentary on Isaiah - Volume 2', url='http://www.ccel.org/ccel/calvin/calcom14.html', rights='Copyright Christian Classics Ethereal Library'),
+    15: dict(title='Commentary on Isaiah - Volume 3', url='http://www.ccel.org/ccel/calvin/calcom15.html', rights='Copyright Christian Classics Ethereal Library'),
+    16: dict(title='Commentary on Isaiah - Volume 4', url='http://www.ccel.org/ccel/calvin/calcom16.html', rights='Copyright Christian Classics Ethereal Library'),
+    17: dict(title='Commentary on Jeremiah and Lamentations - Volume 1', url='http://www.ccel.org/ccel/calvin/calcom17.html', rights='Copyright Christian Classics Ethereal Library'),
+    18: dict(title='Commentary on Jeremiah and Lamentations - Volume 2', url='http://www.ccel.org/ccel/calvin/calcom18.html', rights='Copyright Christian Classics Ethereal Library'),
+    19: dict(title='Commentary on Jeremiah and Lamentations - Volume 3', url='http://www.ccel.org/ccel/calvin/calcom19.html', rights='Copyright Christian Classics Ethereal Library'),
+    20: dict(title='Commentary on Jeremiah and Lamentations - Volume 4', url='http://www.ccel.org/ccel/calvin/calcom20.html', rights='Copyright Christian Classics Ethereal Library'),
+    21: dict(title='Commentary on Jeremiah and Lamentations - Volume 5', url='http://www.ccel.org/ccel/calvin/calcom21.html', rights='Copyright Christian Classics Ethereal Library'),
+    22: dict(title='Commentary on Ezekiel - Volume 1', url='http://www.ccel.org/ccel/calvin/calcom22.html', rights='Copyright Christian Classics Ethereal Library'),
+    23: dict(title='Commentary on Ezekiel - Volume 2', url='http://www.ccel.org/ccel/calvin/calcom23.html', rights='Copyright Christian Classics Ethereal Library'),
+    24: dict(title='Commentary on Daniel - Volume 1', url='http://www.ccel.org/ccel/calvin/calcom24.html', rights='Copyright Christian Classics Ethereal Library'),
+    25: dict(title='Commentary on Daniel - Volume 2', url='http://www.ccel.org/ccel/calvin/calcom25.html', rights='Copyright Christian Classics Ethereal Library'),
+    26: dict(title='Commentary on Hosea', url='http://www.ccel.org/ccel/calvin/calcom26.html', rights='Copyright Christian Classics Ethereal Library'),
+    27: dict(title='Commentary on Joel, Amos, Obadiah', url='http://www.ccel.org/ccel/calvin/calcom27.html', rights='Copyright Christian Classics Ethereal Library'),
+    28: dict(title='Commentary on Jonah, Micah, Nahum', url='http://www.ccel.org/ccel/calvin/calcom28.html', rights='Copyright Christian Classics Ethereal Library'),
+    29: dict(title='Commentary on Habakkuk, Zephaniah, Haggai', url='http://www.ccel.org/ccel/calvin/calcom29.html', rights='Copyright Christian Classics Ethereal Library'),
+    30: dict(title='Commentary on Zechariah, Malachi', url='http://www.ccel.org/ccel/calvin/calcom30.html', rights='Copyright Christian Classics Ethereal Library'),
+    31: dict(title='Commentary on Matthew, Mark, Luke - Volume 1', url='http://www.ccel.org/ccel/calvin/calcom31.html', rights='Copyright Christian Classics Ethereal Library'),
+    32: dict(title='Commentary on Matthew, Mark, Luke - Volume 2', url='http://www.ccel.org/ccel/calvin/calcom32.html', rights='Copyright Christian Classics Ethereal Library'),
+    33: dict(title='Commentary on Matthew, Mark, Luke - Volume 3', url='http://www.ccel.org/ccel/calvin/calcom33.html', rights='Copyright Christian Classics Ethereal Library'),
+    34: dict(title='Commentary on John - Volume 1', url='http://www.ccel.org/ccel/calvin/calcom34.html', rights='Copyright Christian Classics Ethereal Library'),
+    35: dict(title='Commentary on John - Volume 2', url='http://www.ccel.org/ccel/calvin/calcom35.html', rights='Copyright Christian Classics Ethereal Library'),
+    36: dict(title='Commentary on Acts - Volume 1', url='http://www.ccel.org/ccel/calvin/calcom36.html', rights='Copyright Christian Classics Ethereal Library'),
+    37: dict(title='Commentary on Acts - Volume 2', url='http://www.ccel.org/ccel/calvin/calcom37.html', rights='Copyright Christian Classics Ethereal Library'),
+    38: dict(title='Commentary on Romans', url='http://www.ccel.org/ccel/calvin/calcom38.html', rights='Copyright Christian Classics Ethereal Library'),
+    39: dict(title='Commentary on Corinthians - Volume 1', url='http://www.ccel.org/ccel/calvin/calcom39.html', rights='Copyright Christian Classics Ethereal Library'),
+    40: dict(title='Commentary on Corinthians - Volume 2', url='http://www.ccel.org/ccel/calvin/calcom40.html', rights='Copyright Christian Classics Ethereal Library'),
+    41: dict(title='Commentary on Galatians and Ephesians', url='http://www.ccel.org/ccel/calvin/calcom41.html', rights='Copyright Christian Classics Ethereal Library'),
+    42: dict(title='Commentary on Philippians, Colossians, and Thessalonians', url='http://www.ccel.org/ccel/calvin/calcom42.html', rights='Copyright Christian Classics Ethereal Library'),
+    43: dict(title='Commentary on Timothy, Titus, Philemon', url='http://www.ccel.org/ccel/calvin/calcom43.html', rights='Copyright Christian Classics Ethereal Library'),
+    44: dict(title='Commentary on Hebrews', url='http://www.ccel.org/ccel/calvin/calcom44.html', rights='Copyright Christian Classics Ethereal Library'),
+    45: dict(title='Commentaries on the Catholic Epistles', url='http://www.ccel.org/ccel/calvin/calcom45.html', rights='Copyright Christian Classics Ethereal Library'),
+}
+
+# 책 → 그 책이 실린 칼빈 주석 권 번호(빌드 규칙과 같은 표에서 만든다)
+CAL_BOOK_VOLS = defaultdict(list)
+for _vol, _segs in CAL_VOLUMES.items():
+    for _book, _anchor in _segs:
+        if _vol not in CAL_BOOK_VOLS[_book]:
+            CAL_BOOK_VOLS[_book].append(_vol)
+for _vol in CAL_HARMONY_LAW:
+    for _book in ("exodus", "leviticus", "numbers", "deuteronomy"):
+        if _vol not in CAL_BOOK_VOLS[_book]:
+            CAL_BOOK_VOLS[_book].append(_vol)
+for _vol in CAL_HARMONY_GOSPEL:
+    for _book in ("matthew", "mark", "luke"):
+        if _vol not in CAL_BOOK_VOLS[_book]:
+            CAL_BOOK_VOLS[_book].append(_vol)
+for _book in CAL_BOOK_VOLS:
+    CAL_BOOK_VOLS[_book].sort()
+
+VOL_SUFFIX_RE = re.compile(r"\s*-\s*Volume\s+(\d+)\s*$")
+
+
+def book_volume(cid, book_id):
+    """책 한 권의 서지 정보(원래 권명·URL·저작권)를 돌려준다."""
+    if cid == "calvin":
+        vols = CAL_BOOK_VOLS.get(book_id) or []
+        metas = [CALVIN_VOL_META[v] for v in vols if v in CALVIN_VOL_META]
+        if not metas:
+            return None
+        if len(metas) == 1:
+            title = metas[0]["title"]
+        else:
+            bases = set(VOL_SUFFIX_RE.sub("", m["title"]) for m in metas)
+            numbers = [VOL_SUFFIX_RE.search(m["title"]) for m in metas]
+            if len(bases) == 1 and all(numbers):
+                nums = sorted(int(n.group(1)) for n in numbers)
+                title = next(iter(bases)) + " — Vol. %d" % nums[0]
+                title += ("–%d" % nums[-1]) if nums[-1] != nums[0] else ""
+            else:
+                title = " / ".join(m["title"] for m in metas)
+        out = {
+            "codes": ["calcom%02d" % v for v in vols],
+            "title": title,
+            "url": metas[0].get("url", ""),
+            "rights": metas[0].get("rights", ""),
+        }
+        if len(metas) > 1:
+            out["volumeTitles"] = [m["title"] for m in metas]
+        for k_src, k_dst in (("firstPublished", "firstPublished"),
+                             ("publicationHistory", "publicationHistory"),
+                             ("printBasis", "printBasis")):
+            if metas[0].get(k_src):
+                out[k_dst] = metas[0][k_src]
+        return out
+    cover = COMP_COVER[cid]
+    return {"codes": [], "title": cover["title"], "url": cover.get("url", ""),
+            "rights": cover["rights"]}
+
+
 def build_manifest():
     out = {
         "version": 1,
@@ -906,6 +1066,7 @@ def build_manifest():
         if not os.path.isdir(d):
             continue
         meta = dict(COMMENTARY_META[cid])
+        meta["cover"] = dict(COMP_COVER[cid])
         books = []
         for fn in sorted(os.listdir(d)):
             if not fn.endswith(".json"):
@@ -919,6 +1080,7 @@ def build_manifest():
                 "chars": sum(len(c["text"]) for c in obj["chapters"]),
                 "source": sorted(srcs)[0] if srcs else None,
                 "file": f"data/{cid}/{book_id}.json",
+                "volume": book_volume(cid, book_id),
             })
         books.sort(key=lambda b: ORDER[b["id"]])
         meta["id"] = cid

@@ -14,6 +14,7 @@
     this.dataset = {};
     this.hidden = false;
     this.disabled = false;
+    this.checked = false;
     this._text = '';
     this._classes = [];
     var self = this;
@@ -106,6 +107,7 @@
         var vm = attrs.match(/data-v="([^"]+)"/);
         if (vm) el.dataset.v = vm[1];
         if (/\bdisabled\b/.test(attrs.replace(/\w+="[^"]*"/g, ''))) el.disabled = true;
+        if (/\bchecked\b/.test(attrs.replace(/\w+="[^"]*"/g, ''))) el.checked = true;
         if (/\bhidden\b/.test(attrs.replace(/\w+="[^"]*"/g, ''))) el.hidden = true;
         var tm = attrs.match(/type="([^"]+)"/);
         if (tm) el.type = tm[1];

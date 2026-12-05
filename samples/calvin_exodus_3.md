@@ -1,11 +1,18 @@
-# 칼빈 주석 (율법 조화주석) — 출애굽기 3장
+# Harmony of the Law — Vol. 1–4
 
-> 출애굽기 3장
+**출애굽기 3장 · 칼빈 주석**
 
-- 주석: 칼빈 주석 (율법 조화주석)
-- 범위: 출애굽기 3장
-- 출처: Commentary Extractor (로컬 생성 견본)
+- 저자: John Calvin (1509–1564)
+- 출판: Grand Rapids, MI: Christian Classics Ethereal Library
+- 판본: Calvin Translation Society English edition
+- 전자본: Christian Classics Ethereal Library (ccel.org) · 45권 합본 16,461쪽
+- 원문: http://www.ccel.org/ccel/calvin/calcom03.html
+- 저작권: Copyright Christian Classics Ethereal Library
+- 이용 조건: This PDF file is copyrighted by the Christian Classics Ethereal Library. It may be freely copied for non-commercial purposes as long as it is not modified. All other rights are reserved. Written permission is required for commercial use.
+- 인용 범위: 출애굽기 3장
 - 내려받은 날: 2026-12-05
+
+> 본문은 CCEL 전자본(calcom01–45)을 그대로 옮긴 영문입니다. 원저는 칼빈의 라틴어 주석을 Calvin Translation Society가 영역한 판본입니다.
 
 ---
 

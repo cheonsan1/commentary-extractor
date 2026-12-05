@@ -1,11 +1,17 @@
-# 카일·델리치 구약주석 — 창세기 1장
+# Commentary on the Old Testament
 
-> 창세기 1장
+**창세기 1장 · 카일·델리치 구약주석**
 
-- 주석: 카일·델리치 구약주석
-- 범위: 창세기 1장
-- 출처: Commentary Extractor (로컬 생성 견본)
+- 저자: C. F. Keil and Franz Delitzsch
+- 출판: 19세기 독일 원저의 영역본 — 이 PDF에는 출판사·저작권 표시가 없습니다
+- 판본: 영역본(19세기 후반)
+- 전자본: 02.Commentary-on-the-Old-Testament (Keil & Delitzsch).pdf · 11,702쪽
+- 저작권: 공유 영역(Public Domain)
+- 이용 조건: 카일·델리치의 구약주석은 19세기에 출판된 뒤 저작권 보호 기간이 끝난 공유 영역 문헌입니다. 이 PDF에는 별도의 저작권 페이지가 없습니다.
+- 인용 범위: 창세기 1장
 - 내려받은 날: 2026-12-05
+
+> 원저 표지: “Commentary on the Old Testament — C. F. Keil and Franz Delitzsch” (PDF 2쪽). 저자: Carl Friedrich Keil (1807–1888), Franz Delitzsch (1813–1890).
 
 ---
 

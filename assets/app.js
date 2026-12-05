@@ -14,9 +14,10 @@
     chapters: [],         /* [{n,label,start,end}] */
     source: 'builtin',    /* builtin | upload */
     cache: {},            /* bookId -> chapters JSON */
-    upload: { file: null, pdf: null, index: null, key: null },
+    upload: { file: null, pdf: null, index: null, key: null, front: null },
     format: 'md',
     mode: 'one',
+    cover: true,
     start: 1,
     end: 1,
     started: false
@@ -164,7 +165,7 @@
   function openCommentary(c) {
     S.commentary = c;
     S.source = 'builtin';
-    S.upload = { file: null, pdf: null, index: null, key: null };
+    S.upload = { file: null, pdf: null, index: null, key: null, front: null };
     var byId = {};
     c.books.forEach(function (b) { byId[b.id] = b; });
     S.bookMap = byId;
@@ -363,8 +364,62 @@
       commentary: S.commentary ? S.commentary.name + ' (' + S.commentary.full + ')' : (S.upload.file ? S.upload.file.name : 'PDF'),
       book: rangeText,
       source: S.commentary ? (S.commentary.source || '') : (S.upload.file ? S.upload.file.name : 'PDF'),
-      created: todayStr()
+      created: todayStr(),
+      cover: coverFor(rangeText)
     };
+  }
+
+  /* ------------------------------------------------------- 표지·저작권(앞장) */
+  function coverChecked() {
+    var box = $('coverChk');
+    return box ? !!box.checked : true;
+  }
+
+  function coverFor(rangeText) {
+    if (!coverChecked()) return null;
+    if (S.source === 'builtin' && S.commentary) {
+      var base = S.commentary.cover || {};
+      var vol = (S.bookMeta && S.bookMeta.volume) || null;
+      var cv = {
+        title: (vol && vol.title) || base.title || S.commentary.full || S.commentary.name,
+        subtitle: rangeText + ' · ' + S.commentary.name,
+        author: base.author,
+        publisher: base.publisher,
+        edition: base.edition,
+        firstPublished: (vol && vol.firstPublished) || base.firstPublished,
+        publicationHistory: (vol && vol.publicationHistory) || base.publicationHistory,
+        printBasis: (vol && vol.printBasis) || base.printBasis,
+        source: (vol && vol.codes && vol.codes.length) ?
+          (base.source ? base.source : '') + ' · ' + vol.codes.join(', ') : base.source,
+        url: (vol && vol.url) || base.url,
+        rights: (vol && vol.rights) || base.rights,
+        terms: base.terms,
+        note: base.note,
+        range: rangeText,
+        created: todayStr()
+      };
+      return cv;
+    }
+    /* 직접 올린 PDF — 원본 앞부분(표지·서지·저작권)을 그대로 함께 넣는다 */
+    var front = S.upload.front || null;
+    var fname = S.upload.file ? S.upload.file.name : 'PDF 주석';
+    var cv2 = {
+      title: (front && front.title) || fname.replace(/\.pdf$/i, ''),
+      subtitle: rangeText + ' · 직접 올린 PDF',
+      author: front && front.author,
+      publisher: front && front.publisher,
+      source: fname + (S.upload.pdf ? ' · ' + S.upload.pdf.numPages + '쪽' : ''),
+      rights: front && front.rights,
+      note: front && front.text ?
+        '표지·저작권 정보는 올린 PDF 앞부분에서 자동으로 읽어 넣었습니다. 원문 그대로 확인하세요.' :
+        '올린 PDF 앞 8쪽에서는 표지·저작권 페이지를 찾지 못해 파일 이름만 표지로 넣었습니다.',
+      range: rangeText,
+      created: todayStr(),
+      front: front && front.text,
+      frontPages: front && front.pages
+    };
+    if (!cv2.title) return null;
+    return cv2;
   }
 
   function rangeText() {
@@ -587,6 +642,108 @@
     return chain.then(function () { return CE.indexFromText(pages); });
   }
 
+  /* ------------------------------------------- 업로드 PDF 의 표지·저작권 앞부분 */
+  function isTocLikeText(text) {
+    if (/^\s*(table of )?contents\b/i.test(text)) return true;
+    var lines = String(text).split('\n').filter(function (l) { return l.trim(); });
+    if (lines.length < 8) return false;
+    var numbered = lines.filter(function (l) { return /[\d.]\s*\d*$/.test(l); }).length;
+    return numbered / lines.length > 0.45;
+  }
+
+  function hasBiblioWords(text) {
+    return /(copyright|©|all rights reserved|public domain|isbn|printed in|publisher|author\(s\)|christian classics|ccel|about this book|title page)/i.test(text);
+  }
+
+  /* 앞부분에서 책 제목·저자·출판사·저작권 문장을 추정한다(빠지면 원문만 들어간다) */
+  function detectBiblio(text) {
+    var lines = String(text || '').split('\n').map(function (l) { return l.replace(/\s+$/, ''); });
+    var flat = String(text || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    var out = { title: '', author: '', publisher: '', rights: '' };
+    var LABEL = /^(author|title|publisher|subject|description|url|rights|source|contents|table of|how to)/i;
+    /* 제목: 첫 줄부터 라벨이 나오기 전까지 이어 붙인다 */
+    var i = 0;
+    while (i < lines.length && !lines[i].trim()) i++;
+    if (i < lines.length) {
+      var title = lines[i].trim(), j = i + 1;
+      while (j < lines.length && j < i + 3) {
+        var nx = lines[j].trim();
+        if (!nx || LABEL.test(nx) || title.length > 110 || /[:：]$/.test(title)) break;
+        if (nx.length > 70) break;
+        title += ' ' + nx;
+        j++;
+      }
+      out.title = title.replace(/\s+/g, ' ');
+    }
+    for (var k = 0; k < lines.length; k++) {
+      var l = lines[k].trim();
+      if (!l) continue;
+      if (!out.author && (/(^|[\s(])\d{4}\s*[-–~]\s*\d{4}/.test(l) ||
+          (/^[A-Z][A-Za-z.\-']+\s+[A-Z][A-Za-z.\-']+$/.test(l) && /Keil|Delitzsch|Henry|Calvin/.test(l)))) {
+        out.author = l;
+      }
+    }
+    if (!out.publisher) {
+      for (var q = 0; q < lines.length; q++) {
+        var ln2 = lines[q].trim();
+        if (!ln2 || ln2.length > 90 || /copyright/i.test(ln2)) continue;
+        if (/(Grand Rapids|Etc\. Lib|Christian Classics Ethereal)/.test(ln2) ||
+            /(Press|Publishing|Publishers)/.test(ln2)) { out.publisher = ln2; break; }
+      }
+    }
+    var rm = flat.match(/(this [^.\n]{0,90}?copyrighted [^.\n]{0,200}\.)/i) ||
+             flat.match(/(copyright\s*(?:©|\(c\))?\s*[^.\n]{0,120})/i);
+    if (rm) out.rights = rm[1].replace(/\s+/g, ' ').trim();
+    return out;
+  }
+
+
+  function readFrontMatter(pdf, firstBodyPage) {
+    var limit = Math.min(pdf.numPages, 8);
+    var body = firstBodyPage && firstBodyPage > 0 ? firstBodyPage : 1;
+    var pages = [];
+    var chain = Promise.resolve();
+    for (var p = 1; p <= limit; p++) {
+      (function (p) {
+        chain = chain.then(function () {
+          return pdf.getPage(p).then(function (pg) {
+            return pg.getTextContent().then(function (tc) {
+              var t = CE.itemsToLines(tc.items).replace(/\s+$/, '');
+              if (t.trim()) pages.push({ page: p, text: t });
+            });
+          }).catch(function () {});
+        });
+      })(p);
+    }
+    return chain.then(function () {
+      var keep = pages.filter(function (x) {
+        var toc = isTocLikeText(x.text);
+        var bib = hasBiblioWords(x.text);
+        if (x.page >= body && !(x.page <= 3 && bib)) return false;
+        if (toc && !bib) return false;
+        if (x.page <= 3) return true;
+        return bib;
+      });
+      if (!keep.length && pages.length && body > 1) keep = [pages[0]];
+      keep = keep.slice(0, 4);
+      var text = keep.map(function (x) { return x.text; }).join('\n\n');
+      var meta = detectBiblio(text);
+      meta.text = text;
+      meta.pages = keep.length ? (keep[0].page + (keep.length > 1 ? '–' + keep[keep.length - 1].page : '') + '쪽') : '';
+      return meta;
+    });
+  }
+
+  function firstChapterPage(books) {
+    var best = 0;
+    (books || []).forEach(function (b) {
+      (b.chapters || []).forEach(function (c) {
+        if (c.start && (!best || c.start < best)) best = c.start;
+      });
+    });
+    return best || 1;
+  }
+
   function handleFile(file) {
     if (!file) return;
     if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
@@ -631,9 +788,15 @@
         };
         S.upload.index = rec;
         S.upload.key = rec.key;
-        idbPut(rec);
-        renderSavedIndexes();
-        renderUploadBooks(rec);
+        busy(true, '표지·저작권 앞부분을 읽는 중…');
+        return readFrontMatter(pdf, firstChapterPage(books)).then(function (front) {
+          rec.front = front;
+          S.upload.front = front;
+          busy(false);
+          idbPut(rec);
+          renderSavedIndexes();
+          renderUploadBooks(rec);
+        });
       });
     }).catch(function (e) {
       busy(false);
@@ -654,11 +817,18 @@
       }
       busy(true, 'PDF를 여는 중…');
       loadPdf(f).then(function (pdf) {
-        busy(false);
         S.source = 'upload';
         S.commentary = null;
-        S.upload = { file: f, pdf: pdf, index: rec, key: rec.key };
-        renderUploadBooks(rec);
+        S.upload = { file: f, pdf: pdf, index: rec, key: rec.key, front: rec.front || null };
+        var shown = function () { busy(false); renderUploadBooks(rec); };
+        if (rec.front) { shown(); return; }
+        busy(true, '표지·저작권 앞부분을 읽는 중…');
+        readFrontMatter(pdf, firstChapterPage(rec.books)).then(function (front) {
+          S.upload.front = front;
+          rec.front = front;
+          idbPut(rec);
+          shown();
+        }).catch(shown);
       }).catch(function (e) { busy(false); toast('PDF를 열지 못했습니다: ' + e.message, 4000); });
     };
     inp.click();
@@ -727,6 +897,12 @@
     $('downloadBtn').addEventListener('click', doDownload);
     $('copyBtn').addEventListener('click', doCopy);
     $('previewBtn').addEventListener('click', doPreview);
+
+    var cov = $('coverChk');
+    if (cov) {
+      cov.checked = S.cover !== false;
+      cov.addEventListener('change', function () { S.cover = !!cov.checked; });
+    }
   }
 
   /* ---------------------------------------------------------------- 시작 */

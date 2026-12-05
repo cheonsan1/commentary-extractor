@@ -1,11 +1,17 @@
-# 매튜 헨리 주석 — 요한복음 3장
+# Unabridged Matthew Henry's Commentary on the Whole Bible
 
-> 요한복음 3장
+**요한복음 3장 · 매튜 헨리 주석**
 
-- 주석: 매튜 헨리 주석
-- 범위: 요한복음 3장
-- 출처: Commentary Extractor (로컬 생성 견본)
+- 저자: Matthew Henry (1662–1714)
+- 출판: 공유 영역(Public Domain) — 원저 1706–1721년 출간
+- 판본: Unabridged (전문판)
+- 전자본: 03.Unabridged-Matthew-Henry's Commentary (Matthew Henry).pdf · 66권
+- 저작권: Public Domain
+- 이용 조건: 매튜 헨리(1662–1714)의 『An Exposition of the Old and New Testament』(1706–1721)을 저본으로 한 공유 영역 자료입니다. 저작권 제한 없이 인용·배포할 수 있습니다.
+- 인용 범위: 요한복음 3장
 - 내려받은 날: 2026-12-05
+
+> 원본 표지: “MATTHEW HENRY'S COMPLETE COMMENTARY ON THE WHOLE BIBLE” (36.Matthew-Henrys-Philippians PDF 2쪽).
 
 ---
 

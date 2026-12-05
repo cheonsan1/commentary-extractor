@@ -539,6 +539,18 @@
    "lang": "영문",
    "note": "45권 합본 전체에서 추출. 출애굽기·레위기·민수기·신명기는 「율법 조화주석」에서, 마태·마가·누가복음은 「복음서 조화주석」에서 가져왔습니다.",
    "source": "01.Calvins Commentaries - Complete (John Calvin)allvols.pdf · 16,461쪽",
+   "cover": {
+    "title": "Calvin's Commentaries",
+    "subtitle": "Complete — from the Calvin Translation Society edition",
+    "author": "John Calvin (1509–1564)",
+    "publisher": "Grand Rapids, MI: Christian Classics Ethereal Library",
+    "edition": "Calvin Translation Society English edition",
+    "source": "Christian Classics Ethereal Library (ccel.org) · 45권 합본 16,461쪽",
+    "url": "https://www.ccel.org/ccel/calvin",
+    "rights": "Copyright Christian Classics Ethereal Library",
+    "terms": "This PDF file is copyrighted by the Christian Classics Ethereal Library. It may be freely copied for non-commercial purposes as long as it is not modified. All other rights are reserved. Written permission is required for commercial use.",
+    "note": "본문은 CCEL 전자본(calcom01–45)을 그대로 옮긴 영문입니다. 원저는 칼빈의 라틴어 주석을 Calvin Translation Society가 영역한 판본입니다."
+   },
    "id": "calvin",
    "books": [
     {
@@ -597,7 +609,23 @@
      ],
      "chars": 2245063,
      "source": null,
-     "file": "data/calvin/genesis.json"
+     "file": "data/calvin/genesis.json",
+     "volume": {
+      "codes": [
+       "calcom01",
+       "calcom02"
+      ],
+      "title": "Commentary on Genesis — Vol. 1–2",
+      "url": "http://www.ccel.org/ccel/calvin/calcom01.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Commentary on Genesis - Volume 1",
+       "Commentary on Genesis - Volume 2"
+      ],
+      "firstPublished": "1578",
+      "publicationHistory": "1847 (Calvin Society)",
+      "printBasis": "Baker, 1996"
+     }
     },
     {
      "id": "exodus",
@@ -645,7 +673,24 @@
      ],
      "chars": 1337559,
      "source": "Harmony of the Law",
-     "file": "data/calvin/exodus.json"
+     "file": "data/calvin/exodus.json",
+     "volume": {
+      "codes": [
+       "calcom03",
+       "calcom04",
+       "calcom05",
+       "calcom06"
+      ],
+      "title": "Harmony of the Law — Vol. 1–4",
+      "url": "http://www.ccel.org/ccel/calvin/calcom03.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Harmony of the Law - Volume 1",
+       "Harmony of the Law - Volume 2",
+       "Harmony of the Law - Volume 3",
+       "Harmony of the Law - Volume 4"
+      ]
+     }
     },
     {
      "id": "leviticus",
@@ -680,7 +725,24 @@
      ],
      "chars": 561993,
      "source": "Harmony of the Law",
-     "file": "data/calvin/leviticus.json"
+     "file": "data/calvin/leviticus.json",
+     "volume": {
+      "codes": [
+       "calcom03",
+       "calcom04",
+       "calcom05",
+       "calcom06"
+      ],
+      "title": "Harmony of the Law — Vol. 1–4",
+      "url": "http://www.ccel.org/ccel/calvin/calcom03.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Harmony of the Law - Volume 1",
+       "Harmony of the Law - Volume 2",
+       "Harmony of the Law - Volume 3",
+       "Harmony of the Law - Volume 4"
+      ]
+     }
     },
     {
      "id": "numbers",
@@ -724,7 +786,24 @@
      ],
      "chars": 837348,
      "source": "Harmony of the Law",
-     "file": "data/calvin/numbers.json"
+     "file": "data/calvin/numbers.json",
+     "volume": {
+      "codes": [
+       "calcom03",
+       "calcom04",
+       "calcom05",
+       "calcom06"
+      ],
+      "title": "Harmony of the Law — Vol. 1–4",
+      "url": "http://www.ccel.org/ccel/calvin/calcom03.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Harmony of the Law - Volume 1",
+       "Harmony of the Law - Volume 2",
+       "Harmony of the Law - Volume 3",
+       "Harmony of the Law - Volume 4"
+      ]
+     }
     },
     {
      "id": "deuteronomy",
@@ -766,7 +845,24 @@
      ],
      "chars": 1172887,
      "source": "Harmony of the Law",
-     "file": "data/calvin/deuteronomy.json"
+     "file": "data/calvin/deuteronomy.json",
+     "volume": {
+      "codes": [
+       "calcom03",
+       "calcom04",
+       "calcom05",
+       "calcom06"
+      ],
+      "title": "Harmony of the Law — Vol. 1–4",
+      "url": "http://www.ccel.org/ccel/calvin/calcom03.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Harmony of the Law - Volume 1",
+       "Harmony of the Law - Volume 2",
+       "Harmony of the Law - Volume 3",
+       "Harmony of the Law - Volume 4"
+      ]
+     }
     },
     {
      "id": "joshua",
@@ -798,7 +894,15 @@
      ],
      "chars": 562433,
      "source": null,
-     "file": "data/calvin/joshua.json"
+     "file": "data/calvin/joshua.json",
+     "volume": {
+      "codes": [
+       "calcom07"
+      ],
+      "title": "Commentary on Joshua",
+      "url": "http://www.ccel.org/ccel/calvin/calcom07.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "psalms",
@@ -956,7 +1060,26 @@
      ],
      "chars": 5651521,
      "source": null,
-     "file": "data/calvin/psalms.json"
+     "file": "data/calvin/psalms.json",
+     "volume": {
+      "codes": [
+       "calcom08",
+       "calcom09",
+       "calcom10",
+       "calcom11",
+       "calcom12"
+      ],
+      "title": "Commentary on Psalms — Vol. 1–5",
+      "url": "http://www.ccel.org/ccel/calvin/calcom08.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Commentary on Psalms - Volume 1",
+       "Commentary on Psalms - Volume 2",
+       "Commentary on Psalms - Volume 3",
+       "Commentary on Psalms - Volume 4",
+       "Commentary on Psalms - Volume 5"
+      ]
+     }
     },
     {
      "id": "isaiah",
@@ -1030,7 +1153,24 @@
      ],
      "chars": 4180261,
      "source": null,
-     "file": "data/calvin/isaiah.json"
+     "file": "data/calvin/isaiah.json",
+     "volume": {
+      "codes": [
+       "calcom13",
+       "calcom14",
+       "calcom15",
+       "calcom16"
+      ],
+      "title": "Commentary on Isaiah — Vol. 1–4",
+      "url": "http://www.ccel.org/ccel/calvin/calcom13.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Commentary on Isaiah - Volume 1",
+       "Commentary on Isaiah - Volume 2",
+       "Commentary on Isaiah - Volume 3",
+       "Commentary on Isaiah - Volume 4"
+      ]
+     }
     },
     {
      "id": "jeremiah",
@@ -1090,7 +1230,26 @@
      ],
      "chars": 5428526,
      "source": null,
-     "file": "data/calvin/jeremiah.json"
+     "file": "data/calvin/jeremiah.json",
+     "volume": {
+      "codes": [
+       "calcom17",
+       "calcom18",
+       "calcom19",
+       "calcom20",
+       "calcom21"
+      ],
+      "title": "Commentary on Jeremiah and Lamentations — Vol. 1–5",
+      "url": "http://www.ccel.org/ccel/calvin/calcom17.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Commentary on Jeremiah and Lamentations - Volume 1",
+       "Commentary on Jeremiah and Lamentations - Volume 2",
+       "Commentary on Jeremiah and Lamentations - Volume 3",
+       "Commentary on Jeremiah and Lamentations - Volume 4",
+       "Commentary on Jeremiah and Lamentations - Volume 5"
+      ]
+     }
     },
     {
      "id": "lamentations",
@@ -1103,7 +1262,15 @@
      ],
      "chars": 472001,
      "source": null,
-     "file": "data/calvin/lamentations.json"
+     "file": "data/calvin/lamentations.json",
+     "volume": {
+      "codes": [
+       "calcom21"
+      ],
+      "title": "Commentary on Jeremiah and Lamentations - Volume 5",
+      "url": "http://www.ccel.org/ccel/calvin/calcom21.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "ezekiel",
@@ -1131,7 +1298,20 @@
      ],
      "chars": 1569489,
      "source": null,
-     "file": "data/calvin/ezekiel.json"
+     "file": "data/calvin/ezekiel.json",
+     "volume": {
+      "codes": [
+       "calcom22",
+       "calcom23"
+      ],
+      "title": "Commentary on Ezekiel — Vol. 1–2",
+      "url": "http://www.ccel.org/ccel/calvin/calcom22.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Commentary on Ezekiel - Volume 1",
+       "Commentary on Ezekiel - Volume 2"
+      ]
+     }
     },
     {
      "id": "daniel",
@@ -1151,7 +1331,20 @@
      ],
      "chars": 1718516,
      "source": null,
-     "file": "data/calvin/daniel.json"
+     "file": "data/calvin/daniel.json",
+     "volume": {
+      "codes": [
+       "calcom24",
+       "calcom25"
+      ],
+      "title": "Commentary on Daniel — Vol. 1–2",
+      "url": "http://www.ccel.org/ccel/calvin/calcom24.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Commentary on Daniel - Volume 1",
+       "Commentary on Daniel - Volume 2"
+      ]
+     }
     },
     {
      "id": "hosea",
@@ -1173,7 +1366,15 @@
      ],
      "chars": 1031812,
      "source": null,
-     "file": "data/calvin/hosea.json"
+     "file": "data/calvin/hosea.json",
+     "volume": {
+      "codes": [
+       "calcom26"
+      ],
+      "title": "Commentary on Hosea",
+      "url": "http://www.ccel.org/ccel/calvin/calcom26.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "joel",
@@ -1184,7 +1385,15 @@
      ],
      "chars": 276236,
      "source": null,
-     "file": "data/calvin/joel.json"
+     "file": "data/calvin/joel.json",
+     "volume": {
+      "codes": [
+       "calcom27"
+      ],
+      "title": "Commentary on Joel, Amos, Obadiah",
+      "url": "http://www.ccel.org/ccel/calvin/calcom27.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "amos",
@@ -1201,7 +1410,15 @@
      ],
      "chars": 580155,
      "source": null,
-     "file": "data/calvin/amos.json"
+     "file": "data/calvin/amos.json",
+     "volume": {
+      "codes": [
+       "calcom27"
+      ],
+      "title": "Commentary on Joel, Amos, Obadiah",
+      "url": "http://www.ccel.org/ccel/calvin/calcom27.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "obadiah",
@@ -1210,7 +1427,15 @@
      ],
      "chars": 77477,
      "source": null,
-     "file": "data/calvin/obadiah.json"
+     "file": "data/calvin/obadiah.json",
+     "volume": {
+      "codes": [
+       "calcom27"
+      ],
+      "title": "Commentary on Joel, Amos, Obadiah",
+      "url": "http://www.ccel.org/ccel/calvin/calcom27.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "jonah",
@@ -1222,7 +1447,15 @@
      ],
      "chars": 247564,
      "source": null,
-     "file": "data/calvin/jonah.json"
+     "file": "data/calvin/jonah.json",
+     "volume": {
+      "codes": [
+       "calcom28"
+      ],
+      "title": "Commentary on Jonah, Micah, Nahum",
+      "url": "http://www.ccel.org/ccel/calvin/calcom28.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "micah",
@@ -1237,7 +1470,15 @@
      ],
      "chars": 525504,
      "source": null,
-     "file": "data/calvin/micah.json"
+     "file": "data/calvin/micah.json",
+     "volume": {
+      "codes": [
+       "calcom28"
+      ],
+      "title": "Commentary on Jonah, Micah, Nahum",
+      "url": "http://www.ccel.org/ccel/calvin/calcom28.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "nahum",
@@ -1248,7 +1489,15 @@
      ],
      "chars": 163896,
      "source": null,
-     "file": "data/calvin/nahum.json"
+     "file": "data/calvin/nahum.json",
+     "volume": {
+      "codes": [
+       "calcom28"
+      ],
+      "title": "Commentary on Jonah, Micah, Nahum",
+      "url": "http://www.ccel.org/ccel/calvin/calcom28.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "habakkuk",
@@ -1259,7 +1508,15 @@
      ],
      "chars": 368583,
      "source": null,
-     "file": "data/calvin/habakkuk.json"
+     "file": "data/calvin/habakkuk.json",
+     "volume": {
+      "codes": [
+       "calcom29"
+      ],
+      "title": "Commentary on Habakkuk, Zephaniah, Haggai",
+      "url": "http://www.ccel.org/ccel/calvin/calcom29.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "zephaniah",
@@ -1270,7 +1527,15 @@
      ],
      "chars": 288970,
      "source": null,
-     "file": "data/calvin/zephaniah.json"
+     "file": "data/calvin/zephaniah.json",
+     "volume": {
+      "codes": [
+       "calcom29"
+      ],
+      "title": "Commentary on Habakkuk, Zephaniah, Haggai",
+      "url": "http://www.ccel.org/ccel/calvin/calcom29.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "haggai",
@@ -1280,7 +1545,15 @@
      ],
      "chars": 159066,
      "source": null,
-     "file": "data/calvin/haggai.json"
+     "file": "data/calvin/haggai.json",
+     "volume": {
+      "codes": [
+       "calcom29"
+      ],
+      "title": "Commentary on Habakkuk, Zephaniah, Haggai",
+      "url": "http://www.ccel.org/ccel/calvin/calcom29.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "zechariah",
@@ -1302,7 +1575,15 @@
      ],
      "chars": 983231,
      "source": null,
-     "file": "data/calvin/zechariah.json"
+     "file": "data/calvin/zechariah.json",
+     "volume": {
+      "codes": [
+       "calcom30"
+      ],
+      "title": "Commentary on Zechariah, Malachi",
+      "url": "http://www.ccel.org/ccel/calvin/calcom30.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "malachi",
@@ -1314,7 +1595,15 @@
      ],
      "chars": 378620,
      "source": null,
-     "file": "data/calvin/malachi.json"
+     "file": "data/calvin/malachi.json",
+     "volume": {
+      "codes": [
+       "calcom30"
+      ],
+      "title": "Commentary on Zechariah, Malachi",
+      "url": "http://www.ccel.org/ccel/calvin/calcom30.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "matthew",
@@ -1350,7 +1639,22 @@
      ],
      "chars": 2155475,
      "source": "Harmony of the Evangelists",
-     "file": "data/calvin/matthew.json"
+     "file": "data/calvin/matthew.json",
+     "volume": {
+      "codes": [
+       "calcom31",
+       "calcom32",
+       "calcom33"
+      ],
+      "title": "Commentary on Matthew, Mark, Luke — Vol. 1–3",
+      "url": "http://www.ccel.org/ccel/calvin/calcom31.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Commentary on Matthew, Mark, Luke - Volume 1",
+       "Commentary on Matthew, Mark, Luke - Volume 2",
+       "Commentary on Matthew, Mark, Luke - Volume 3"
+      ]
+     }
     },
     {
      "id": "mark",
@@ -1374,7 +1678,22 @@
      ],
      "chars": 1518355,
      "source": "Harmony of the Evangelists",
-     "file": "data/calvin/mark.json"
+     "file": "data/calvin/mark.json",
+     "volume": {
+      "codes": [
+       "calcom31",
+       "calcom32",
+       "calcom33"
+      ],
+      "title": "Commentary on Matthew, Mark, Luke — Vol. 1–3",
+      "url": "http://www.ccel.org/ccel/calvin/calcom31.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Commentary on Matthew, Mark, Luke - Volume 1",
+       "Commentary on Matthew, Mark, Luke - Volume 2",
+       "Commentary on Matthew, Mark, Luke - Volume 3"
+      ]
+     }
     },
     {
      "id": "luke",
@@ -1406,7 +1725,22 @@
      ],
      "chars": 2346758,
      "source": "Harmony of the Evangelists",
-     "file": "data/calvin/luke.json"
+     "file": "data/calvin/luke.json",
+     "volume": {
+      "codes": [
+       "calcom31",
+       "calcom32",
+       "calcom33"
+      ],
+      "title": "Commentary on Matthew, Mark, Luke — Vol. 1–3",
+      "url": "http://www.ccel.org/ccel/calvin/calcom31.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Commentary on Matthew, Mark, Luke - Volume 1",
+       "Commentary on Matthew, Mark, Luke - Volume 2",
+       "Commentary on Matthew, Mark, Luke - Volume 3"
+      ]
+     }
     },
     {
      "id": "john",
@@ -1435,7 +1769,20 @@
      ],
      "chars": 1618640,
      "source": null,
-     "file": "data/calvin/john.json"
+     "file": "data/calvin/john.json",
+     "volume": {
+      "codes": [
+       "calcom34",
+       "calcom35"
+      ],
+      "title": "Commentary on John — Vol. 1–2",
+      "url": "http://www.ccel.org/ccel/calvin/calcom34.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Commentary on John - Volume 1",
+       "Commentary on John - Volume 2"
+      ]
+     }
     },
     {
      "id": "acts",
@@ -1471,7 +1818,20 @@
      ],
      "chars": 1998812,
      "source": null,
-     "file": "data/calvin/acts.json"
+     "file": "data/calvin/acts.json",
+     "volume": {
+      "codes": [
+       "calcom36",
+       "calcom37"
+      ],
+      "title": "Commentary on Acts — Vol. 1–2",
+      "url": "http://www.ccel.org/ccel/calvin/calcom36.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Commentary on Acts - Volume 1",
+       "Commentary on Acts - Volume 2"
+      ]
+     }
     },
     {
      "id": "romans",
@@ -1495,7 +1855,15 @@
      ],
      "chars": 1246420,
      "source": null,
-     "file": "data/calvin/romans.json"
+     "file": "data/calvin/romans.json",
+     "volume": {
+      "codes": [
+       "calcom38"
+      ],
+      "title": "Commentary on Romans",
+      "url": "http://www.ccel.org/ccel/calvin/calcom38.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "1corinthians",
@@ -1519,7 +1887,20 @@
      ],
      "chars": 1194236,
      "source": null,
-     "file": "data/calvin/1corinthians.json"
+     "file": "data/calvin/1corinthians.json",
+     "volume": {
+      "codes": [
+       "calcom39",
+       "calcom40"
+      ],
+      "title": "Commentary on Corinthians — Vol. 1–2",
+      "url": "http://www.ccel.org/ccel/calvin/calcom39.html",
+      "rights": "Copyright Christian Classics Ethereal Library",
+      "volumeTitles": [
+       "Commentary on Corinthians - Volume 1",
+       "Commentary on Corinthians - Volume 2"
+      ]
+     }
     },
     {
      "id": "2corinthians",
@@ -1540,7 +1921,15 @@
      ],
      "chars": 692287,
      "source": null,
-     "file": "data/calvin/2corinthians.json"
+     "file": "data/calvin/2corinthians.json",
+     "volume": {
+      "codes": [
+       "calcom40"
+      ],
+      "title": "Commentary on Corinthians - Volume 2",
+      "url": "http://www.ccel.org/ccel/calvin/calcom40.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "galatians",
@@ -1554,7 +1943,15 @@
      ],
      "chars": 372788,
      "source": null,
-     "file": "data/calvin/galatians.json"
+     "file": "data/calvin/galatians.json",
+     "volume": {
+      "codes": [
+       "calcom41"
+      ],
+      "title": "Commentary on Galatians and Ephesians",
+      "url": "http://www.ccel.org/ccel/calvin/calcom41.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "ephesians",
@@ -1568,7 +1965,15 @@
      ],
      "chars": 332629,
      "source": null,
-     "file": "data/calvin/ephesians.json"
+     "file": "data/calvin/ephesians.json",
+     "volume": {
+      "codes": [
+       "calcom41"
+      ],
+      "title": "Commentary on Galatians and Ephesians",
+      "url": "http://www.ccel.org/ccel/calvin/calcom41.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "philippians",
@@ -1580,7 +1985,15 @@
      ],
      "chars": 243407,
      "source": null,
-     "file": "data/calvin/philippians.json"
+     "file": "data/calvin/philippians.json",
+     "volume": {
+      "codes": [
+       "calcom42"
+      ],
+      "title": "Commentary on Philippians, Colossians, and Thessalonians",
+      "url": "http://www.ccel.org/ccel/calvin/calcom42.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "colossians",
@@ -1592,7 +2005,15 @@
      ],
      "chars": 214165,
      "source": null,
-     "file": "data/calvin/colossians.json"
+     "file": "data/calvin/colossians.json",
+     "volume": {
+      "codes": [
+       "calcom42"
+      ],
+      "title": "Commentary on Philippians, Colossians, and Thessalonians",
+      "url": "http://www.ccel.org/ccel/calvin/calcom42.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "1thessalonians",
@@ -1605,7 +2026,15 @@
      ],
      "chars": 155492,
      "source": null,
-     "file": "data/calvin/1thessalonians.json"
+     "file": "data/calvin/1thessalonians.json",
+     "volume": {
+      "codes": [
+       "calcom42"
+      ],
+      "title": "Commentary on Philippians, Colossians, and Thessalonians",
+      "url": "http://www.ccel.org/ccel/calvin/calcom42.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "2thessalonians",
@@ -1616,7 +2045,15 @@
      ],
      "chars": 114982,
      "source": null,
-     "file": "data/calvin/2thessalonians.json"
+     "file": "data/calvin/2thessalonians.json",
+     "volume": {
+      "codes": [
+       "calcom42"
+      ],
+      "title": "Commentary on Philippians, Colossians, and Thessalonians",
+      "url": "http://www.ccel.org/ccel/calvin/calcom42.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "1timothy",
@@ -1630,7 +2067,15 @@
      ],
      "chars": 354330,
      "source": null,
-     "file": "data/calvin/1timothy.json"
+     "file": "data/calvin/1timothy.json",
+     "volume": {
+      "codes": [
+       "calcom43"
+      ],
+      "title": "Commentary on Timothy, Titus, Philemon",
+      "url": "http://www.ccel.org/ccel/calvin/calcom43.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "2timothy",
@@ -1642,7 +2087,15 @@
      ],
      "chars": 203713,
      "source": null,
-     "file": "data/calvin/2timothy.json"
+     "file": "data/calvin/2timothy.json",
+     "volume": {
+      "codes": [
+       "calcom43"
+      ],
+      "title": "Commentary on Timothy, Titus, Philemon",
+      "url": "http://www.ccel.org/ccel/calvin/calcom43.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "titus",
@@ -1653,7 +2106,15 @@
      ],
      "chars": 152785,
      "source": null,
-     "file": "data/calvin/titus.json"
+     "file": "data/calvin/titus.json",
+     "volume": {
+      "codes": [
+       "calcom43"
+      ],
+      "title": "Commentary on Timothy, Titus, Philemon",
+      "url": "http://www.ccel.org/ccel/calvin/calcom43.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "philemon",
@@ -1662,7 +2123,15 @@
      ],
      "chars": 28348,
      "source": null,
-     "file": "data/calvin/philemon.json"
+     "file": "data/calvin/philemon.json",
+     "volume": {
+      "codes": [
+       "calcom43"
+      ],
+      "title": "Commentary on Timothy, Titus, Philemon",
+      "url": "http://www.ccel.org/ccel/calvin/calcom43.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "hebrews",
@@ -1683,7 +2152,15 @@
      ],
      "chars": 757502,
      "source": null,
-     "file": "data/calvin/hebrews.json"
+     "file": "data/calvin/hebrews.json",
+     "volume": {
+      "codes": [
+       "calcom44"
+      ],
+      "title": "Commentary on Hebrews",
+      "url": "http://www.ccel.org/ccel/calvin/calcom44.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "james",
@@ -1696,7 +2173,15 @@
      ],
      "chars": 189846,
      "source": null,
-     "file": "data/calvin/james.json"
+     "file": "data/calvin/james.json",
+     "volume": {
+      "codes": [
+       "calcom45"
+      ],
+      "title": "Commentaries on the Catholic Epistles",
+      "url": "http://www.ccel.org/ccel/calvin/calcom45.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "1peter",
@@ -1709,7 +2194,15 @@
      ],
      "chars": 294464,
      "source": null,
-     "file": "data/calvin/1peter.json"
+     "file": "data/calvin/1peter.json",
+     "volume": {
+      "codes": [
+       "calcom45"
+      ],
+      "title": "Commentaries on the Catholic Epistles",
+      "url": "http://www.ccel.org/ccel/calvin/calcom45.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "2peter",
@@ -1720,7 +2213,15 @@
      ],
      "chars": 139281,
      "source": null,
-     "file": "data/calvin/2peter.json"
+     "file": "data/calvin/2peter.json",
+     "volume": {
+      "codes": [
+       "calcom45"
+      ],
+      "title": "Commentaries on the Catholic Epistles",
+      "url": "http://www.ccel.org/ccel/calvin/calcom45.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "1john",
@@ -1733,7 +2234,15 @@
      ],
      "chars": 261572,
      "source": null,
-     "file": "data/calvin/1john.json"
+     "file": "data/calvin/1john.json",
+     "volume": {
+      "codes": [
+       "calcom45"
+      ],
+      "title": "Commentaries on the Catholic Epistles",
+      "url": "http://www.ccel.org/ccel/calvin/calcom45.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     },
     {
      "id": "jude",
@@ -1742,7 +2251,15 @@
      ],
      "chars": 50699,
      "source": null,
-     "file": "data/calvin/jude.json"
+     "file": "data/calvin/jude.json",
+     "volume": {
+      "codes": [
+       "calcom45"
+      ],
+      "title": "Commentaries on the Catholic Epistles",
+      "url": "http://www.ccel.org/ccel/calvin/calcom45.html",
+      "rights": "Copyright Christian Classics Ethereal Library"
+     }
     }
    ],
    "totalChars": 47455697
@@ -1753,6 +2270,18 @@
    "lang": "영문",
    "note": "구약 39권 전체. 각 권 서론(Introduction)은 ‘서론’으로 함께 들어 있습니다.",
    "source": "02.Commentary-on-the-Old-Testament (Keil & Delitzsch).pdf · 11,702쪽",
+   "cover": {
+    "title": "Commentary on the Old Testament",
+    "subtitle": "구약 39권 전체",
+    "author": "C. F. Keil and Franz Delitzsch",
+    "publisher": "19세기 독일 원저의 영역본 — 이 PDF에는 출판사·저작권 표시가 없습니다",
+    "edition": "영역본(19세기 후반)",
+    "source": "02.Commentary-on-the-Old-Testament (Keil & Delitzsch).pdf · 11,702쪽",
+    "url": "",
+    "rights": "공유 영역(Public Domain)",
+    "terms": "카일·델리치의 구약주석은 19세기에 출판된 뒤 저작권 보호 기간이 끝난 공유 영역 문헌입니다. 이 PDF에는 별도의 저작권 페이지가 없습니다.",
+    "note": "원저 표지: “Commentary on the Old Testament — C. F. Keil and Franz Delitzsch” (PDF 2쪽). 저자: Carl Friedrich Keil (1807–1888), Franz Delitzsch (1813–1890)."
+   },
    "id": "kd",
    "books": [
     {
@@ -1812,7 +2341,13 @@
      ],
      "chars": 934832,
      "source": null,
-     "file": "data/kd/genesis.json"
+     "file": "data/kd/genesis.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "exodus",
@@ -1861,7 +2396,13 @@
      ],
      "chars": 797693,
      "source": null,
-     "file": "data/kd/exodus.json"
+     "file": "data/kd/exodus.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "leviticus",
@@ -1897,7 +2438,13 @@
      ],
      "chars": 548788,
      "source": null,
-     "file": "data/kd/leviticus.json"
+     "file": "data/kd/leviticus.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "numbers",
@@ -1942,7 +2489,13 @@
      ],
      "chars": 648181,
      "source": null,
-     "file": "data/kd/numbers.json"
+     "file": "data/kd/numbers.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "deuteronomy",
@@ -1985,7 +2538,13 @@
      ],
      "chars": 610477,
      "source": null,
-     "file": "data/kd/deuteronomy.json"
+     "file": "data/kd/deuteronomy.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "joshua",
@@ -2018,7 +2577,13 @@
      ],
      "chars": 543550,
      "source": null,
-     "file": "data/kd/joshua.json"
+     "file": "data/kd/joshua.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "judges",
@@ -2048,7 +2613,13 @@
      ],
      "chars": 569336,
      "source": null,
-     "file": "data/kd/judges.json"
+     "file": "data/kd/judges.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "ruth",
@@ -2061,7 +2632,13 @@
      ],
      "chars": 69363,
      "source": null,
-     "file": "data/kd/ruth.json"
+     "file": "data/kd/ruth.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "1samuel",
@@ -2101,7 +2678,13 @@
      ],
      "chars": 636319,
      "source": null,
-     "file": "data/kd/1samuel.json"
+     "file": "data/kd/1samuel.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "2samuel",
@@ -2134,7 +2717,13 @@
      ],
      "chars": 529321,
      "source": null,
-     "file": "data/kd/2samuel.json"
+     "file": "data/kd/2samuel.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "1kings",
@@ -2165,7 +2754,13 @@
      ],
      "chars": 648483,
      "source": null,
-     "file": "data/kd/1kings.json"
+     "file": "data/kd/1kings.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "2kings",
@@ -2199,7 +2794,13 @@
      ],
      "chars": 544915,
      "source": null,
-     "file": "data/kd/2kings.json"
+     "file": "data/kd/2kings.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "1chronicles",
@@ -2237,7 +2838,13 @@
      ],
      "chars": 709478,
      "source": null,
-     "file": "data/kd/1chronicles.json"
+     "file": "data/kd/1chronicles.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "2chronicles",
@@ -2282,7 +2889,13 @@
      ],
      "chars": 528116,
      "source": null,
-     "file": "data/kd/2chronicles.json"
+     "file": "data/kd/2chronicles.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "ezra",
@@ -2301,7 +2914,13 @@
      ],
      "chars": 282201,
      "source": null,
-     "file": "data/kd/ezra.json"
+     "file": "data/kd/ezra.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "nehemiah",
@@ -2323,7 +2942,13 @@
      ],
      "chars": 336950,
      "source": null,
-     "file": "data/kd/nehemiah.json"
+     "file": "data/kd/nehemiah.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "esther",
@@ -2342,7 +2967,13 @@
      ],
      "chars": 169418,
      "source": null,
-     "file": "data/kd/esther.json"
+     "file": "data/kd/esther.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "job",
@@ -2393,7 +3024,13 @@
      ],
      "chars": 1501941,
      "source": null,
-     "file": "data/kd/job.json"
+     "file": "data/kd/job.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "psalms",
@@ -2552,7 +3189,13 @@
      ],
      "chars": 2378333,
      "source": null,
-     "file": "data/kd/psalms.json"
+     "file": "data/kd/psalms.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "proverbs",
@@ -2592,7 +3235,13 @@
      ],
      "chars": 1634592,
      "source": null,
-     "file": "data/kd/proverbs.json"
+     "file": "data/kd/proverbs.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "ecclesiastes",
@@ -2613,7 +3262,13 @@
      ],
      "chars": 659327,
      "source": null,
-     "file": "data/kd/ecclesiastes.json"
+     "file": "data/kd/ecclesiastes.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "song",
@@ -2630,7 +3285,13 @@
      ],
      "chars": 384157,
      "source": null,
-     "file": "data/kd/song.json"
+     "file": "data/kd/song.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "isaiah",
@@ -2705,7 +3366,13 @@
      ],
      "chars": 2201142,
      "source": null,
-     "file": "data/kd/isaiah.json"
+     "file": "data/kd/isaiah.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "jeremiah",
@@ -2766,7 +3433,13 @@
      ],
      "chars": 1707694,
      "source": null,
-     "file": "data/kd/jeremiah.json"
+     "file": "data/kd/jeremiah.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "lamentations",
@@ -2780,7 +3453,13 @@
      ],
      "chars": 275856,
      "source": null,
-     "file": "data/kd/lamentations.json"
+     "file": "data/kd/lamentations.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "ezekiel",
@@ -2837,7 +3516,13 @@
      ],
      "chars": 1755973,
      "source": null,
-     "file": "data/kd/ezekiel.json"
+     "file": "data/kd/ezekiel.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "daniel",
@@ -2858,7 +3543,13 @@
      ],
      "chars": 1253225,
      "source": null,
-     "file": "data/kd/daniel.json"
+     "file": "data/kd/daniel.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "hosea",
@@ -2881,7 +3572,13 @@
      ],
      "chars": 366045,
      "source": null,
-     "file": "data/kd/hosea.json"
+     "file": "data/kd/hosea.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "joel",
@@ -2893,7 +3590,13 @@
      ],
      "chars": 139148,
      "source": null,
-     "file": "data/kd/joel.json"
+     "file": "data/kd/joel.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "amos",
@@ -2911,7 +3614,13 @@
      ],
      "chars": 245876,
      "source": null,
-     "file": "data/kd/amos.json"
+     "file": "data/kd/amos.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "obadiah",
@@ -2921,7 +3630,13 @@
      ],
      "chars": 95863,
      "source": null,
-     "file": "data/kd/obadiah.json"
+     "file": "data/kd/obadiah.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "jonah",
@@ -2934,7 +3649,13 @@
      ],
      "chars": 82343,
      "source": null,
-     "file": "data/kd/jonah.json"
+     "file": "data/kd/jonah.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "micah",
@@ -2950,7 +3671,13 @@
      ],
      "chars": 225797,
      "source": null,
-     "file": "data/kd/micah.json"
+     "file": "data/kd/micah.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "nahum",
@@ -2962,7 +3689,13 @@
      ],
      "chars": 110739,
      "source": null,
-     "file": "data/kd/nahum.json"
+     "file": "data/kd/nahum.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "habakkuk",
@@ -2974,7 +3707,13 @@
      ],
      "chars": 158584,
      "source": null,
-     "file": "data/kd/habakkuk.json"
+     "file": "data/kd/habakkuk.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "zephaniah",
@@ -2986,7 +3725,13 @@
      ],
      "chars": 114270,
      "source": null,
-     "file": "data/kd/zephaniah.json"
+     "file": "data/kd/zephaniah.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "haggai",
@@ -2997,7 +3742,13 @@
      ],
      "chars": 107278,
      "source": null,
-     "file": "data/kd/haggai.json"
+     "file": "data/kd/haggai.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "zechariah",
@@ -3020,7 +3771,13 @@
      ],
      "chars": 481743,
      "source": null,
-     "file": "data/kd/zechariah.json"
+     "file": "data/kd/zechariah.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     },
     {
      "id": "malachi",
@@ -3033,7 +3790,13 @@
      ],
      "chars": 120371,
      "source": null,
-     "file": "data/kd/malachi.json"
+     "file": "data/kd/malachi.json",
+     "volume": {
+      "codes": [],
+      "title": "Commentary on the Old Testament",
+      "url": "",
+      "rights": "공유 영역(Public Domain)"
+     }
     }
    ],
    "totalChars": 25107718
@@ -3044,6 +3807,18 @@
    "lang": "영문",
    "note": "구약·신약 66권 전체.",
    "source": "03.Unabridged-Matthew-Henry's Commentary (Matthew Henry).pdf",
+   "cover": {
+    "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+    "subtitle": "구약·신약 66권 전체",
+    "author": "Matthew Henry (1662–1714)",
+    "publisher": "공유 영역(Public Domain) — 원저 1706–1721년 출간",
+    "edition": "Unabridged (전문판)",
+    "source": "03.Unabridged-Matthew-Henry's Commentary (Matthew Henry).pdf · 66권",
+    "url": "",
+    "rights": "Public Domain",
+    "terms": "매튜 헨리(1662–1714)의 『An Exposition of the Old and New Testament』(1706–1721)을 저본으로 한 공유 영역 자료입니다. 저작권 제한 없이 인용·배포할 수 있습니다.",
+    "note": "원본 표지: “MATTHEW HENRY'S COMPLETE COMMENTARY ON THE WHOLE BIBLE” (36.Matthew-Henrys-Philippians PDF 2쪽)."
+   },
    "id": "mh",
    "books": [
     {
@@ -3102,7 +3877,13 @@
      ],
      "chars": 1462314,
      "source": null,
-     "file": "data/mh/genesis.json"
+     "file": "data/mh/genesis.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "exodus",
@@ -3150,7 +3931,13 @@
      ],
      "chars": 956445,
      "source": null,
-     "file": "data/mh/exodus.json"
+     "file": "data/mh/exodus.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "leviticus",
@@ -3185,7 +3972,13 @@
      ],
      "chars": 615438,
      "source": null,
-     "file": "data/mh/leviticus.json"
+     "file": "data/mh/leviticus.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "numbers",
@@ -3229,7 +4022,13 @@
      ],
      "chars": 866953,
      "source": null,
-     "file": "data/mh/numbers.json"
+     "file": "data/mh/numbers.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "deuteronomy",
@@ -3271,7 +4070,13 @@
      ],
      "chars": 877230,
      "source": null,
-     "file": "data/mh/deuteronomy.json"
+     "file": "data/mh/deuteronomy.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "joshua",
@@ -3303,7 +4108,13 @@
      ],
      "chars": 639760,
      "source": null,
-     "file": "data/mh/joshua.json"
+     "file": "data/mh/joshua.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "judges",
@@ -3332,7 +4143,13 @@
      ],
      "chars": 715129,
      "source": null,
-     "file": "data/mh/judges.json"
+     "file": "data/mh/judges.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "ruth",
@@ -3344,7 +4161,13 @@
      ],
      "chars": 126905,
      "source": null,
-     "file": "data/mh/ruth.json"
+     "file": "data/mh/ruth.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "1samuel",
@@ -3383,7 +4206,13 @@
      ],
      "chars": 922892,
      "source": null,
-     "file": "data/mh/1samuel.json"
+     "file": "data/mh/1samuel.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "2samuel",
@@ -3415,7 +4244,13 @@
      ],
      "chars": 695320,
      "source": null,
-     "file": "data/mh/2samuel.json"
+     "file": "data/mh/2samuel.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "1kings",
@@ -3445,7 +4280,13 @@
      ],
      "chars": 694912,
      "source": null,
-     "file": "data/mh/1kings.json"
+     "file": "data/mh/1kings.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "2kings",
@@ -3478,7 +4319,13 @@
      ],
      "chars": 691877,
      "source": null,
-     "file": "data/mh/2kings.json"
+     "file": "data/mh/2kings.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "1chronicles",
@@ -3515,7 +4362,13 @@
      ],
      "chars": 395876,
      "source": null,
-     "file": "data/mh/1chronicles.json"
+     "file": "data/mh/1chronicles.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "2chronicles",
@@ -3559,7 +4412,13 @@
      ],
      "chars": 592274,
      "source": null,
-     "file": "data/mh/2chronicles.json"
+     "file": "data/mh/2chronicles.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "ezra",
@@ -3577,7 +4436,13 @@
      ],
      "chars": 205083,
      "source": null,
-     "file": "data/mh/ezra.json"
+     "file": "data/mh/ezra.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "nehemiah",
@@ -3598,7 +4463,13 @@
      ],
      "chars": 284109,
      "source": null,
-     "file": "data/mh/nehemiah.json"
+     "file": "data/mh/nehemiah.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "esther",
@@ -3616,7 +4487,13 @@
      ],
      "chars": 175409,
      "source": null,
-     "file": "data/mh/esther.json"
+     "file": "data/mh/esther.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "job",
@@ -3666,7 +4543,13 @@
      ],
      "chars": 1331874,
      "source": null,
-     "file": "data/mh/job.json"
+     "file": "data/mh/job.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "psalms",
@@ -3824,7 +4707,13 @@
      ],
      "chars": 3178549,
      "source": null,
-     "file": "data/mh/psalms.json"
+     "file": "data/mh/psalms.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "proverbs",
@@ -3863,7 +4752,13 @@
      ],
      "chars": 1056168,
      "source": null,
-     "file": "data/mh/proverbs.json"
+     "file": "data/mh/proverbs.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "ecclesiastes",
@@ -3883,7 +4778,13 @@
      ],
      "chars": 419604,
      "source": null,
-     "file": "data/mh/ecclesiastes.json"
+     "file": "data/mh/ecclesiastes.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "song",
@@ -3899,7 +4800,13 @@
      ],
      "chars": 278080,
      "source": null,
-     "file": "data/mh/song.json"
+     "file": "data/mh/song.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "isaiah",
@@ -3973,7 +4880,13 @@
      ],
      "chars": 2195301,
      "source": null,
-     "file": "data/mh/isaiah.json"
+     "file": "data/mh/isaiah.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "jeremiah",
@@ -4033,7 +4946,13 @@
      ],
      "chars": 1708266,
      "source": null,
-     "file": "data/mh/jeremiah.json"
+     "file": "data/mh/jeremiah.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "lamentations",
@@ -4046,7 +4965,13 @@
      ],
      "chars": 192393,
      "source": null,
-     "file": "data/mh/lamentations.json"
+     "file": "data/mh/lamentations.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "ezekiel",
@@ -4102,7 +5027,13 @@
      ],
      "chars": 1474918,
      "source": null,
-     "file": "data/mh/ezekiel.json"
+     "file": "data/mh/ezekiel.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "daniel",
@@ -4122,7 +5053,13 @@
      ],
      "chars": 556796,
      "source": null,
-     "file": "data/mh/daniel.json"
+     "file": "data/mh/daniel.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "hosea",
@@ -4144,7 +5081,13 @@
      ],
      "chars": 478039,
      "source": null,
-     "file": "data/mh/hosea.json"
+     "file": "data/mh/hosea.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "joel",
@@ -4155,7 +5098,13 @@
      ],
      "chars": 119175,
      "source": null,
-     "file": "data/mh/joel.json"
+     "file": "data/mh/joel.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "amos",
@@ -4172,7 +5121,13 @@
      ],
      "chars": 253597,
      "source": null,
-     "file": "data/mh/amos.json"
+     "file": "data/mh/amos.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "obadiah",
@@ -4181,7 +5136,13 @@
      ],
      "chars": 43667,
      "source": null,
-     "file": "data/mh/obadiah.json"
+     "file": "data/mh/obadiah.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "jonah",
@@ -4193,7 +5154,13 @@
      ],
      "chars": 137022,
      "source": null,
-     "file": "data/mh/jonah.json"
+     "file": "data/mh/jonah.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "micah",
@@ -4208,7 +5175,13 @@
      ],
      "chars": 203757,
      "source": null,
-     "file": "data/mh/micah.json"
+     "file": "data/mh/micah.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "nahum",
@@ -4219,7 +5192,13 @@
      ],
      "chars": 68165,
      "source": null,
-     "file": "data/mh/nahum.json"
+     "file": "data/mh/nahum.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "habakkuk",
@@ -4230,7 +5209,13 @@
      ],
      "chars": 108305,
      "source": null,
-     "file": "data/mh/habakkuk.json"
+     "file": "data/mh/habakkuk.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "zephaniah",
@@ -4241,7 +5226,13 @@
      ],
      "chars": 92746,
      "source": null,
-     "file": "data/mh/zephaniah.json"
+     "file": "data/mh/zephaniah.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "haggai",
@@ -4251,7 +5242,13 @@
      ],
      "chars": 64912,
      "source": null,
-     "file": "data/mh/haggai.json"
+     "file": "data/mh/haggai.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "zechariah",
@@ -4273,7 +5270,13 @@
      ],
      "chars": 418899,
      "source": null,
-     "file": "data/mh/zechariah.json"
+     "file": "data/mh/zechariah.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "malachi",
@@ -4285,7 +5288,13 @@
      ],
      "chars": 174949,
      "source": null,
-     "file": "data/mh/malachi.json"
+     "file": "data/mh/malachi.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "matthew",
@@ -4321,7 +5330,13 @@
      ],
      "chars": 2497912,
      "source": null,
-     "file": "data/mh/matthew.json"
+     "file": "data/mh/matthew.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "mark",
@@ -4345,7 +5360,13 @@
      ],
      "chars": 677278,
      "source": null,
-     "file": "data/mh/mark.json"
+     "file": "data/mh/mark.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "luke",
@@ -4377,7 +5398,13 @@
      ],
      "chars": 1511794,
      "source": null,
-     "file": "data/mh/luke.json"
+     "file": "data/mh/luke.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "john",
@@ -4406,7 +5433,13 @@
      ],
      "chars": 2181700,
      "source": null,
-     "file": "data/mh/john.json"
+     "file": "data/mh/john.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "acts",
@@ -4442,7 +5475,13 @@
      ],
      "chars": 2023667,
      "source": null,
-     "file": "data/mh/acts.json"
+     "file": "data/mh/acts.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "romans",
@@ -4466,7 +5505,13 @@
      ],
      "chars": 793717,
      "source": null,
-     "file": "data/mh/romans.json"
+     "file": "data/mh/romans.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "1corinthians",
@@ -4490,7 +5535,13 @@
      ],
      "chars": 564537,
      "source": null,
-     "file": "data/mh/1corinthians.json"
+     "file": "data/mh/1corinthians.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "2corinthians",
@@ -4511,7 +5562,13 @@
      ],
      "chars": 223349,
      "source": null,
-     "file": "data/mh/2corinthians.json"
+     "file": "data/mh/2corinthians.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "galatians",
@@ -4525,7 +5582,13 @@
      ],
      "chars": 214336,
      "source": null,
-     "file": "data/mh/galatians.json"
+     "file": "data/mh/galatians.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "ephesians",
@@ -4539,7 +5602,13 @@
      ],
      "chars": 210968,
      "source": null,
-     "file": "data/mh/ephesians.json"
+     "file": "data/mh/ephesians.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "philippians",
@@ -4551,7 +5620,13 @@
      ],
      "chars": 141119,
      "source": null,
-     "file": "data/mh/philippians.json"
+     "file": "data/mh/philippians.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "colossians",
@@ -4563,7 +5638,13 @@
      ],
      "chars": 123669,
      "source": null,
-     "file": "data/mh/colossians.json"
+     "file": "data/mh/colossians.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "1thessalonians",
@@ -4576,7 +5657,13 @@
      ],
      "chars": 120829,
      "source": null,
-     "file": "data/mh/1thessalonians.json"
+     "file": "data/mh/1thessalonians.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "2thessalonians",
@@ -4587,7 +5674,13 @@
      ],
      "chars": 72986,
      "source": null,
-     "file": "data/mh/2thessalonians.json"
+     "file": "data/mh/2thessalonians.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "1timothy",
@@ -4601,7 +5694,13 @@
      ],
      "chars": 144848,
      "source": null,
-     "file": "data/mh/1timothy.json"
+     "file": "data/mh/1timothy.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "2timothy",
@@ -4613,7 +5712,13 @@
      ],
      "chars": 111676,
      "source": null,
-     "file": "data/mh/2timothy.json"
+     "file": "data/mh/2timothy.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "titus",
@@ -4624,7 +5729,13 @@
      ],
      "chars": 141549,
      "source": null,
-     "file": "data/mh/titus.json"
+     "file": "data/mh/titus.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "philemon",
@@ -4633,7 +5744,13 @@
      ],
      "chars": 55215,
      "source": null,
-     "file": "data/mh/philemon.json"
+     "file": "data/mh/philemon.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "hebrews",
@@ -4654,7 +5771,13 @@
      ],
      "chars": 436873,
      "source": null,
-     "file": "data/mh/hebrews.json"
+     "file": "data/mh/hebrews.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "james",
@@ -4667,7 +5790,13 @@
      ],
      "chars": 197190,
      "source": null,
-     "file": "data/mh/james.json"
+     "file": "data/mh/james.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "1peter",
@@ -4680,7 +5809,13 @@
      ],
      "chars": 195641,
      "source": null,
-     "file": "data/mh/1peter.json"
+     "file": "data/mh/1peter.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "2peter",
@@ -4691,7 +5826,13 @@
      ],
      "chars": 127584,
      "source": null,
-     "file": "data/mh/2peter.json"
+     "file": "data/mh/2peter.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "1john",
@@ -4704,7 +5845,13 @@
      ],
      "chars": 219519,
      "source": null,
-     "file": "data/mh/1john.json"
+     "file": "data/mh/1john.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "2john",
@@ -4713,7 +5860,13 @@
      ],
      "chars": 23507,
      "source": null,
-     "file": "data/mh/2john.json"
+     "file": "data/mh/2john.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "3john",
@@ -4722,7 +5875,13 @@
      ],
      "chars": 18177,
      "source": null,
-     "file": "data/mh/3john.json"
+     "file": "data/mh/3john.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "jude",
@@ -4731,7 +5890,13 @@
      ],
      "chars": 62739,
      "source": null,
-     "file": "data/mh/jude.json"
+     "file": "data/mh/jude.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     },
     {
      "id": "revelation",
@@ -4761,7 +5926,13 @@
      ],
      "chars": 380911,
      "source": null,
-     "file": "data/mh/revelation.json"
+     "file": "data/mh/revelation.json",
+     "volume": {
+      "codes": [],
+      "title": "Unabridged Matthew Henry's Commentary on the Whole Bible",
+      "url": "",
+      "rights": "Public Domain"
+     }
     }
    ],
    "totalChars": 38946398

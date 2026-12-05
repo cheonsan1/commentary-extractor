@@ -25,6 +25,41 @@ os.makedirs(OUT, exist_ok=True)
 
 HANGUL = re.compile("[\uac00-\ud7a3]")
 
+# '직접 PDF 올리기' 검증용 가장 PDF (pdf.js 대체) — 영어 본문·영어 목차
+FAKE_UPLOAD = r"""
+(function(){
+  function page(n){
+    return {
+      getTextContent: function(){
+        var items = [
+          {str: 'Commentary on Habakkuk', transform:[1,0,0,1,72,700], width:180, hasEOL:true},
+          {str: 'Chapter ' + n, transform:[1,0,0,1,72,680], width:80, hasEOL:true},
+          {str: 'This is the body of page ' + n + '.', transform:[1,0,0,1,72,660], width:200, hasEOL:true},
+          {str: 'The prophet complains of the', transform:[1,0,0,1,72,640], width:180, hasEOL:true},
+          {str: 'iniquity of the times.', transform:[1,0,0,1,72,628], width:150, hasEOL:true}
+        ];
+        return Promise.resolve({items: items});
+      }
+    };
+  }
+  var outline = [
+    {title:'Habakkuk', dest:[{num:0, gen:0}], items:[
+      {title:'Chapter 1', dest:[{num:0, gen:0}], items:[]},
+      {title:'Chapter 2', dest:[{num:1, gen:0}], items:[]},
+      {title:'Chapter 3', dest:[{num:2, gen:0}], items:[]}
+    ]}
+  ];
+  window.__FAKE_UPLOAD = {
+    numPages: 8,
+    getOutline: function(){ return Promise.resolve(outline); },
+    getDestination: function(){ return Promise.resolve([{num:0, gen:0}]); },
+    getPageIndex: function(ref){ return Promise.resolve(ref.num); },
+    getPage: function(n){ return Promise.resolve(page(n)); }
+  };
+  pdfjsLib.getDocument = function(){ return { promise: Promise.resolve(window.__FAKE_UPLOAD) }; };
+})();
+"""
+
 
 def build_ctx(search="", stored=None):
     ctx = quickjs.Context()
@@ -321,7 +356,44 @@ def main():
                 if not no_hangul("zip " + n, z.read(n).decode("utf-8")):
                     ok = False
 
-    # ------------------------------------------------- 9) 한국어 모드 회귀
+    # -------------------------------- 10) 영어 모드 '직접 PDF 올리기'
+    home(ctx2)
+    ctx2.eval(FAKE_UPLOAD)
+    ctx2.eval("""(function(){
+      var inp = document.getElementById('fileInput');
+      inp.files = [{ name:'habakkuk.pdf', size:1234, lastModified:1, type:'application/pdf',
+                     arrayBuffer: function(){ return Promise.resolve(new ArrayBuffer(8)); } }];
+      document.getElementById('uploadBtn').click();
+      if (inp.onchange) inp.onchange();
+    })()""")
+    flush(ctx2)
+    print("[upload-en] title:", ui(ctx2, "pageTitle"), "| subtitle:", ctx2.eval("document.getElementById('pageTitle').textContent"))
+    if not no_hangul("en upload books", body_text(ctx2)):
+        ok = False
+    ctx2.eval("""(function(){
+      var g=document.getElementById('testamentOT').children[1];
+      for (var i=0;i<g.children.length;i++){ if (g.children[i].textContent.indexOf('Habakkuk')===0) { g.children[i].click(); return; } }
+    })()""")
+    flush(ctx2)
+    print("[upload-en] labels:", ctx2.eval("document.getElementById('startCh').children.map(function(o){return o.textContent}).join(' / ')"))
+    set_range(ctx2, 0, 1)
+    set_mode(ctx2, 0, 0)
+    raw = download(ctx2)
+    if raw is None:
+        print("  !! english upload download failed"); ok = False
+    else:
+        md = raw.decode("utf-8")
+        open(os.path.join(OUT, "en_upload_habakkuk.md"), "w", encoding="utf-8").write(md)
+        print("[upload-en] head:", md.split("\n")[0], "| filename:", ui(ctx2, "fileNameHint"))
+        if not no_hangul("en upload md", md):
+            ok = False
+        for needle in ("- Extracted Scope: Habakkuk 1–2", "## Habakkuk Chapter 1", "Uploaded PDF"):
+            if needle not in md:
+                print("  !! missing:", needle); ok = False
+        if "Commentary_Habakkuk_Ch1-2.md" not in ui(ctx2, "fileNameHint"):
+            print("  !! english upload filename wrong"); ok = False
+
+    # ----------------------------------------------- 11) 한국어 모드 회귀
     ctx3 = build_ctx()
     flush(ctx3)
     feed(ctx3, "calvin", "genesis")

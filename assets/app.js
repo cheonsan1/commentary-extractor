@@ -234,6 +234,8 @@
       if (S.lang === 'en' && Number(vars.n) === 1) {
         s = s.replace(' chapters', ' chapter').replace(' books', ' book').replace(' items', ' item');
       }
+      if (S.lang === 'en' && Number(vars.books) === 1) s = s.replace(' books', ' book');
+      if (S.lang === 'en' && Number(vars.chapters) === 1) s = s.replace(' chapters', ' chapter');
     }
     return s;
   }

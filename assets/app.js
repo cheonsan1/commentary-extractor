@@ -632,6 +632,8 @@
           return pdf.getPage(p).then(function (page) {
             return page.getTextContent().then(function (tc) {
               var text = CE.itemsToText(tc.items).slice(0, 2500);
+              /* 앞부분의 목차 페이지는 장 표제가 아니라 차례라서 인덱스에서 뺀다 */
+              if (p <= 40 && isTocLikeText(text)) return;
               pages.push({ page: p, text: text });
               if (onProgress && p % 20 === 0) onProgress(p, total);
             });

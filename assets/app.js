@@ -50,6 +50,7 @@
       uploadName: 'PDF 주석 올리기',
       uploadMeta: '내장 목차로 1초 만에 책·장을 인덱싱합니다',
       footnote: '모든 문서는 이 브라우저 안에서 만들어집니다. 올린 PDF는 서버로 전송되지 않습니다.',
+      manual: '사용 안내서 보기',
       booksHint: '회색 책은 이 주석에 없는 책입니다. ‘조화’ 표시가 있는 책은 칼빈의 조화주석(율법·복음서)에서 가져온 것입니다.',
       startLabel: '시작 장',
       endLabel: '끝 장',
@@ -179,6 +180,7 @@
       uploadName: 'Upload a commentary PDF',
       uploadMeta: 'Indexes books and chapters in a second from the built-in outline',
       footnote: 'Everything is created inside this browser. Uploaded PDFs are never sent to a server.',
+      manual: 'User guide',
       booksHint: 'Greyed-out books are not covered by this commentary. Books marked ‘Harmony’ come from Calvin’s Harmony of the Law or Harmony of the Gospels.',
       startLabel: 'From chapter',
       endLabel: 'To chapter',
@@ -475,6 +477,11 @@
       if (le.setAttribute) { lk.setAttribute('aria-pressed', S.lang === 'en' ? 'false' : 'true'); le.setAttribute('aria-pressed', S.lang === 'en' ? 'true' : 'false'); }
     }
     if ($('screenHome') && !$('screenHome').hidden) setHeader(t('appTitle'), t('appSub'));
+    var ml = $('manualLink');
+    if (ml) {
+      ml.textContent = t('manual');
+      ml.href = S.lang === 'en' ? 'manual/en.html' : 'manual/ko.html';
+    }
   }
 
   function setLang(v) {

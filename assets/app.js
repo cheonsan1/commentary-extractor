@@ -1756,15 +1756,15 @@
 
     $('backBtn').addEventListener('click', function () {
       if ($('screenBible') && !$('screenBible').hidden) {
-        setHeader(t('appTitle'), t('appSub'));
         show('home');
+        rerender();
       } else if (!$('screenChapters').hidden) {
         if (S.source === 'upload') renderUploadBooks(S.upload.index);
         else renderBooks(cName(S.commentary) + t('chooseBook'), cNote(S.commentary), S.commentary.books);
         show('books');
       } else if (!$('screenBooks').hidden) {
-        setHeader(t('appTitle'), t('appSub'));
         show('home');
+        rerender();
       }
     });
 

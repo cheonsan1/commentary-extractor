@@ -1518,6 +1518,14 @@
       return;
     }
     S.bible.passage = r.passage;
+    /* 본문이 바뀌면 앞서 만든 파일 목록은 더 이상 이 본문의 것이 아니다 */
+    var key = r.passage.book.code + '|' + r.passage.label(':');
+    if (S.bible.filesFor && S.bible.filesFor !== key) {
+      S.bible.files = [];
+      S.bible.filesFor = null;
+      bibleRenderResults();
+      bibleRenderProgress([]);
+    }
     var tm = r.passage.book.testament === 'OT' ? t('otShort') : t('ntShort');
     d.textContent = t('bibleDetect', { name: BV.passageText(r.passage, S.lang, ':'), testament: tm });
     d.className = 'detect';
@@ -1709,6 +1717,7 @@
       });
 
       S.bible.files = files;
+      S.bible.filesFor = passage.book.code + '|' + passage.label(':');
       S.bible.busy = false;
       btn.disabled = false;
       bibleRenderResults();

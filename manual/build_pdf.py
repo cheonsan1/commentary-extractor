@@ -5,6 +5,8 @@ import pymupdf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.otf"
+FONT_KO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Noto-ko.otf")
+FONT_EN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Noto-en.otf")
 W, H = 595.28, 841.89
 M = 46.0
 CW = W - 2 * M
@@ -24,7 +26,8 @@ class Manual:
     def __init__(self, lang):
         self.lang = lang
         self.doc = pymupdf.open()
-        self.font = pymupdf.Font(fontfile=FONT)
+        self.fontfile = FONT_KO if lang == "ko" else FONT_EN
+        self.font = pymupdf.Font(fontfile=self.fontfile)
         self.page = None
         self.y = 0
         self.idx = 0
@@ -45,7 +48,7 @@ class Manual:
 
     def new_page(self, cream=False, footer=True):
         self.page = self.doc.new_page(width=W, height=H)
-        self.page.insert_font(fontname="noto", fontfile=FONT)
+        self.page.insert_font(fontname="noto", fontfile=self.fontfile)
         if cream:
             self.page.draw_rect(pymupdf.Rect(0, 0, W, H), color=None, fill=CREAM)
         self.y = M + 6
@@ -439,7 +442,8 @@ def build(lang):
                         "author": "천산중앙교회 · 박재덕" if ko else "Cheonsan Central Church",
                         "subject": "commentary-extractor manual",
                         "creator": "Pickle"})
-    m.doc.save(out, garbage=3, deflate=True)
+    pass
+    m.doc.save(out, garbage=4, deflate=True)
     print(out, "pages:", m.doc.page_count, "ends:", m.ends)
     m.doc.close()
 

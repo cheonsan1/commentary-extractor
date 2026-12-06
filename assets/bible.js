@@ -191,6 +191,7 @@ var BV = (function () {
       errDbbNone: 'die-bibel.de에서 절을 하나도 찾지 못했습니다.',
       errBhArea: 'Bible Hub 페이지에서 본문 영역을 찾지 못했습니다.',
       errBhNone: 'Bible Hub 페이지에서 절을 하나도 찾지 못했습니다.',
+      errChapter: '{name} {chap}장을 출판사 사이트에서 찾지 못했습니다. 장 번호를 확인해 주십시오.',
       errOffline: '지금은 본문을 가져올 수 없습니다. 인터넷 연결을 확인해 주십시오.'
     },
     en: {
@@ -213,6 +214,7 @@ var BV = (function () {
       errDbbNone: 'No verses were found on die-bibel.de.',
       errBhArea: 'Could not find the text area on the Bible Hub page.',
       errBhNone: 'No verses were found on the Bible Hub page.',
+      errChapter: 'Chapter {chap} of {name} was not found on the publisher’s site. Please check the chapter number.',
       errOffline: 'The text cannot be fetched right now. Please check your internet connection.'
     }
   };
@@ -500,12 +502,26 @@ var BV = (function () {
     }
   }
 
+  /* 장 제목에서 장 번호 뽑기 ('제 12 장', 'Genesis 12', 'Psalm 23' …) */
+  function chapterFromHeading(text) {
+    var m = /(\d+)\s*[장편]?\s*$/.exec(trimText(text));
+    return m ? parseInt(m[1], 10) : null;
+  }
+
+  function checkChapter(ch, book, chap, lang) {
+    var n = chapterFromHeading(ch.heading);
+    if (n !== null && n !== chap) {
+      throw err('errChapter', lang, { name: (lang === 'en' ? book.en : book.ko), chap: chap });
+    }
+  }
+
   function parseBskorea(doc, book, chap, url, lang) {
     var root = doc.querySelector('#tdBible1') || doc.querySelector('.bible_read');
     if (!root) throw err('errBskArea', lang);
     var ch = new Chapter(url);
     var num = root.querySelector('font.chapNum');
     ch.heading = num ? trimText(cleanText(textOf(num))) : ('제 ' + chap + ' 장');
+    checkChapter(ch, book, chap, lang);
 
     var els = elementsInOrder(root);
     for (var i = 0; i < els.length; i++) {
@@ -588,6 +604,7 @@ var BV = (function () {
     var ch = new Chapter(url);
     var h1 = chapEl.querySelector('h1');
     ch.heading = h1 ? trimText(cleanText(textOf(h1))) : (book.en + ' ' + chap);
+    checkChapter(ch, book, chap, lang);
 
     var box = content.querySelector('div') || content;
     var units = childElements(box);
@@ -1315,6 +1332,7 @@ var BV = (function () {
     sourceUrl: sourceUrl,
     jinaUrl: jinaUrl,
     parseChapter: parseChapter,
+    chapterFromHeading: chapterFromHeading,
     filterChapter: filterChapter,
     tidySegs: tidySegs,
     verseMap: verseMap,

@@ -152,6 +152,13 @@ def main():
     js(ctx, "var E2 = BV.parsePassage('xyz 3', 'en');")
     check("Unknown book" in js_json(ctx, "E2")["error"], "영어 오류 메시지")
 
+    # 장 제목에서 장 번호 읽기(없는 장으로 넘어간 페이지를 걸러 내는 데 쓴다)
+    for heading, want in [("제 12 장", 12), ("제 23 편", 23), ("Genesis 12", 12),
+                          ("Matthäus 1", 1), ("Psalm 23", 23), ("Sample", None)]:
+        js(ctx, "var hn = BV.chapterFromHeading(%s);" % json.dumps(heading, ensure_ascii=False))
+        got = js_json(ctx, "hn === null ? null : hn")
+        check(got == want, "장 제목 번호: %-12s → %s" % (heading, got))
+
     # ---------------- 2) 역본 선택·이름
     print("[2] 역본 선택·파일 이름")
     js(ctx, "var ot = BV.versionsFor('OT').map(function(v){return v.key});")

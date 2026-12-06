@@ -464,6 +464,8 @@
       var node = $(id);
       if (node) node.textContent = t(pairs[id]);
     }
+    var bp = $('biblePassage');
+    if (bp) bp.placeholder = t('biblePlaceholder');
     var back = $('backBtn');
     if (back && back.setAttribute) back.setAttribute('aria-label', t('back'));
     var lk = $('langKo'), le = $('langEn');
@@ -487,7 +489,7 @@
 
   function rerender() {
     applyStatic();
-    if ($('screenBible') && !$('screenBible').hidden) { renderBible(); return; }
+    if ($('screenBible') && !$('screenBible').hidden) { bibleDetectNow(); return; }
     if (!S.manifest) return;
     if (!$('screenChapters').hidden && S.chapters && S.chapters.length) {
       var s0 = S.start, e0 = S.end;

@@ -23,7 +23,17 @@
     cover: true,
     start: 1,
     end: 1,
-    started: false
+    started: false,
+    /* 성경 본문(역본) 화면 상태 */
+    bible: {
+      passage: null,      /* BV Passage */
+      passageText: '',
+      keys: null,         /* null 이면 기본값 */
+      cmpOn: false,
+      cmpKeys: null,
+      files: [],          /* [{name, bytes}] */
+      busy: false
+    }
   };
 
   var DB_NAME = 'commentary-extractor';
@@ -124,7 +134,42 @@
       scopeLabel: '범위',
       sourceLabel: '출처',
       downloadedLabel: '내려받은 날',
-      uploadedNote: '직접 올린 PDF'
+      uploadedNote: '직접 올린 PDF',
+      /* 성경 본문(역본) */
+      bibleKicker: '성경 본문 · 5개 역본',
+      bibleName: '성경 본문 (역본 파일)',
+      bibleMeta: 'BHS · ESV · 개역개정 · NA28 · 새번역을 실시간으로 가져와 Word로 저장합니다',
+      bibleTitle: '성경 본문',
+      bibleTag: '5개 역본',
+      biblePassageLabel: '본문',
+      biblePlaceholder: '예: 창세기 12',
+      bibleForms: '이렇게 입력할 수 있습니다: 창세기 12 · 창 12:1-9 · 창 12-13 · 마 1 · Gen 12 · 1 Sam 3:1-10',
+      bibleVersionsLabel: '역본',
+      bibleVersionsHint: 'BHS는 구약, NA28은 신약 본문일 때만 선택됩니다.',
+      bibleCompareLabel: '비교표',
+      bibleCompareText: '비교표 파일도 만들기 (고른 역본을 한 문서에 절별로)',
+      bibleCompareHint: '2~5개를 고르십시오. 3개까지는 세로, 4개부터는 가로 문서로 만듭니다.',
+      bibleCompareMax: '비교표에는 5개까지 넣을 수 있습니다.',
+      bibleMake: '역본 파일 만들기',
+      bibleFootnote: '본문은 각 출판사의 사이트에서 실시간으로 가져옵니다. 저작권은 각 출판사에 있으며, 개인 설교 준비와 주해용으로 사용해 주십시오.',
+      bibleDetect: '✓ {name} ({testament})',
+      bibleWorking: '본문을 가져오는 중입니다…',
+      bibleFetching: '가져오는 중… ({i}/{n})',
+      bibleFetched: '완료',
+      bibleFailed: '실패',
+      bibleQueued: '기다리는 중',
+      bibleDone: '{passage} — {n}개 파일을 만들었습니다.',
+      bibleNoVersion: '이 본문에 해당하는 역본이 선택되지 않았습니다.',
+      biblePickPassage: '본문을 입력해 주십시오.',
+      bibleResultsHead: '내려받을 파일',
+      bibleDownload: '내려받기',
+      bibleZip: 'ZIP으로 모두 받기',
+      bibleSaved: '내려받았습니다. 파일 앱 → 다운로드에서 확인하세요.',
+      bibleZipSaved: '{n}개 파일을 ZIP으로 저장했습니다.',
+      bibleMakeFail: '파일을 만들지 못했습니다: {msg}',
+      bibleFileHint: '{passage} · {name} 외 {n}개',
+      bibleFileHintOne: '{passage} · {name}',
+      bibleZipName: '성경_본문'
     },
     en: {
       back: 'Back',
@@ -218,7 +263,42 @@
       scopeLabel: 'Scope',
       sourceLabel: 'Source',
       downloadedLabel: 'Downloaded',
-      uploadedNote: 'Uploaded PDF'
+      uploadedNote: 'Uploaded PDF',
+      /* Bible text (versions) */
+      bibleKicker: 'Bible text · 5 versions',
+      bibleName: 'Bible text (version files)',
+      bibleMeta: 'Fetches BHS · ESV · NKRV · NA28 · RNKSV live and saves them as Word files',
+      bibleTitle: 'Bible text',
+      bibleTag: '5 versions',
+      biblePassageLabel: 'Passage',
+      biblePlaceholder: 'e.g. Genesis 12',
+      bibleForms: 'You can type: Genesis 12 · Gen 12:1-9 · Gen 12-13 · Matt 1 · 1 Sam 3:1-10',
+      bibleVersionsLabel: 'Versions',
+      bibleVersionsHint: 'BHS is used only for Old Testament passages, NA28 only for New Testament passages.',
+      bibleCompareLabel: 'Comparison',
+      bibleCompareText: 'Also create a comparison file (chosen versions side by side, verse by verse)',
+      bibleCompareHint: 'Choose 2–5. Up to 3 gives a portrait page, 4 or more a landscape page.',
+      bibleCompareMax: 'A comparison can hold up to 5 versions.',
+      bibleMake: 'Create version files',
+      bibleFootnote: 'Each text is fetched live from its publisher\u2019s website. Copyright belongs to each publisher; please use it for personal sermon preparation and study.',
+      bibleDetect: '✓ {name} ({testament})',
+      bibleWorking: 'Fetching the texts…',
+      bibleFetching: 'Fetching… ({i}/{n})',
+      bibleFetched: 'Done',
+      bibleFailed: 'Failed',
+      bibleQueued: 'Waiting',
+      bibleDone: '{passage} — {n} file(s) created.',
+      bibleNoVersion: 'No version that fits this passage is selected.',
+      biblePickPassage: 'Please enter a passage.',
+      bibleResultsHead: 'Files to download',
+      bibleDownload: 'Download',
+      bibleZip: 'Download all as ZIP',
+      bibleSaved: 'Downloaded. Check Files → Downloads.',
+      bibleZipSaved: 'Saved {n} files as a ZIP.',
+      bibleMakeFail: 'Could not build the files: {msg}',
+      bibleFileHint: '{passage} · {name} and {n} more',
+      bibleFileHintOne: '{passage} · {name}',
+      bibleZipName: 'Bible_Text'
     }
   };
 
@@ -348,6 +428,7 @@
     $('screenHome').hidden = name !== 'home';
     $('screenBooks').hidden = name !== 'books';
     $('screenChapters').hidden = name !== 'chapters';
+    if ($('screenBible')) $('screenBible').hidden = name !== 'bible';
     $('backBtn').hidden = name === 'home';
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   }
@@ -370,7 +451,13 @@
       fmtMd: 'fmtMd', fmtDocx: 'fmtDocx', fmtDoc: 'fmtDoc',
       modeOne: 'modeOne', modeEach: 'modeEach', coverText: 'coverText',
       downloadBtn: 'btnDownload', copyBtn: 'btnCopy', previewBtn: 'btnPreview',
-      busyText: 'busyReady'
+      busyText: 'busyReady',
+      bibleKicker: 'bibleKicker', bibleName: 'bibleName', bibleMeta: 'bibleMeta',
+      bibleHead: 'bibleTitle', bibleHeadTag: 'bibleTag',
+      biblePassageLabel: 'biblePassageLabel', bibleForms: 'bibleForms',
+      bibleVersionsLabel: 'bibleVersionsLabel', bibleVersionsHint: 'bibleVersionsHint',
+      bibleCompareLabel: 'bibleCompareLabel', bibleCmpText: 'bibleCompareText',
+      bibleCmpHint: 'bibleCompareHint', bibleMake: 'bibleMake', bibleFootnote: 'bibleFootnote'
     };
     for (var id in pairs) {
       if (!Object.prototype.hasOwnProperty.call(pairs, id)) continue;
@@ -400,6 +487,7 @@
 
   function rerender() {
     applyStatic();
+    if ($('screenBible') && !$('screenBible').hidden) { renderBible(); return; }
     if (!S.manifest) return;
     if (!$('screenChapters').hidden && S.chapters && S.chapters.length) {
       var s0 = S.start, e0 = S.end;
@@ -1289,10 +1377,377 @@
     });
   }
 
+  /* ======================================================================
+   * 성경 본문(역본) 화면
+   * ==================================================================== */
+  var BIBLE_KEY = 'commentary-extractor-bible';
+
+  function bibleStored() {
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(BIBLE_KEY) : null;
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function bibleSave() {
+    try {
+      if (!window.localStorage) return;
+      window.localStorage.setItem(BIBLE_KEY, JSON.stringify({
+        keys: S.bible.keys, cmpOn: S.bible.cmpOn, cmpKeys: S.bible.cmpKeys
+      }));
+    } catch (e) {}
+  }
+
+  function bibleDefaultKeys() {
+    var out = [];
+    BV.VERSIONS.forEach(function (v) { if (v.def) out.push(v.key); });
+    return out;
+  }
+
+  function bibleInitState() {
+    if (S.bible.keys) return;
+    var st = bibleStored();
+    S.bible.keys = (st && st.keys && st.keys.length) ? st.keys : bibleDefaultKeys();
+    S.bible.cmpOn = !!(st && st.cmpOn);
+    S.bible.cmpKeys = (st && st.cmpKeys && st.cmpKeys.length) ? st.cmpKeys : ['BHS', 'NA28', 'GAE', 'SAENEW', 'ESV'];
+  }
+
+  function openBible() {
+    bibleInitState();
+    renderBible();
+    show('bible');
+    setHeader(t('bibleTitle'), t('bibleTag') + ' · ' + t('appTitle'));
+    var inp = $('biblePassage');
+    if (inp && !inp.value) {
+      inp.value = S.lang === 'en' ? 'Genesis 12' : '창세기 12';
+      S.bible.passage = null;
+    }
+    bibleDetectNow();
+    if (inp && inp.focus) { try { inp.focus(); } catch (e) {} }
+  }
+
+  function bibleFitTestament() {
+    return S.bible.passage ? S.bible.passage.book.testament : null;
+  }
+
+  function bibleChip(label, key, checked, disabled) {
+    var l = el('label');
+    var box = document.createElement('input');
+    box.type = 'checkbox';
+    box.value = key;
+    box.checked = !!checked;
+    box.disabled = !!disabled;
+    l.className = disabled ? 'off' : (checked ? 'on' : '');
+    l.appendChild(box);
+    l.appendChild(document.createTextNode(label));
+    return { label: l, box: box };
+  }
+
+  function renderBible() {
+    bibleInitState();
+    setHeader(t('bibleTitle'), t('bibleTag') + ' · ' + t('appTitle'));
+    var testament = bibleFitTestament();
+    var vbox = $('bibleVersions'), cbox = $('bibleCmpVersions');
+    if (!vbox) return;
+    vbox.innerHTML = '';
+    cbox.innerHTML = '';
+
+    BV.VERSIONS.forEach(function (v) {
+      var fits = !testament || v.testament === 'ALL' || v.testament === testament;
+      var chip = bibleChip(v.no + ' ' + BV.fullName(v, S.lang), v.key,
+        S.bible.keys.indexOf(v.key) >= 0, !fits);
+      chip.box.addEventListener('change', function () {
+        var k = v.key, on = this.checked;
+        var arr = S.bible.keys.slice(0);
+        var at = arr.indexOf(k);
+        if (on && at < 0) arr.push(k);
+        if (!on && at >= 0) arr.splice(at, 1);
+        S.bible.keys = arr;
+        bibleSave();
+        renderBible();
+      });
+      vbox.appendChild(chip.label);
+    });
+
+    $('bibleCmp').checked = !!S.bible.cmpOn;
+    $('bibleCmpBox').hidden = !S.bible.cmpOn;
+    if (S.bible.cmpOn) {
+      BV.VERSIONS.forEach(function (v) {
+        var fits = !testament || v.testament === 'ALL' || v.testament === testament;
+        var chip = bibleChip(BV.fullName(v, S.lang), v.key,
+          S.bible.cmpKeys.indexOf(v.key) >= 0, !fits);
+        (function (vv, ch) {
+          ch.box.addEventListener('change', function () {
+            var k = vv.key, on = this.checked;
+            var arr = S.bible.cmpKeys.slice(0);
+            var at = arr.indexOf(k);
+            if (on && arr.length >= 5) { this.checked = false; toast(t('bibleCompareMax')); return; }
+            if (on && at < 0) arr.push(k);
+            if (!on && at >= 0) arr.splice(at, 1);
+            S.bible.cmpKeys = arr;
+            bibleSave();
+            renderBible();
+          });
+        })(v, chip);
+        cbox.appendChild(chip.label);
+      });
+      var count = bibleCompareVersions().length;
+      $('bibleCmpCount').textContent = '(' + count + '/5)';
+    }
+    bibleUpdateHint();
+    bibleRenderResults();
+  }
+
+  function bibleDetectNow() {
+    var inp = $('biblePassage');
+    if (!inp) return;
+    var text = inp.value.trim();
+    var d = $('bibleDetect');
+    if (!text) {
+      S.bible.passage = null;
+      d.textContent = '';
+      d.className = 'detect';
+      renderBible();
+      return;
+    }
+    var r = BV.parsePassage(text, S.lang);
+    if (!r.ok) {
+      S.bible.passage = null;
+      d.textContent = '⚠ ' + r.error;
+      d.className = 'detect bad';
+      renderBible();
+      return;
+    }
+    S.bible.passage = r.passage;
+    var tm = r.passage.book.testament === 'OT' ? t('otShort') : t('ntShort');
+    d.textContent = t('bibleDetect', { name: BV.passageText(r.passage, S.lang, ':'), testament: tm });
+    d.className = 'detect';
+    renderBible();
+  }
+
+  function bibleChosenVersions() {
+    var testament = bibleFitTestament();
+    var out = [];
+    BV.VERSIONS.forEach(function (v) {
+      if (S.bible.keys.indexOf(v.key) < 0) return;
+      if (testament && v.testament !== 'ALL' && v.testament !== testament) return;
+      out.push(v);
+    });
+    return out;
+  }
+
+  function bibleCompareVersions() {
+    if (!S.bible.cmpOn) return [];
+    var testament = bibleFitTestament();
+    var list = BV.comparisonOrder(BV.VERSIONS, S.bible.cmpKeys).filter(function (v) {
+      return !testament || v.testament === 'ALL' || v.testament === testament;
+    });
+    return list.length >= 2 ? list : [];
+  }
+
+  function bibleUpdateHint() {
+    var p = $('bibleFileHint');
+    if (!p) return;
+    if (!S.bible.passage) { p.textContent = ''; return; }
+    var choice = bibleChosenVersions();
+    if (!choice.length) { p.textContent = t('bibleNoVersion'); return; }
+    var first = BV.versionFileName(choice[0], S.bible.passage, S.lang);
+    var extra = choice.length - 1;
+    if (extra > 0) p.textContent = t('bibleFileHint', {
+      passage: BV.passageText(S.bible.passage, S.lang, ':'), name: first, n: extra
+    });
+    else p.textContent = t('bibleFileHintOne', {
+      passage: BV.passageText(S.bible.passage, S.lang, ':'), name: first
+    });
+  }
+
+  function fmtSize(n) {
+    if (n > 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + 'MB';
+    if (n > 1024) return Math.round(n / 1024) + 'KB';
+    return n + 'B';
+  }
+
+  function bibleRenderProgress(rows) {
+    var box = $('bibleProgress');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!rows || !rows.length) return;
+    rows.forEach(function (r) {
+      var div = el('div', 'prow' + (r.state ? ' ' + r.state : ''));
+      div.appendChild(el('b', null, r.name));
+      div.appendChild(el('span', 'st', r.text));
+      box.appendChild(div);
+    });
+  }
+
+  function bibleRenderResults() {
+    var box = $('bibleResults');
+    if (!box) return;
+    var files = S.bible.files || [];
+    if (!files.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.innerHTML = '';
+    box.appendChild(el('h3', null, t('bibleResultsHead')));
+    var ul = el('ul');
+    files.forEach(function (f, i) {
+      var li = el('li');
+      li.appendChild(el('span', 'fname', f.name));
+      li.appendChild(el('span', 'fsize', fmtSize(f.bytes.length)));
+      var b = el('button', null, t('bibleDownload'));
+      b.type = 'button';
+      b.addEventListener('click', function () { bibleDownloadOne(i); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (files.length > 1) {
+      var row = el('div', 'ziprow');
+      var zb = el('button', null, t('bibleZip'));
+      zb.type = 'button';
+      zb.addEventListener('click', bibleDownloadZip);
+      row.appendChild(zb);
+      box.appendChild(row);
+    }
+    box.hidden = false;
+  }
+
+  function bibleDownloadOne(i) {
+    var f = (S.bible.files || [])[i];
+    if (!f) return;
+    download(new Blob([new Uint8Array(f.bytes)], {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    }), f.name);
+    toast(t('bibleSaved'), 3200);
+  }
+
+  function bibleDownloadZip() {
+    var files = (S.bible.files || []).map(function (f) { return { name: f.name, data: f.bytes }; });
+    if (!files.length) return;
+    var bytes = CE.zipFiles(files);
+    var label = S.bible.passage ?
+      CE.safeName(t('bibleZipName') + '_' + BV.bookName(S.bible.passage.book, null, S.bible.passage, S.lang) +
+        '_' + S.bible.passage.label('_')) : t('bibleZipName');
+    download(new Blob([new Uint8Array(bytes)], { type: 'application/zip' }), label + '.zip');
+    toast(t('bibleZipSaved', { n: files.length }), 3200);
+  }
+
+  function bibleRun() {
+    if (S.bible.busy) return;
+    if (!S.bible.passage) {
+      if (!$('biblePassage').value.trim()) { toast(t('biblePickPassage')); return; }
+      var r0 = BV.parsePassage($('biblePassage').value, S.lang);
+      if (!r0.ok) { toast(r0.error, 4200); return; }
+      S.bible.passage = r0.passage;
+    }
+    var passage = S.bible.passage;
+    var chosen = bibleChosenVersions();
+    var cmp = bibleCompareVersions();
+    if (!chosen.length && cmp.length < 2) { toast(t('bibleNoVersion')); return; }
+
+    /* 비교표에만 들어가는 역본도 함께 가져온다 */
+    var fetchList = chosen.slice(0);
+    cmp.forEach(function (v) {
+      var has = false;
+      fetchList.forEach(function (x) { if (x.key === v.key) has = true; });
+      if (!has) fetchList.push(v);
+    });
+
+    var rows = fetchList.map(function (v) {
+      return { key: v.key, name: BV.vname(v, S.lang), state: '', text: t('bibleQueued') };
+    });
+    function rowOf(key) {
+      for (var i = 0; i < rows.length; i++) if (rows[i].key === key) return rows[i];
+      return null;
+    }
+    bibleRenderProgress(rows);
+
+    var btn = $('bibleMake');
+    btn.disabled = true;
+    S.bible.busy = true;
+    S.bible.files = [];
+    bibleRenderResults();
+    $('bibleFileHint').textContent = t('bibleWorking');
+
+    BV.fetchVersions(fetchList, passage, S.lang, function (ev) {
+      var row = rowOf(ev.version.key);
+      if (!row) return;
+      if (ev.phase === 'start') {
+        row.state = 'run';
+        row.text = t('bibleFetching', { i: Math.min(ev.done + 1, ev.total), n: ev.total });
+      } else if (ev.phase === 'done') {
+        row.state = 'ok';
+        row.text = t('bibleFetched');
+      } else if (ev.phase === 'fail') {
+        row.state = 'err';
+        row.text = t('bibleFailed') + ' — ' + ev.error;
+      }
+      S.bible.busy = true;
+      bibleRenderProgress(rows);
+    }).then(function (results) {
+      var byKey = {};
+      results.forEach(function (r) { byKey[r.version.key] = r; });
+      var files = [];
+
+      if (cmp.length >= 2) {
+        var items = [];
+        cmp.forEach(function (v) {
+          var r = byKey[v.key];
+          if (r && r.ok && r.chapters.length) items.push([v, r.chapters]);
+        });
+        if (items.length >= 2) {
+          files.push({
+            name: BV.comparisonFileName(passage, S.lang),
+            bytes: BV.comparisonDocx(items, passage, S.lang)
+          });
+        }
+      }
+      chosen.forEach(function (v) {
+        var r = byKey[v.key];
+        if (!r || !r.ok) return;
+        files.push({
+          name: BV.versionFileName(v, passage, S.lang),
+          bytes: BV.versionDocx(v, passage, r.chapters, S.lang)
+        });
+      });
+
+      S.bible.files = files;
+      S.bible.busy = false;
+      btn.disabled = false;
+      bibleRenderResults();
+      bibleUpdateHint();
+      var okN = files.length;
+      if (okN) toast(t('bibleDone', { passage: BV.passageText(passage, S.lang, ':'), n: okN }), 4200);
+      var fails = rows.filter(function (x) { return x.state === 'err'; });
+      if (!okN && fails.length) toast(fails[0].text, 5200);
+    }).catch(function (e) {
+      S.bible.busy = false;
+      btn.disabled = false;
+      toast(t('bibleMakeFail', { msg: e && e.message ? e.message : e }), 5000);
+    });
+  }
+
   /* -------------------------------------------------------------- 이벤트 */
   function bind() {
+    if ($('bibleBtn')) {
+      $('bibleBtn').addEventListener('click', openBible);
+      $('biblePassage').addEventListener('input', function () {
+        clearTimeout(bind._bt);
+        bind._bt = setTimeout(bibleDetectNow, 220);
+      });
+      $('biblePassage').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { bibleDetectNow(); bibleRun(); }
+      });
+      $('bibleCmp').addEventListener('change', function () {
+        S.bible.cmpOn = !!this.checked;
+        bibleSave();
+        renderBible();
+      });
+      $('bibleMake').addEventListener('click', bibleRun);
+    }
+
     $('backBtn').addEventListener('click', function () {
-      if (!$('screenChapters').hidden) {
+      if ($('screenBible') && !$('screenBible').hidden) {
+        setHeader(t('appTitle'), t('appSub'));
+        show('home');
+      } else if (!$('screenChapters').hidden) {
         if (S.source === 'upload') renderUploadBooks(S.upload.index);
         else renderBooks(cName(S.commentary) + t('chooseBook'), cNote(S.commentary), S.commentary.books);
         show('books');

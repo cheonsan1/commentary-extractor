@@ -25,6 +25,14 @@
 
   <!-- 1. 주석 선택 -->
   <main id="screenHome" class="screen">
+    <section class="bible-entry">
+      <button id="bibleBtn" type="button" class="card bible-card">
+        <span class="card-kicker" id="bibleKicker">성경 본문 · 5개 역본</span>
+        <span class="card-name" id="bibleName">성경 본문 (역본 파일)</span>
+        <span class="card-meta" id="bibleMeta">BHS · ESV · 개역개정 · NA28 · 새번역을 실시간으로 가져와 Word로 저장합니다</span>
+      </button>
+    </section>
+
     <div id="commentaryList" class="cards"></div>
 
     <section class="upload">
@@ -102,6 +110,54 @@
     <div id="preview" class="preview" hidden></div>
   </main>
 
+  <!-- 4. 성경 본문(역본) -->
+  <main id="screenBible" class="screen" hidden>
+    <div class="chapterhead">
+      <h2 id="bibleHead">성경 본문</h2>
+      <span class="src" id="bibleHeadTag">5개 역본</span>
+    </div>
+
+    <div class="panel">
+      <label class="t" for="biblePassage" id="biblePassageLabel">본문</label>
+      <input type="text" id="biblePassage" class="passage-input" autocomplete="off"
+             autocapitalize="off" spellcheck="false" placeholder="예: 창세기 12">
+      <p class="hint" id="bibleForms">이렇게 입력할 수 있습니다: 창세기 12 · 창 12:1-9 · 창 12-13 · 마 1 · Gen 12 · 1 Sam 3:1-10</p>
+      <p class="detect" id="bibleDetect"></p>
+
+      <div class="opt-row" style="margin-top:16px">
+        <span class="opt-label" id="bibleVersionsLabel">역본</span>
+      </div>
+      <div class="vers" id="bibleVersions"></div>
+      <p class="hint" id="bibleVersionsHint">BHS는 구약, NA28은 신약 본문일 때만 선택됩니다.</p>
+
+      <div class="options" style="margin-top:14px">
+        <div class="opt-row">
+          <span class="opt-label" id="bibleCompareLabel">비교표</span>
+          <label class="chk" for="bibleCmp">
+            <input type="checkbox" id="bibleCmp">
+            <span id="bibleCmpText">비교표 파일도 만들기 (고른 역본을 한 문서에 절별로)</span>
+          </label>
+        </div>
+      </div>
+      <div id="bibleCmpBox" hidden>
+        <div class="vers" id="bibleCmpVersions"></div>
+        <p class="hint" id="bibleCmpHint">2~5개를 고르십시오. 3개까지는 세로, 4개부터는 가로 문서로 만듭니다. <span id="bibleCmpCount"></span></p>
+      </div>
+
+      <div class="actions">
+        <button id="bibleMake" class="primary">역본 파일 만들기</button>
+      </div>
+      <p class="filename" id="bibleFileHint"></p>
+    </div>
+
+    <div id="bibleProgress" class="bible-progress"></div>
+    <div id="bibleResults" class="bible-results" hidden></div>
+
+    <p class="footnote" id="bibleFootnote">
+      본문은 각 출판사의 사이트에서 실시간으로 가져옵니다. 저작권은 각 출판사에 있으며, 개인 설교 준비와 주해용으로 사용해 주십시오.
+    </p>
+  </main>
+
   <!-- 진행 표시 -->
   <div id="busy" class="busy" hidden>
     <div class="busy-box">
@@ -115,6 +171,7 @@
 
 <script src="vendor/pdf.min.js"></script>
 <script src="assets/lib.js"></script>
+<script src="assets/bible.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

@@ -904,6 +904,77 @@ var CE = (function () {
 
   var PAGE_BREAK = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
 
+  /* ------------------------------------------- OOXML 실행·문단·구역(공용 확장)
+   * wp() 의 상위 호환 확장. 역본 문서·비교표처럼 여러 서식이 섞이는 문서를
+   * 만들 때 쓴다. 기존 wp()·docxParts() 동작은 그대로 둔다.
+   *
+   *   wpRun({text, bold, italic, smallCaps, color, size, sizeCs, font, eastAsia, cs,
+   *          superscript, rtl, br})
+   *   wpPara({style, keepNext, bidi, align, before, after, line, lineRule,
+   *           indLeft, indRight}, runsXml)
+   *   wpSection({w, h, orient, top, right, bottom, left, header, footer})
+   * ------------------------------------------------------------------------ */
+  function runProps(o) {
+    o = o || {};
+    var font = o.font || o.ascii || 'Times New Roman';
+    var ea = o.eastAsia || 'Malgun Gothic';
+    var r = ['<w:rPr><w:rFonts w:ascii="' + xmlEsc(font) + '" w:hAnsi="' + xmlEsc(font) +
+      '" w:eastAsia="' + xmlEsc(ea) + '" w:cs="' + xmlEsc(o.cs || font) + '"/>'];
+    if (o.bold) r.push('<w:b/>');
+    if (o.italic) r.push('<w:i/>');
+    if (o.smallCaps) r.push('<w:smallCaps/>');
+    if (o.color) r.push('<w:color w:val="' + o.color + '"/>');
+    if (o.size) {
+      r.push('<w:sz w:val="' + o.size + '"/><w:szCs w:val="' + (o.sizeCs || o.size) + '"/>');
+    }
+    if (o.superscript) r.push('<w:vertAlign w:val="superscript"/>');
+    if (o.rtl) r.push('<w:rtl/>');
+    r.push('</w:rPr>');
+    return r.join('');
+  }
+
+  function wpRun(o) {
+    o = o || {};
+    var rpr = runProps(o);
+    if (o.br) return '<w:r>' + rpr + '<w:br/></w:r>';
+    var parts = String(o.text === null || o.text === undefined ? '' : o.text).split('\n');
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      if (i > 0) out.push('<w:r>' + rpr + '<w:br/></w:r>');
+      out.push('<w:r>' + rpr + '<w:t xml:space="preserve">' + xmlEsc(parts[i]) + '</w:t></w:r>');
+    }
+    return out.join('');
+  }
+
+  /* 문단 하나. runsXml 은 wpRun() 을 이어 붙인 문자열 */
+  function wpPara(o, runsXml) {
+    o = o || {};
+    var pr = ['<w:pPr>'];
+    if (o.style) pr.push('<w:pStyle w:val="' + o.style + '"/>');
+    if (o.keepNext) pr.push('<w:keepNext/>');
+    if (o.bidi) pr.push('<w:bidi/>');
+    pr.push('<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after || 0) +
+      '" w:line="' + (o.line || 300) + '" w:lineRule="' + (o.lineRule || 'auto') + '"/>');
+    if (o.indLeft || o.indRight) {
+      pr.push('<w:ind w:left="' + (o.indLeft || 0) + '" w:right="' + (o.indRight || 0) + '"/>');
+    }
+    if (o.align) pr.push('<w:jc w:val="' + o.align + '"/>');
+    pr.push('</w:pPr>');
+    return '<w:p>' + pr.join('') + (runsXml || '') + '</w:p>';
+  }
+
+  /* 구역(페이지) 설정. 단위는 twips (1cm ≈ 567) */
+  function wpSection(o) {
+    o = o || {};
+    var w = o.w || 11906, h = o.h || 16838;
+    var pg = '<w:pgSz w:w="' + w + '" w:h="' + h + '"' +
+      (o.orient === 'landscape' ? ' w:orient="landscape"' : '') + '/>';
+    var mar = '<w:pgMar w:top="' + (o.top || 1134) + '" w:right="' + (o.right || 1134) +
+      '" w:bottom="' + (o.bottom || 1134) + '" w:left="' + (o.left || 1134) +
+      '" w:header="' + (o.header || 720) + '" w:footer="' + (o.footer || 720) + '" w:gutter="0"/>';
+    return '<w:sectPr>' + pg + mar + '</w:sectPr>';
+  }
+
   /* .docx 표지 블록 — 끝에 페이지 나눔을 붙인다 */
   function coverDocxParts(cv, lang) {
     var S = strings(lang);
@@ -929,42 +1000,9 @@ var CE = (function () {
     return body;
   }
 
-  function docxParts(meta, chapters) {
-    var lang = langOf(meta), S = strings(lang);
-    function loc(s) { return lang === 'en' ? toEnglish(s) : s; }
-    var body = [];
-    if (meta.cover) {
-      body = body.concat(coverDocxParts(meta.cover, lang));
-    } else {
-      body.push(wp(loc(meta.title), { align: 'center', bold: true, size: 36, after: 120, line: 320 }));
-      var metaLine = [];
-      metaLine.push(S.commentary + ': ' + loc(meta.commentary));
-      if (meta.book) metaLine.push(S.range + ': ' + loc(meta.book));
-      metaLine.push(S.source + ': ' + loc(meta.source));
-      metaLine.push(S.downloaded + ': ' + meta.created);
-      body.push(wp(metaLine.join('   |   '), { align: 'center', size: 18, color: '666666', after: 240 }));
-    }
-    for (var i = 0; i < chapters.length; i++) {
-      var ch = chapters[i];
-      body.push(wp(loc(ch.heading), {
-        style: 'Heading1', bold: true, size: 28, color: '1F3864',
-        before: i === 0 ? 120 : 360, after: 120, line: 300
-      }));
-      var blocks = ch.blocks || [];
-      for (var b = 0; b < blocks.length; b++) {
-        if (blocks[b].type === 'h3') {
-          body.push(wp(loc(blocks[b].text), { style: 'Heading2', bold: true, size: 21, color: '7F6000', before: 160, after: 60 }));
-        } else {
-          body.push(wp(loc(blocks[b].text), { size: 21, after: 80, line: 320, align: 'both' }));
-        }
-      }
-    }
-    var sectPr = '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>' +
-      '<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>';
-    var documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
-      '<w:body>' + body.join('') + sectPr + '</w:body></w:document>';
-
+  /* 문서 본문 XML 을 받아 .docx 꾸러미(parts)를 만든다 */
+  function packageFromBody(documentXml, opts) {
+    opts = opts || {};
     var stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
       '<w:docDefaults><w:rPrDefault><w:rPr>' +
@@ -1005,14 +1043,14 @@ var CE = (function () {
       '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ' +
       'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" ' +
       'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
-      '<dc:title>' + xmlEsc(meta.title) + '</dc:title>' +
-      '<dc:subject>' + xmlEsc(meta.commentary) + '</dc:subject>' +
-      '<cp:lastModifiedBy>Commentary Extractor</cp:lastModifiedBy>' +
+      '<dc:title>' + xmlEsc(opts.title || '') + '</dc:title>' +
+      '<dc:subject>' + xmlEsc(opts.subject || '') + '</dc:subject>' +
+      '<cp:lastModifiedBy>' + xmlEsc(opts.author || 'Commentary Extractor') + '</cp:lastModifiedBy>' +
       '</cp:coreProperties>';
 
     var app = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">' +
-      '<Application>Commentary Extractor</Application></Properties>';
+      '<Application>' + xmlEsc(opts.author || 'Commentary Extractor') + '</Application></Properties>';
 
     return [
       { name: '[Content_Types].xml', data: contentTypes },
@@ -1023,6 +1061,54 @@ var CE = (function () {
       { name: 'docProps/core.xml', data: core },
       { name: 'docProps/app.xml', data: app }
     ];
+  }
+
+  /* 본문 XML → .docx 바이트 */
+  function docxFromBody(bodyXml, opts) {
+    opts = opts || {};
+    var documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      '<w:body>' + bodyXml + (opts.sectPr || '') + '</w:body></w:document>';
+    return zipFiles(packageFromBody(documentXml, opts), new Date());
+  }
+
+  function docxParts(meta, chapters) {
+    var lang = langOf(meta), S = strings(lang);
+    function loc(s) { return lang === 'en' ? toEnglish(s) : s; }
+    var body = [];
+    if (meta.cover) {
+      body = body.concat(coverDocxParts(meta.cover, lang));
+    } else {
+      body.push(wp(loc(meta.title), { align: 'center', bold: true, size: 36, after: 120, line: 320 }));
+      var metaLine = [];
+      metaLine.push(S.commentary + ': ' + loc(meta.commentary));
+      if (meta.book) metaLine.push(S.range + ': ' + loc(meta.book));
+      metaLine.push(S.source + ': ' + loc(meta.source));
+      metaLine.push(S.downloaded + ': ' + meta.created);
+      body.push(wp(metaLine.join('   |   '), { align: 'center', size: 18, color: '666666', after: 240 }));
+    }
+    for (var i = 0; i < chapters.length; i++) {
+      var ch = chapters[i];
+      body.push(wp(loc(ch.heading), {
+        style: 'Heading1', bold: true, size: 28, color: '1F3864',
+        before: i === 0 ? 120 : 360, after: 120, line: 300
+      }));
+      var blocks = ch.blocks || [];
+      for (var b = 0; b < blocks.length; b++) {
+        if (blocks[b].type === 'h3') {
+          body.push(wp(loc(blocks[b].text), { style: 'Heading2', bold: true, size: 21, color: '7F6000', before: 160, after: 60 }));
+        } else {
+          body.push(wp(loc(blocks[b].text), { size: 21, after: 80, line: 320, align: 'both' }));
+        }
+      }
+    }
+    var sectPr = wpSection({ w: 11906, h: 16838, top: 1134, right: 1134, bottom: 1134, left: 1134 });
+    var documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      '<w:body>' + body.join('') + sectPr + '</w:body></w:document>';
+    return packageFromBody(documentXml, {
+      title: meta.title, subject: meta.commentary, author: 'Commentary Extractor'
+    });
   }
 
   function renderDocx(meta, chapters) {
@@ -1120,6 +1206,13 @@ var CE = (function () {
     renderDocHtml: renderDocHtml,
     docxParts: docxParts,
     renderDocx: renderDocx,
+    runProps: runProps,
+    wpRun: wpRun,
+    wpPara: wpPara,
+    wpSection: wpSection,
+    xmlEsc: xmlEsc,
+    packageFromBody: packageFromBody,
+    docxFromBody: docxFromBody,
     itemLines: itemLines,
     itemsToLines: itemsToLines,
     itemsToText: itemsToText

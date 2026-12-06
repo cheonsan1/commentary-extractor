@@ -32,6 +32,56 @@
   자동으로 골라(목차 페이지는 제외, 최대 4쪽) 표지에 원문 그대로 넣고,
   제목·저자·출판사·저작권 문장을 함께 추정해 보여 줍니다.
 
+## 성경 본문(역본) — 첫 화면의 ‘성경 본문’ 카드
+
+주석 추출과 별도로, **본문을 입력하면 역본별 Word 파일**을 만들어 줍니다.
+(원본: 사용자가 보낸 `Bible_Version_Generation` 파이썬 프로그램의 핵심 5역본을 웹으로 옮김)
+
+| 번호 | 역본 | 사이트 | 범위 |
+|---|---|---|---|
+| 01 | BHS (히브리어) | die-bibel.de (독일성서공회) | 구약 |
+| 02 | ESV | biblehub.com | 전체 |
+| 03 | 개역개정 NKRV | bskorea.or.kr (대한성서공회) | 전체 |
+| 04 | NA28 (헬라어) | die-bibel.de (독일성서공회) | 신약 |
+| 05 | 새번역 RNKSV | bskorea.or.kr (대한성서공회) | 전체 |
+
+- **본문 입력**: `창세기 12` · `창 12:1-9` · `창 12-13` · `마 1` · `Gen 12` · `1 Sam 3:1-10` · `시 23` · `Song of Songs 2`.
+  입력하는 동안 책·장·구약/신약을 바로 알아보고, 구약이면 NA28, 신약이면 BHS 를 선택할 수 없게 합니다.
+- **파일 이름**: 한국어 `03_개역개정_창세기_12.docx` · `00_비교_창세기_12.docx`,
+  영어 `03_NKRV_Genesis_12.docx` · `00_Comparison_Genesis_12.docx` (원본 `i18n.py` 규칙 그대로).
+  영어 모드에서도 한국어 본문 글자는 그대로 둡니다(역본 본문은 번역하지 않음).
+- **비교표**: 고른 역본 2~5개를 절 단위로 나란히. 3개까지는 세로, 4개부터는 가로 A4,
+  머리행 반복·소제목 회색 띠(병합 셀)·고정 열 너비.
+- **내려받기**: 파일별 버튼 + ‘ZIP으로 모두 받기’(iPad 사파리에서도 개별 다운로드 가능).
+- **문서 서식**: A4, 여백 2.2/2.0cm, 맑은 고딕 11pt·줄간격 1.3, 제목 16pt, 장 제목 13pt,
+  절 번호는 파란 위첨자(한국어 역본은 굵은 파란 번호), 각주 목록 회색, 출처·원문 주소.
+  히브리어는 문단 `w:bidi`·런 `w:rtl`·오른쪽 정렬·SBL Hebrew 14pt, 헬라어는 SBL Greek 12pt.
+
+### 데이터 경로 (왜 Jina Reader 를 거치나)
+
+정적 앱이라 출판사 사이트를 직접 `fetch` 하면 CORS 에 막힙니다. 그래서
+**Jina Reader**(`https://r.jina.ai/<원본 URL>`, 헤더 `X-Return-Format: html`)를 통해
+원본 HTML 을 받아 브라우저에서 파싱합니다. Jina 는 원 사이트 DOM 을 그대로 돌려주므로
+파서는 원본 파이썬 프로그램과 같은 규칙(대한성서공회 `#tdBible1`, die-bibel
+`ibep-bible-chapter`, Bible Hub `div.chap`)을 씁니다.
+
+- 원본 URL
+  - 대한성서공회 `…/korbibReadpage.php?version=GAE|SAENEW&book=<USFM 소문자>&chap=N&sec=1` (요나서는 `jnh`)
+  - Bible Hub `https://biblehub.com/esv/<book>/<chap>.htm`
+  - die-bibel.de `https://www.die-bibel.de/en/bible/<BHS|NA28>/<USFM>.<chap>`
+- 요청 시작 간격 1.2초 이상, 동시 3개, 실패 시 4초 뒤 1회 재시도, (역본×장) 결과는 세션 캐시.
+- 사이트 구조가 바뀌면 그 역본만 실패하고 화면에 사유가 나옵니다.
+- 본문은 어디에도 저장하지 않습니다(실시간 요청만, 저장소에 본문 데이터 없음).
+
+### 알려진 한계 (v1)
+
+- **외국어 17역본(dthc.org) 미지원**: 그 사이트는 POST 전용이라 브라우저 경로로는 받을 수 없습니다.
+  `assets/bible.js` 의 `sourceUrl()`·`parseChapter()` 에 확장 지점만 남겨 두었습니다.
+- **Jina 무료 한도**(대략 20회/분): 장이 많은 본문을 한꺼번에 만들면 일부 역본이 실패할 수 있습니다.
+  잠시 뒤 다시 누르면 캐시된 것은 건너뛰고 실패한 것만 다시 가져옵니다.
+- 히브리어 절 번호는 원본 프로그램과 같이 BHS 의 장·절 번호를 따릅니다(시편 표제 = 1절 등).
+- 각 역본 본문의 저작권은 출판사에 있습니다. 개인 설교 준비·주해용으로만 쓰십시오.
+
 ## 한국어 / English 이중언어
 
 화면 최상단의 **한국어 | English** 토글로 언어를 바꿉니다. 선택은 `localStorage`에 저장되고,
@@ -66,7 +116,8 @@ python3 serve.py            # http://localhost:8000
 index.html              화면 뼈대
 assets/style.css        스타일
 assets/lib.js           공용 로직(문서 생성·목차 인덱싱·텍스트 정리) — DOM 의존 없음
-assets/app.js           화면 동작(fetch·IndexedDB·pdf.js)
+assets/bible.js         성경 본문: 본문 해석·역본 5종·출판사 HTML 파서·역본/비교표 문서·실시간 가져오기
+assets/app.js           화면 동작(fetch·IndexedDB·pdf.js·성경 본문 화면)
 vendor/pdf.min.js       pdf.js 3.11.174 (UMD)
 vendor/pdf.worker.min.js
 data/manifest.json      주석 3종의 책·장 목록(첫 화면에서 바로 사용)
@@ -133,6 +184,8 @@ python3 tests/test_app.py        # 화면 흐름: 주석→책→장→내려받
 python3 tests/test_flows.py      # 3종 주석·조화주석·.doc·큰 책(시편 150장)
 python3 tests/test_upload.py     # '직접 PDF 올리기'(목차 있음/없음)
 python3 tests/test_cover.py      # 표지·저작권 맨 앞장(서지 정보·.md/.doc/.docx·옵션·업로드)
+python3 tests/test_bible.py      # 성경 본문: 입력 해석·역본 문서·비교표·파일 이름·영어 모드·ZIP
+python3 tests/test_bible_ui.py   # 성경 본문 화면 흐름(카드→본문 입력→역본 선택→언어 전환)
 ```
 
 산출물은 `tests/out/` 에 남습니다. `.docx` 는 `python-docx` 로 다시 열어

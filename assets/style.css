@@ -162,6 +162,56 @@ body{
 
 .hint{font-size:11.5px;color:#8a8175;margin:10px 2px 0}
 
+/* ------------------------------------------- 성경 본문(역본) 화면 */
+.bible-entry{margin-bottom:14px}
+.bible-card{background:linear-gradient(180deg,#fffdf8,#f6f1e4);border-color:#d8cbb0}
+.bible-card .card-kicker{color:var(--accent)}
+.passage-input{
+  width:100%;margin-top:2px;padding:13px 14px;font:inherit;font-size:18px;font-weight:600;
+  border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);
+}
+.passage-input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.detect{margin:8px 2px 0;font-size:12.5px;font-weight:600;color:var(--accent);min-height:18px}
+.detect.bad{color:#9a3b2f}
+.vers{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.vers label{
+  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;
+  padding:8px 13px;font-size:13.5px;font-weight:600;background:#fff;cursor:pointer;user-select:none;
+}
+.vers label:active{transform:scale(.98)}
+.vers label.on{border-color:var(--accent);background:#eaf1ec;color:#20463c}
+.vers label.off{opacity:.42;cursor:not-allowed;background:#f2eee6}
+.vers input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.bible-progress{margin-top:14px;display:grid;gap:6px}
+.bible-progress .prow{
+  display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);
+  border:1px solid var(--line);background:var(--paper-2);border-radius:11px;padding:9px 12px;
+}
+.bible-progress .prow b{font-weight:700;color:var(--ink);min-width:74px}
+.bible-progress .prow .st{flex:1}
+.bible-progress .prow.ok{color:var(--accent)}
+.bible-progress .prow.err{color:#9a3b2f;border-color:#e7cfc9;background:#fdf6f4}
+.bible-progress .prow.run{border-color:#cdd8cf;background:#f4f8f4}
+.bible-results{
+  margin-top:14px;border:1px solid var(--line);background:var(--paper-2);border-radius:var(--radius);
+  padding:14px 16px;box-shadow:var(--shadow);
+}
+.bible-results h3{margin:0 0 10px;font-size:13px;color:var(--gold);letter-spacing:.08em}
+.bible-results ul{list-style:none;margin:0;padding:0}
+.bible-results li{
+  display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;
+}
+.bible-results li:last-child{border-bottom:0}
+.bible-results .fname{flex:1;word-break:break-all}
+.bible-results .fsize{color:var(--ink-2);font-size:11.5px;white-space:nowrap}
+.bible-results button{
+  border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;
+  font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+}
+.bible-results button:active{transform:scale(.98)}
+.bible-results .ziprow{display:flex;justify-content:flex-end;margin-top:10px}
+.bible-results .ziprow button{border-color:var(--accent);color:var(--accent)}
+
 .busy{position:fixed;inset:0;background:rgba(36,31,25,.32);display:flex;align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(2px)}
 .busy-box{background:var(--paper-2);border-radius:16px;padding:22px 26px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2);min-width:200px}
 .busy-box p{margin:12px 0 0;font-size:13.5px;color:var(--ink-2)}
@@ -180,4 +230,6 @@ body{
   .langsw button{padding:5px 7px;font-size:11.5px}
   .opt-row{flex-direction:column;align-items:stretch;gap:6px}
   .opt-label{width:auto}
+  .passage-input{font-size:16px}
+  .bible-results li{flex-wrap:wrap}
 }

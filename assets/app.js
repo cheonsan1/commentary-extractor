@@ -190,6 +190,7 @@
       offlineNow: '오프라인 모드 — 저장한 주석만 열 수 있습니다.',
       offlineInstall: '앱으로 설치',
       offlineNote: 'iPhone·iPad는 사파리 공유 → 홈 화면에 추가로 설치합니다. 저장한 데이터는 이 브라우저에만 남습니다.',
+      offlineFiles: '오프라인 파일(HTML)로 받기 →',
       offlineOffBook: '인터넷이 없고 이 책은 저장되어 있지 않습니다. 홈에서 먼저 저장해 주세요.',
       bibleZipName: '성경_본문'
     },
@@ -338,6 +339,7 @@
       offlineNow: 'Offline mode — only saved commentaries can open.',
       offlineInstall: 'Install app',
       offlineNote: 'On iPhone/iPad, use Safari Share → Add to Home Screen. Saved data stays in this browser.',
+      offlineFiles: 'Download offline HTML files →',
       offlineOffBook: 'You are offline and this book is not saved. Save it from the home screen first.',
       bibleZipName: 'Bible_Text'
     }
@@ -499,7 +501,7 @@
       bibleVersionsLabel: 'bibleVersionsLabel', bibleVersionsHint: 'bibleVersionsHint',
       bibleCompareLabel: 'bibleCompareLabel', bibleCmpText: 'bibleCompareText',
       bibleCmpHint: 'bibleCompareHint', bibleMake: 'bibleMake', bibleFootnote: 'bibleFootnote',
-      offlineKicker: 'offlineKicker', offlineDesc: 'offlineDesc', offlineNote: 'offlineNote',
+      offlineKicker: 'offlineKicker', offlineDesc: 'offlineDesc', offlineNote: 'offlineNote', offlineFiles: 'offlineFiles',
       offlineNow: 'offlineNow'
     };
     for (var id in pairs) {
@@ -1933,6 +1935,7 @@
   }
 
   function renderOffline() {
+    if (window.__OFFLINE_EDITION__) return;
     var box = $('offlineList');
     if (!box || !S.manifest || !S.manifest.commentaries) return;
     box.innerHTML = '';
@@ -2018,7 +2021,7 @@
       window.addEventListener('online', renderOnlineState);
       window.addEventListener('offline', renderOnlineState);
     }
-    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    if (!window.__OFFLINE_EDITION__ && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('sw.js').catch(function () {});
       });

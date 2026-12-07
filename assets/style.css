@@ -232,6 +232,8 @@ body{
 .offline-progress p{margin:5px 0 0;font-size:11.5px;color:var(--ink-2)}
 .offline-note{margin:9px 0 0;font-size:11px;color:var(--ink-2);line-height:1.5}
 .offline-note a{color:var(--accent)}
+.offline-files{margin:8px 0 0;font-size:12px;text-align:center}
+.offline-files a{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .offline-now{margin:14px 0 0;padding:9px 12px;border-radius:11px;background:#f0e6cf;color:#6b5222;font-size:12.5px;font-weight:600}
 
 .busy{position:fixed;inset:0;background:rgba(36,31,25,.32);display:flex;align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(2px)}.busy-box{background:var(--paper-2);border-radius:16px;padding:22px 26px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2);min-width:200px}

@@ -378,7 +378,8 @@ def build(lang):
                 ["역본 하나가 실패해요", "출판사 사이트가 잠시 응답하지 않은 것입니다. 잠시 뒤 다시 누르면 성공한 역본은 건너뛰고 실패한 것만 다시 가져옵니다."],
                 ["장이 많아 느려요", "역본 × 장마다 가져오기 때문에 시간이 걸립니다. 필요한 장만 골라 만드는 편이 빠릅니다."],
                 ["영어로 쓰고 싶어요", "오른쪽 위 **English**를 누르면 화면·파일 이름·문서 제목까지 영어로 바뀝니다. 성경 본문 자체는 그대로입니다."],
-                ["Word에서 열리지 않아요", ".docx는 Word·한글·구글 문서에서 열립니다. 휴대폰에서는 파일 앱에서 ‘Word’로 열기를 선택하세요."]]
+                ["Word에서 열리지 않아요", ".docx는 Word·한글·구글 문서에서 열립니다. 휴대폰에서는 파일 앱에서 ‘Word’로 열기를 선택하세요."],
+                ["인터넷이 없어요", "앱의 **오프라인 저장**으로 필요한 주석을 미리 받아 두거나, **오프라인 HTML**(cheonsan1.github.io/commentary-offline)을 내려받아 더블클릭으로 여세요."]]
         m.table(rows, [96, CW - 96])
         m.h3("이렇게 쓰면 좋습니다")
         m.bullets(["**설교 준비** — 원어(BHS·NA28)와 한국어·영어를 비교표로 한눈에 놓고 읽습니다.",
@@ -397,7 +398,8 @@ def build(lang):
                 ["One version fails", "The publisher’s site did not respond for a moment. Press again shortly; versions that already succeeded are skipped."],
                 ["Many chapters are slow", "The app fetches each version × chapter separately. Making only the chapters you need is faster."],
                 ["I want English output", "Tap **English** at the top right. The screen, file names and document titles become English; the Bible text itself stays as it is."],
-                ["Word will not open it", ".docx opens in Word, Hangul, or Google Docs. On a phone, choose “Open in Word” from the Files app."]]
+                ["Word will not open it", ".docx opens in Word, Hangul, or Google Docs. On a phone, choose “Open in Word” from the Files app."],
+                ["No internet", "Save the commentaries you need with **Offline save**, or download the **offline HTML** (cheonsan1.github.io/commentary-offline) and double-click it."]]
         m.table(rows, [104, CW - 104])
         m.h3("Good ways to use it")
         m.bullets(["**Sermon preparation** — read the original languages (BHS · NA28) beside Korean and English in one comparison table.",

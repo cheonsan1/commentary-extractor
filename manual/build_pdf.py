@@ -61,7 +61,7 @@ class Manual:
         p = self.page
         p.draw_line((M, H - 46), (W - M, H - 46), color=LINE, width=0.7)
         self.text(M, H - 32, label, 8, GRAY)
-        num = f"{self.idx} / 6" if self.lang == "ko" else f"{self.idx} / 6"
+        num = f"{self.idx} / 7"
         self.text(W - M - self.tw(num, 8), H - 32, num, 8, GRAY)
 
     # ---------- rich text ----------
@@ -365,7 +365,42 @@ def build(lang):
         m.note("**An internet connection is needed.** Text is fetched live from each publisher’s website. If many people on the same Wi-Fi create files at once, the service may pause briefly — successful versions stay cached, so just press again a little later.")
         m.footer("Bible text")
 
-    # ---------------- page 5: PDF + FAQ
+    # ---------------- page 5: offline
+    m.new_page()
+    if ko:
+        m.h2("오프라인으로 쓰기")
+        m.para("인터넷이 없는 선교지·출장·비행기에서도 주석을 펼칠 수 있습니다. 두 가지 방법이 있습니다.")
+        m.step(1, "앱에 저장하기 (PWA)", "첫 화면 아래 **오프라인 저장** 옆의 **앱으로 설치**를 누릅니다. iPhone·iPad는 사파리 **공유 → 홈 화면에 추가**를 사용합니다.")
+        m.step(2, "주석을 저장합니다", "**오프라인 저장**에서 필요한 주석을 누르거나 **전체 저장 (약 120MB)**을 누릅니다. 저장이 끝나면 비행기 모드에서도 열립니다. 저장한 데이터는 그 브라우저에만 남고, 브라우저 저장 공간을 비우면 함께 지워집니다.")
+        m.figure("offline-ko.png", 360, "오프라인 저장 — 필요한 주석만 또는 전체 저장", gap=8)
+        m.h3("또는 오프라인 HTML 파일로")
+        m.para("**cheonsan1.github.io/commentary-offline/** 에서 **오프라인판 내려받기**(ZIP 약 42MB)를 받아 압축을 풉니다. 칼빈(59MB)·카일·델리치(26MB)·매튜 헨리(39MB) 중 필요한 것만 따로 받을 수도 있습니다. HTML 파일을 더블클릭하면 윈도우·맥 어디서나 인터넷 없이 열립니다. 설치가 필요 없습니다.")
+        rows = [["", "앱에 저장 (PWA)", "오프라인 HTML"],
+                ["쓰는 곳", "휴대폰 · 태블릿 · 컴퓨터", "컴퓨터 (윈도우 · 맥)"],
+                ["준비", "홈 화면에 추가 → 오프라인 저장", "ZIP을 받아 압축 풀기"],
+                ["용량", "주석별 25~57MB · 전체 약 120MB", "ZIP 42MB (칼빈 59 · KD 26 · MH 39)"],
+                ["업데이트", "앱을 열면 자동", "새 파일을 다시 받기"]]
+        m.table(rows, [58, (CW - 58) / 2, (CW - 58) / 2])
+        m.note("**성경 본문(역본)은 인터넷이 필요합니다.** 출판사 사이트에서 실시간으로 가져오기 때문입니다. PDF 주석 올리기도 온라인 앱에서만 됩니다. 오프라인에는 주석 3종이 들어 있습니다.")
+        m.footer("오프라인으로 쓰기")
+    else:
+        m.h2("Using it offline")
+        m.para("In a mission field, on a flight, or anywhere without internet, you can still open the commentaries — two ways.")
+        m.step(1, "Save in the app (PWA)", "Tap **Install app** next to **Offline** at the bottom of the home screen. On iPhone or iPad, use Safari **Share → Add to Home Screen**.")
+        m.step(2, "Save the commentaries", "Under **Offline**, tap a commentary or **Save all (about 120 MB)**. When it finishes, the app opens in airplane mode. Saved data stays in that browser; clearing the browser’s site data removes it.")
+        m.figure("offline-en.png", 360, "Offline save — choose a commentary, or save all", gap=8)
+        m.h3("Or download the offline HTML files")
+        m.para("Go to **cheonsan1.github.io/commentary-offline/** and download the offline edition (ZIP, about 42 MB), then unzip it. You can also download only what you need: Calvin (59 MB), Keil & Delitzsch (26 MB), or Matthew Henry (39 MB). Double-click the HTML file — no install, and it works on Windows and macOS without internet.")
+        rows = [["", "Save in the app (PWA)", "Offline HTML"],
+                ["Where", "Phone · tablet · computer", "Computer (Windows · macOS)"],
+                ["Prepare", "Add to Home Screen → Offline save", "Download the ZIP and unzip"],
+                ["Size", "25–57 MB per commentary · about 120 MB for all", "ZIP 42 MB (Calvin 59 · KD 26 · MH 39)"],
+                ["Updates", "Automatic when you open the app", "Download the new files"]]
+        m.table(rows, [62, (CW - 62) / 2, (CW - 62) / 2])
+        m.note("**Bible text still needs internet.** The versions are fetched live from the publishers’ websites. Uploading your own PDF is available in the online app only. The offline editions contain the three commentaries.")
+        m.footer("Using it offline")
+
+    # ---------------- page 6: PDF + FAQ
     m.new_page()
     if ko:
         m.h2("내 PDF 올리기 · 자주 묻는 질문")
@@ -408,7 +443,7 @@ def build(lang):
         m.note("**Browser storage:** clearing your browser’s site data also clears the list of uploaded PDFs. Your files are not deleted — just upload the same PDF again.")
         m.footer("Your own PDF · FAQ")
 
-    # ---------------- page 6: copyright
+    # ---------------- page 7: copyright
     m.new_page()
     if ko:
         m.h2("저작권과 나눔")

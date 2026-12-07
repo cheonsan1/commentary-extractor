@@ -1,0 +1,20 @@
+{
+  "name": "성경 주석 · 본문 추출",
+  "short_name": "주석 추출",
+  "description": "칼빈·카일·델리치·매튜 헨리 주석과 성경 5역본에서 원하는 부분만 골라 Word·Markdown으로 저장합니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f7f3ea",
+  "theme_color": "#2f5d50",
+  "categories": ["books", "education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -2262,7 +2262,8 @@
      }
     }
    ],
-   "totalChars": 47455697
+   "totalChars": 47455697,
+   "sizeMB": 57
   },
   {
    "name": "카일·델리치 구약주석",
@@ -3799,7 +3800,8 @@
      }
     }
    ],
-   "totalChars": 25107718
+   "totalChars": 25107718,
+   "sizeMB": 25
   },
   {
    "name": "매튜 헨리 주석",
@@ -5935,7 +5937,8 @@
      }
     }
    ],
-   "totalChars": 38946398
+   "totalChars": 38946398,
+   "sizeMB": 38
   }
  ]
 }

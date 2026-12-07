@@ -24,6 +24,7 @@
     start: 1,
     end: 1,
     started: false,
+    offline: { busy: false, done: 0, total: 0, errors: 0 },
     /* 성경 본문(역본) 화면 상태 */
     bible: {
       passage: null,      /* BV Passage */
@@ -39,6 +40,8 @@
   var DB_NAME = 'commentary-extractor';
   var DB_STORE = 'indexes';
   var LANG_KEY = 'commentary-extractor-lang';
+  var APP_CACHE = 'ce-app-v1';
+  var DATA_CACHE = 'ce-data-v1';
 
   /* ------------------------------------------------------- 화면 문자열 */
   var UI = {
@@ -170,6 +173,24 @@
       bibleMakeFail: '파일을 만들지 못했습니다: {msg}',
       bibleFileHint: '{passage} · {name} 외 {n}개',
       bibleFileHintOne: '{passage} · {name}',
+      /* 오프라인 */
+      offlineKicker: '오프라인 저장',
+      offlineDesc: '한 번 저장해 두면 인터넷 없이도 열립니다. 필요한 주석만 골라 받아 두세요.',
+      offlineSize: '{mb}MB',
+      offlineSaved: '저장됨',
+      offlinePartial: '{saved}/{total} 저장됨',
+      offlineSaveAll: '전체 저장 (약 {mb}MB)',
+      offlineProgress: '{done} / {total} · {pct}%',
+      offlineDone: '오프라인 저장을 마쳤습니다.',
+      offlineDoneErr: '저장을 마쳤지만 {n}개 파일은 받지 못했습니다.',
+      offlineFail: '저장하지 못했습니다: {msg}',
+      offlineNoCache: '이 브라우저는 오프라인 저장을 지원하지 않습니다.',
+      offlineClear: '저장한 데이터 지우기',
+      offlineCleared: '오프라인 데이터를 지웠습니다.',
+      offlineNow: '오프라인 모드 — 저장한 주석만 열 수 있습니다.',
+      offlineInstall: '앱으로 설치',
+      offlineNote: 'iPhone·iPad는 사파리 공유 → 홈 화면에 추가로 설치합니다. 저장한 데이터는 이 브라우저에만 남습니다.',
+      offlineOffBook: '인터넷이 없고 이 책은 저장되어 있지 않습니다. 홈에서 먼저 저장해 주세요.',
       bibleZipName: '성경_본문'
     },
     en: {
@@ -300,6 +321,24 @@
       bibleMakeFail: 'Could not build the files: {msg}',
       bibleFileHint: '{passage} · {name} and {n} more',
       bibleFileHintOne: '{passage} · {name}',
+      /* offline */
+      offlineKicker: 'Offline',
+      offlineDesc: 'Save once and it opens without internet. Choose only the commentaries you need.',
+      offlineSize: '{mb} MB',
+      offlineSaved: 'Saved',
+      offlinePartial: '{saved}/{total} saved',
+      offlineSaveAll: 'Save all (about {mb} MB)',
+      offlineProgress: '{done} / {total} · {pct}%',
+      offlineDone: 'Saved for offline use.',
+      offlineDoneErr: 'Finished, but {n} files could not be saved.',
+      offlineFail: 'Could not save: {msg}',
+      offlineNoCache: 'This browser does not support offline storage.',
+      offlineClear: 'Clear saved data',
+      offlineCleared: 'Offline data cleared.',
+      offlineNow: 'Offline mode — only saved commentaries can open.',
+      offlineInstall: 'Install app',
+      offlineNote: 'On iPhone/iPad, use Safari Share → Add to Home Screen. Saved data stays in this browser.',
+      offlineOffBook: 'You are offline and this book is not saved. Save it from the home screen first.',
       bibleZipName: 'Bible_Text'
     }
   };
@@ -459,7 +498,9 @@
       biblePassageLabel: 'biblePassageLabel', bibleForms: 'bibleForms',
       bibleVersionsLabel: 'bibleVersionsLabel', bibleVersionsHint: 'bibleVersionsHint',
       bibleCompareLabel: 'bibleCompareLabel', bibleCmpText: 'bibleCompareText',
-      bibleCmpHint: 'bibleCompareHint', bibleMake: 'bibleMake', bibleFootnote: 'bibleFootnote'
+      bibleCmpHint: 'bibleCompareHint', bibleMake: 'bibleMake', bibleFootnote: 'bibleFootnote',
+      offlineKicker: 'offlineKicker', offlineDesc: 'offlineDesc', offlineNote: 'offlineNote',
+      offlineNow: 'offlineNow'
     };
     for (var id in pairs) {
       if (!Object.prototype.hasOwnProperty.call(pairs, id)) continue;
@@ -482,6 +523,9 @@
       ml.textContent = t('manual');
       ml.href = S.lang === 'en' ? 'manual/en.html' : 'manual/ko.html';
     }
+    var ib = $('installBtn');
+    if (ib) ib.textContent = t('offlineInstall');
+    renderOnlineState();
   }
 
   function setLang(v) {
@@ -578,6 +622,7 @@
       list.appendChild(btn);
     });
     renderSavedIndexes();
+    renderOffline();
   }
 
   function renderSavedIndexes() {
@@ -724,7 +769,7 @@
       show('chapters');
     }).catch(function (e) {
       busy(false);
-      toast(t('toastLoadFail', { msg: e.message }), 3500);
+      toast(!navigator.onLine ? t('offlineOffBook') : t('toastLoadFail', { msg: e.message }), 4000);
     });
   }
 
@@ -1814,13 +1859,170 @@
     if (le) le.addEventListener('click', function () { setLang('en'); });
   }
 
+  /* --------------------------------------------------------- 오프라인 저장 */
+  function offlineFiles(c) {
+    return (c.books || []).map(function (b) { return b.file; }).filter(Boolean);
+  }
+
+  function offlineTotalMB() {
+    var s = 0;
+    (S.manifest.commentaries || []).forEach(function (c) { s += c.sizeMB || 0; });
+    return Math.round(s);
+  }
+
+  function renderOnlineState() {
+    var n = $('offlineNow');
+    if (!n) return;
+    var off = (typeof navigator !== 'undefined' && navigator.onLine === false);
+    n.hidden = !off;
+    if (off) n.textContent = t('offlineNow');
+  }
+
+  function updateOfflineProgress() {
+    var bar = $('offlineBar'), txt = $('offlineProgressText');
+    var pct = S.offline.total ? Math.round(S.offline.done / S.offline.total * 100) : 0;
+    if (bar) bar.style.width = pct + '%';
+    if (txt) txt.textContent = t('offlineProgress', { done: S.offline.done, total: S.offline.total, pct: pct });
+  }
+
+  function startOffline(list) {
+    if (S.offline.busy) return;
+    if (!('caches' in window)) { toast(t('offlineNoCache')); return; }
+    var files = [];
+    (list || []).forEach(function (c) { files = files.concat(offlineFiles(c)); });
+    if (!files.length) return;
+
+    S.offline.busy = true;
+    S.offline.done = 0;
+    S.offline.total = files.length;
+    S.offline.errors = 0;
+    var prog = $('offlineProgress');
+    if (prog) prog.hidden = false;
+    updateOfflineProgress();
+
+    caches.open(DATA_CACHE).then(function (cache) {
+      var queue = files.slice();
+      function worker() {
+        if (!queue.length) return Promise.resolve();
+        var f = queue.shift();
+        return cache.match(f).then(function (hit) {
+          if (hit) return null;
+          return fetch(f, { cache: 'no-cache' }).then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return cache.put(f, res);
+          });
+        }).catch(function () {
+          S.offline.errors++;
+        }).then(function () {
+          S.offline.done++;
+          updateOfflineProgress();
+          return worker();
+        });
+      }
+      return Promise.all([worker(), worker(), worker()]);
+    }).then(function () {
+      S.offline.busy = false;
+      if (prog) prog.hidden = true;
+      renderOffline();
+      toast(S.offline.errors ? t('offlineDoneErr', { n: S.offline.errors }) : t('offlineDone'));
+    }).catch(function (e) {
+      S.offline.busy = false;
+      if (prog) prog.hidden = true;
+      toast(t('offlineFail', { msg: e.message || '' }));
+    });
+  }
+
+  function renderOffline() {
+    var box = $('offlineList');
+    if (!box || !S.manifest || !S.manifest.commentaries) return;
+    box.innerHTML = '';
+    if (!('caches' in window)) {
+      box.appendChild(el('p', null, t('offlineNoCache')));
+      return;
+    }
+    caches.open(DATA_CACHE).then(function (cache) {
+      var jobs = S.manifest.commentaries.map(function (c) {
+        var files = offlineFiles(c);
+        return Promise.all(files.map(function (f) {
+          return cache.match(f).then(function (r) { return !!r; }).catch(function () { return false; });
+        })).then(function (flags) {
+          return { c: c, total: files.length, saved: flags.filter(Boolean).length };
+        });
+      });
+      return Promise.all(jobs);
+    }).then(function (states) {
+      box.innerHTML = '';
+      states.forEach(function (st) {
+        var full = st.total && st.saved >= st.total;
+        var row = el('button', 'offline-row');
+        row.type = 'button';
+        row.appendChild(el('b', null, cShort(st.c)));
+        row.appendChild(el('span', null, full ? t('offlineSaved') :
+          (st.saved ? t('offlinePartial', { saved: st.saved, total: st.total }) : t('offlineSize', { mb: st.c.sizeMB || '?' }))));
+        if (full) row.classList.add('done');
+        row.addEventListener('click', function () { startOffline([st.c]); });
+        box.appendChild(row);
+      });
+      var all = el('button', 'offline-all');
+      all.type = 'button';
+      all.textContent = t('offlineSaveAll', { mb: offlineTotalMB() });
+      all.addEventListener('click', function () { startOffline(S.manifest.commentaries); });
+      box.appendChild(all);
+      var clear = el('button', 'offline-all');
+      clear.type = 'button';
+      clear.textContent = t('offlineClear');
+      clear.style.color = '#9a3b2f';
+      clear.style.borderColor = '#e7cfc9';
+      clear.addEventListener('click', function () {
+        caches.delete(DATA_CACHE).then(function () { renderOffline(); toast(t('offlineCleared')); });
+      });
+      box.appendChild(clear);
+    }).catch(function () {});
+  }
+
+  function bindInstall() {
+    var btn = $('installBtn');
+    if (!btn) return;
+    var isStandalone = false;
+    try {
+      isStandalone = typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches;
+      if (typeof navigator !== 'undefined' && navigator.standalone) isStandalone = true;
+    } catch (e) {}
+    if (isStandalone) { btn.hidden = true; }
+    var on = function (type, fn) { if (typeof window.addEventListener === 'function') window.addEventListener(type, fn); };
+    var prompt = null;
+    on('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      prompt = e;
+      btn.hidden = false;
+      btn.textContent = t('offlineInstall');
+    });
+    btn.addEventListener('click', function () {
+      if (!prompt) return;
+      prompt.prompt();
+      prompt.userChoice.then(function () { prompt = null; btn.hidden = true; });
+    });
+    on('appinstalled', function () { btn.hidden = true; });
+  }
+
   /* ---------------------------------------------------------------- 시작 */
   function start() {
     if (S.started) return;
     S.started = true;
     S.lang = initialLang();
     bind();
+    bindInstall();
     applyStatic();
+    renderOnlineState();
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('online', renderOnlineState);
+      window.addEventListener('offline', renderOnlineState);
+    }
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
     if (typeof pdfjsLib !== 'undefined') {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
     }

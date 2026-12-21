@@ -17,7 +17,9 @@
     chapters: [],         /* [{n,label,start,end}] */
     source: 'builtin',    /* builtin | upload */
     cache: {},            /* bookId -> chapters JSON */
-    upload: { file: null, pdf: null, index: null, key: null, front: null },
+    upload: { file: null, pdf: null, index: null, key: null, front: null, ocr: null, stats: null },
+    epub: { file: null, book: null, selected: null },
+    pdfTools: { stats: null, reason: null, lastOcrRange: '', busy: false },
     format: 'md',
     mode: 'one',
     cover: true,
@@ -49,10 +51,11 @@
       back: '뒤로',
       appTitle: '성경 주석 범위 추출',
       appSub: '주석에서 원하는 책·장만 골라 Markdown · Word로 저장합니다',
-      uploadKicker: '직접 PDF 올리기',
-      uploadName: 'PDF 주석 올리기',
-      uploadMeta: '내장 목차로 1초 만에 책·장을 인덱싱합니다',
-      footnote: '모든 문서는 이 브라우저 안에서 만들어집니다. 올린 PDF는 서버로 전송되지 않습니다.',
+      uploadKicker: '직접 파일 올리기 (PDF · EPUB)',
+      uploadName: '주석·도서 PDF·EPUB 올리기',
+      uploadMeta: 'PDF는 목차·본문에서 장을 찾고, EPUB은 목차에서 바로 뽑습니다',
+      dropHint: '여기로 파일을 끌어다 놓아도 됩니다 (PDF · EPUB)',
+      footnote: '모든 문서는 이 브라우저 안에서 만들어집니다. 올린 PDF·EPUB은 서버로 전송되지 않습니다.',
       manual: '사용 안내서 보기',
       booksHint: '회색 책은 이 주석에 없는 책입니다. ‘조화’ 표시가 있는 책은 칼빈의 조화주석(율법·복음서)에서 가져온 것입니다.',
       startLabel: '시작 장',
@@ -117,7 +120,79 @@
       toastCopyFail: '복사 실패: {msg}',
       toastPreviewFail: '미리보기 실패: {msg}',
       toastPickChapters: '장을 선택해 주세요.',
-      toastPdfOnly: 'PDF 파일만 올릴 수 있습니다.',
+      toastPdfOnly: 'PDF · EPUB 파일만 올릴 수 있습니다.',
+      toastEpubEngine: 'EPUB 엔진을 불러오지 못했습니다. 새로고침 해 주세요.',
+      toastEpubDrm: '이 EPUB은 DRM/암호화로 보호되어 있어 본문을 추출할 수 없습니다. 암호가 없는(DRM-free) EPUB을 올려 주세요.',
+      toastEpubInvalid: 'EPUB 파일이 아닙니다. container.xml·OPF를 찾지 못했습니다.',
+      toastEpubEmpty: 'EPUB에서 읽을 수 있는 장을 찾지 못했습니다.',
+      toastEpubFail: 'EPUB을 열지 못했습니다: {msg}',
+      busyEpub: 'EPUB을 여는 중…',
+      busyEpubRead: 'EPUB 본문을 읽는 중… ({i}/{n})',
+      busyScan: '본문 전체를 살펴보는 중…',
+      busyScanPage: '본문 {page} / {total} 쪽 살펴보는 중…',
+      busyManual: '페이지 범위를 준비하는 중…',
+      busyOcr: 'OCR로 글자를 읽는 중…',
+      busyOcrPage: 'OCR {page} / {total} 쪽 읽는 중…',
+      pdfToolsTitle: 'PDF 페이지 직접 나누기',
+      pdfToolsSub: '{name} · {pages}쪽',
+      pdfScannedTitle: '스캔(이미지) PDF로 보입니다',
+      pdfScannedNotice: '텍스트가 거의 없는 스캔/이미지 PDF입니다. (전체 {pages}쪽 · 글자 {chars}자) 아래에서 OCR로 글자를 읽거나 페이지 범위를 직접 나누어 내려받을 수 있습니다.',
+      pdfNoIndexTitle: '목차와 장 표제를 찾지 못했습니다',
+      pdfNoIndexNotice: '그래도 막히지 않습니다. 아래에서 페이지 범위를 직접 입력하거나 {n}쪽 단위로 나누면 바로 내려받을 수 있습니다.',
+      pdfManualTitle: '페이지 범위로 직접 나누기',
+      pdfManualNotice: '페이지를 원하는 범위로 잘라 장처럼 내려받을 수 있습니다.',
+      pdfRangeLabelInput: '페이지 범위',
+      pdfRangePlaceholder: '예: 1-20, 21-40',
+      pdfRangeApply: '이 범위로 나누기',
+      pdfRangeHint: '쉼표나 줄바꿈으로 여러 범위를 넣을 수 있습니다. 예: 1-20, 21-40',
+      pdfRangeFormatError: '범위 형식이 맞지 않습니다. 예: 1-20, 21-40',
+      pdfRangeBoundsError: '쪽 번호는 1~{pages} 사이여야 합니다.',
+      pdfRangeEmptyError: '페이지 범위를 입력해 주세요.',
+      pdfSplitLabel: '쪽 단위로 나누기',
+      pdfSplitUnit: '쪽씩',
+      pdfSplitApply: '나누기',
+      pdfSplitError: '1~{pages} 사이의 숫자를 넣어 주세요.',
+      pdfCustomSections: '페이지 범위',
+      pdfDetectedSections: '찾은 장',
+      pdfRangeLabel: '{from}–{to}쪽',
+      pdfRangeSingle: '{from}쪽',
+      pdfRangeMulti: '{first} 외 {n}개',
+      pdfManualGo: '페이지 범위로 직접 나누기',
+      pdfOcrTitle: '스캔 글자 읽기 (OCR)',
+      pdfOcrDesc: '버튼을 누를 때만 인터넷에서 OCR 엔진(한국어·영어)을 내려받아 선택한 페이지 범위만 읽습니다. 페이지가 많을수록 오래 걸립니다.',
+      pdfOcrLangLabel: '언어',
+      pdfOcrLangBoth: '한국어 + English',
+      pdfOcrLangKo: '한국어',
+      pdfOcrLangEn: 'English',
+      pdfOcrRangeLabel: '읽을 페이지 범위',
+      pdfOcrRangePlaceholder: '예: 1-5',
+      pdfOcrBtn: '선택 범위 OCR 실행',
+      pdfOcrDownloading: 'OCR 엔진을 내려받는 중…',
+      pdfOcrLoading: 'OCR 엔진 준비 중…',
+      pdfOcrPreparing: '{page}쪽 그림 준비 중…',
+      pdfOcrStatus: 'OCR {page} / {total} 쪽 읽는 중…',
+      pdfOcrDoneIndexed: 'OCR로 {pages}쪽을 읽어 {n}개 장을 찾았습니다.',
+      pdfOcrDoneManual: 'OCR로 {pages}쪽 글자를 읽었습니다. 아래 페이지 범위로 나누면 OCR 글자로 내려받습니다.',
+      pdfOcrFail: 'OCR을 하지 못했습니다: {msg}',
+      pdfOcrTooMany: '한 번에 {max}쪽까지 OCR할 수 있습니다. 범위를 나누어 실행해 주세요.',
+      pdfOcrEngineFail: 'OCR 엔진을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.',
+      epubMetaLine: '{author} · {publisher} · {n}개 항목',
+      epubIndexed: '목차에서 찾은 {n}개 항목',
+      epubRightsLine: '저작권: {rights}',
+      epubSourceNcx: '목차 (NCX)',
+      epubSourceNav: '목차 (EPUB3 nav)',
+      epubSourceSpine: '목차 없음 — 본문 제목으로 만든 장',
+      epubSelectAll: '전체 선택',
+      epubSelectedCount: '{n}개 선택 / 전체 {total}개',
+      epubFromLabel: '시작 항목',
+      epubToLabel: '끝 항목',
+      epubRangeSelect: '범위 선택',
+      epubSectionN: '부분 {n}',
+      epubNoTitle: '제목 없는 책',
+      epubCoverNote: 'EPUB 메타데이터에서 읽은 서지입니다.',
+      epubCoverSubtitle: 'EPUB · {n}개 항목',
+      epubDescLabel: '설명',
+      epubFontsObfuscated: '글꼴만 난독화된 EPUB입니다. 본문은 그대로 읽힙니다.',
       toastBigFile: '큰 파일({size})입니다. 인덱싱까지 조금 걸릴 수 있습니다.',
       toastNoIndex: '책·장을 찾지 못했습니다. 이 PDF는 목차도 장 표제도 없습니다.',
       toastPdfFail: 'PDF를 열지 못했습니다: {msg}',
@@ -198,10 +273,11 @@
       back: 'Back',
       appTitle: 'Commentary Extractor',
       appSub: 'Choose the books and chapters you want from a commentary — saved as Markdown or Word',
-      uploadKicker: 'Upload your own PDF',
-      uploadName: 'Upload a commentary PDF',
-      uploadMeta: 'Indexes books and chapters in a second from the built-in outline',
-      footnote: 'Everything is created inside this browser. Uploaded PDFs are never sent to a server.',
+      uploadKicker: 'Upload your own PDF · EPUB',
+      uploadName: 'Upload a commentary PDF or EPUB',
+      uploadMeta: 'Finds chapters from a PDF outline or text, and extracts straight from an EPUB',
+      dropHint: 'You can also drag and drop a PDF or EPUB here',
+      footnote: 'Everything is created inside this browser. Uploaded PDFs and EPUBs are never sent to a server.',
       manual: 'User guide',
       booksHint: 'Greyed-out books are not covered by this commentary. Books marked ‘Harmony’ come from Calvin’s Harmony of the Law or Harmony of the Gospels.',
       startLabel: 'From chapter',
@@ -266,7 +342,79 @@
       toastCopyFail: 'Copy failed: {msg}',
       toastPreviewFail: 'Preview failed: {msg}',
       toastPickChapters: 'Choose at least one chapter.',
-      toastPdfOnly: 'Only PDF files can be uploaded.',
+      toastPdfOnly: 'Only PDF and EPUB files can be uploaded.',
+      toastEpubEngine: 'The EPUB engine could not be loaded. Please reload the page.',
+      toastEpubDrm: 'This EPUB is protected by DRM/encryption, so its text cannot be extracted. Please upload a DRM-free EPUB.',
+      toastEpubInvalid: 'This is not a valid EPUB (container.xml/OPF not found).',
+      toastEpubEmpty: 'No readable chapters were found in this EPUB.',
+      toastEpubFail: 'Could not open the EPUB: {msg}',
+      busyEpub: 'Opening the EPUB…',
+      busyEpubRead: 'Reading EPUB chapters… ({i}/{n})',
+      busyScan: 'Scanning all pages…',
+      busyScanPage: 'Scanning page {page} of {total}…',
+      busyManual: 'Preparing page ranges…',
+      busyOcr: 'Running OCR…',
+      busyOcrPage: 'OCR reading page {page} of {total}…',
+      pdfToolsTitle: 'Split the PDF into pages',
+      pdfToolsSub: '{name} · {pages} pages',
+      pdfScannedTitle: 'This looks like a scanned (image) PDF',
+      pdfScannedNotice: 'This scanned image PDF contains almost no text ({pages} pages, {chars} characters). Run OCR below, or split page ranges manually and download.',
+      pdfNoIndexTitle: 'No outline or chapter headings were found',
+      pdfNoIndexNotice: 'You are not stuck — enter page ranges below or split into chunks of {n} pages and download right away.',
+      pdfManualTitle: 'Split pages manually',
+      pdfManualNotice: 'Cut the PDF into any page ranges and download them like chapters.',
+      pdfRangeLabelInput: 'Page ranges',
+      pdfRangePlaceholder: 'e.g. 1-20, 21-40',
+      pdfRangeApply: 'Split by these ranges',
+      pdfRangeHint: 'Separate several ranges with commas or new lines, e.g. 1-20, 21-40',
+      pdfRangeFormatError: 'Check the range format, e.g. 1-20, 21-40',
+      pdfRangeBoundsError: 'Page numbers must be between 1 and {pages}.',
+      pdfRangeEmptyError: 'Enter page ranges.',
+      pdfSplitLabel: 'Split every N pages',
+      pdfSplitUnit: 'pages each',
+      pdfSplitApply: 'Split',
+      pdfSplitError: 'Enter a number between 1 and {pages}.',
+      pdfCustomSections: 'Page ranges',
+      pdfDetectedSections: 'Detected sections',
+      pdfRangeLabel: 'pp. {from}–{to}',
+      pdfRangeSingle: 'p. {from}',
+      pdfRangeMulti: '{first} and {n} more',
+      pdfManualGo: 'Split pages manually',
+      pdfOcrTitle: 'Read scanned text (OCR)',
+      pdfOcrDesc: 'Only when you press the button, the OCR engine (Korean/English) is downloaded from the internet and reads just the selected pages. More pages take longer.',
+      pdfOcrLangLabel: 'Language',
+      pdfOcrLangBoth: 'Korean + English',
+      pdfOcrLangKo: 'Korean',
+      pdfOcrLangEn: 'English',
+      pdfOcrRangeLabel: 'Pages to read',
+      pdfOcrRangePlaceholder: 'e.g. 1-5',
+      pdfOcrBtn: 'Run OCR on these pages',
+      pdfOcrDownloading: 'Downloading the OCR engine…',
+      pdfOcrLoading: 'Preparing the OCR engine…',
+      pdfOcrPreparing: 'Preparing page {page}…',
+      pdfOcrStatus: 'OCR reading page {page} of {total}…',
+      pdfOcrDoneIndexed: 'OCR read {pages} pages and found {n} chapters.',
+      pdfOcrDoneManual: 'OCR read {pages} pages. Split the range below to download the OCR text.',
+      pdfOcrFail: 'OCR failed: {msg}',
+      pdfOcrTooMany: 'Up to {max} pages per OCR run; please split the range.',
+      pdfOcrEngineFail: 'Could not load the OCR engine. Check your internet connection.',
+      epubMetaLine: '{author} · {publisher} · {n} items',
+      epubIndexed: '{n} items from the table of contents',
+      epubRightsLine: 'Rights: {rights}',
+      epubSourceNcx: 'Table of contents (NCX)',
+      epubSourceNav: 'Table of contents (EPUB3 nav)',
+      epubSourceSpine: 'No contents — chapters made from page titles',
+      epubSelectAll: 'Select all',
+      epubSelectedCount: '{n} of {total} selected',
+      epubFromLabel: 'From item',
+      epubToLabel: 'To item',
+      epubRangeSelect: 'Select range',
+      epubSectionN: 'Section {n}',
+      epubNoTitle: 'Untitled book',
+      epubCoverNote: 'Bibliographic details read from the EPUB metadata.',
+      epubCoverSubtitle: 'EPUB · {n} items',
+      epubDescLabel: 'Description',
+      epubFontsObfuscated: 'Only the fonts are obfuscated in this EPUB; the text reads normally.',
       toastBigFile: 'This is a large file ({size}). Indexing may take a moment.',
       toastNoIndex: 'No books or chapters found. This PDF has neither an outline nor chapter headings.',
       toastPdfFail: 'Could not open the PDF: {msg}',
@@ -472,6 +620,8 @@
     $('screenBooks').hidden = name !== 'books';
     $('screenChapters').hidden = name !== 'chapters';
     if ($('screenBible')) $('screenBible').hidden = name !== 'bible';
+    if ($('screenEpub')) $('screenEpub').hidden = name !== 'epub';
+    if ($('screenPdfTools')) $('screenPdfTools').hidden = name !== 'pdfTools';
     $('backBtn').hidden = name === 'home';
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   }
@@ -487,7 +637,7 @@
     document.title = t('appTitle');
     if ($('docTitle')) $('docTitle').textContent = t('appTitle');
     var pairs = {
-      uploadKicker: 'uploadKicker', uploadName: 'uploadName', uploadMeta: 'uploadMeta',
+      uploadKicker: 'uploadKicker', uploadName: 'uploadName', uploadMeta: 'uploadMeta', dropHint: 'dropHint',
       footnote: 'footnote', booksHint: 'booksHint',
       startLabel: 'startLabel', endLabel: 'endLabel',
       formatLabel: 'formatLabel', modeLabel: 'modeLabel', coverLabel: 'coverLabel',
@@ -543,6 +693,8 @@
   function rerender() {
     applyStatic();
     if ($('screenBible') && !$('screenBible').hidden) { bibleDetectNow(); return; }
+    if ($('screenEpub') && !$('screenEpub').hidden) { if (S.epub.book) renderEpubScreen(); return; }
+    if ($('screenPdfTools') && !$('screenPdfTools').hidden) { if (S.upload.pdf) renderPdfToolsScreen(); return; }
     if (!S.manifest) return;
     if (!$('screenChapters').hidden && S.chapters && S.chapters.length) {
       var s0 = S.start, e0 = S.end;
@@ -709,6 +861,13 @@
     });
   }
 
+  /* 업로드 PDF 의 책 이름 — 직접 나눈 페이지 범위·일반 책 구분은 언어별 이름을 쓴다 */
+  function uploadBookName(b) {
+    if (b && b.id === '_custom') return t('pdfCustomSections');
+    if (b && b.id && String(b.id).charAt(0) === '_') return t('pdfDetectedSections');
+    return (b && b.name) || t('uploadedPdf');
+  }
+
   /* 업로드 PDF 의 책 목록 (성경 순서로 아는 책 먼저, 나머지는 뒤에) */
   function renderUploadBooks(index) {
     var idxName = S.lang === 'en' && CE.hasKorean(index.name) ? t('uploadedPdf') : index.name;
@@ -718,7 +877,15 @@
     info.innerHTML = '';
     info.appendChild(el('h2', idxName));
     info.appendChild(el('p', null, t('foundChapters', { n: total })));
-
+    if (S.upload.pdf && S.upload.file) {
+      var splitBtn = el('button', 'linkbtn', t('pdfManualGo'));
+      splitBtn.type = 'button';
+      splitBtn.id = 'pdfManualGo';
+      splitBtn.addEventListener('click', function () {
+        openPdfTools(S.upload.file, S.upload.pdf, S.upload.stats || null, 'manual');
+      });
+      info.appendChild(splitBtn);
+    }
     var known = [], unknown = [];
     index.books.forEach(function (b) { (CE.BOOK_BY_ID[b.id] ? known : unknown).push(b); });
     known.sort(function (a, b) { return CE.ORDER[a.id] - CE.ORDER[b.id]; });
@@ -747,7 +914,7 @@
       unknown.forEach(function (b) {
         var btn = el('button', 'bookbtn');
         btn.type = 'button';
-        btn.appendChild(document.createTextNode(b.name));
+        btn.appendChild(document.createTextNode(uploadBookName(b)));
         btn.appendChild(el('small', null, t('itemsCount', { n: b.chapters.length })));
         btn.addEventListener('click', function () { openUploadBook(b); });
         gx.appendChild(btn);
@@ -779,7 +946,7 @@
     S.bookId = b.id;
     S.bookMeta = b;
     S.source = 'upload';
-    S.chapters = b.chapters.map(function (c) { return { n: c.n, label: c.label, start: c.start, end: c.end }; });
+    S.chapters = b.chapters.map(function (c) { return { n: c.n, label: c.label, start: c.start, end: c.end, custom: c.custom }; });
     renderChapters(bookName(), { source: null }, S.chapters);
     show('chapters');
   }
@@ -842,6 +1009,7 @@
   }
 
   function chapterLabel(c) {
+    if (c.custom && c.label) return c.label;
     if (c.n === 0) return t('intro');
     if (S.lang === 'en') {
       if (c.label && /^(chapter|chap\.?)\s*\d/i.test(c.label)) return t('chLabel', { n: c.n });
@@ -863,7 +1031,12 @@
     if (S.source === 'upload') {
       var b = S.bookMeta || {};
       if (S.lang === 'en' && CE.BOOK_BY_ID[b.id]) return CE.BOOK_BY_ID[b.id][2];
+      if (b.id === '_custom') return t('pdfCustomSections');
+      if (b.id && String(b.id).charAt(0) === '_') return t('pdfDetectedSections');
       return b.name || t('uploadedPdf');
+    }
+    if (S.source === 'epub') {
+      return (S.epub.book && S.epub.book.meta && S.epub.book.meta.title) || t('epubNoTitle');
     }
     return S.lang === 'en' ? CE.BOOK_BY_ID[S.bookId][2] : CE.BOOK_BY_ID[S.bookId][1];
   }
@@ -952,6 +1125,11 @@
   function rangeText() {
     var sel = selectedChapters();
     if (!sel.length) return bookName();
+    var allCustom = sel.every(function (c) { return c.custom && c.label; });
+    if (allCustom) {
+      if (sel.length === 1) return sel[0].label;
+      return t('pdfRangeMulti', { first: sel[0].label, n: sel.length - 1 });
+    }
     var nums = sel.map(function (c) { return c.n; });
     var name = bookName();
     if (sel.length === 1) {
@@ -990,7 +1168,18 @@
     return hasIntro ? 'Introduction-' + body : body;
   }
 
+  function customRangePart() {
+    var sel = selectedChapters();
+    if (!sel.length) return 'Pages';
+    return (S.lang === 'en' ? 'Pages_' : '페이지_') + sel[0].start + '-' + sel[sel.length - 1].end;
+  }
+
   function fileName(ext) {
+    var selNow = selectedChapters();
+    if (S.source === 'upload' && selNow.length && selNow[0].custom) {
+      var preC = S.lang === 'en' ? 'PDF_Commentary' : 'PDF주석';
+      return CE.safeName(preC + '_' + customRangePart()) + '.' + ext;
+    }
     if (S.lang === 'en') {
       var prefix = (S.source === 'upload' ? 'Commentary' : cShort(S.commentary)).replace(/\s+/g, '_');
       return CE.safeName(prefix + '_' + bookFilePart() + '_' + chapterChunk(selectedChapters().map(function (c) { return c.n; }))) + '.' + ext;
@@ -1029,7 +1218,10 @@
       chain = chain.then(function () {
         busy(true, t('busyRead', { done: i + 1, total: sel.length }));
         return extractPages(c.start, c.end).then(function (text) {
-          var heading = (c.n === 0 || !c.n) ? (c.label || (bookName() + ' ' + t('intro'))) : (bookName() + ' ' + t('chLabel', { n: c.n }));
+          var heading;
+          if (c.custom && c.label) heading = c.label;
+          else if (c.n === 0 || !c.n) heading = c.label || (bookName() + ' ' + t('intro'));
+          else heading = bookName() + ' ' + t('chLabel', { n: c.n });
           out.push({ heading: heading, n: c.n, text: text });
         });
       });
@@ -1104,6 +1296,7 @@
   }
 
   function fileBase(ch) {
+    if (ch && ch.custom && ch.label) return (S.lang === 'en' ? 'PDF ' : 'PDF주석 ') + ch.label;
     if (S.lang === 'en') {
       var prefix = (S.source === 'upload' ? 'Commentary' : cShort(S.commentary)).replace(/\s+/g, '_');
       var chunk = (!ch || ch.n === 0 || !ch.n) ? 'Introduction' : 'Ch' + ch.n;
@@ -1192,26 +1385,41 @@
     });
   }
 
+  /* 목차가 없을 때: 본문 전체 페이지에서 장 제목을 찾고, 스캔(이미지) PDF인지도 살핀다.
+     반환: { books, stats } — stats: { pages, textPages, chars, scanned } */
   function textIndex(pdf, onProgress) {
-    var total = Math.min(pdf.numPages, 600);
+    var total = pdf.numPages;
     var pages = [];
+    var stats = { pages: total, textPages: 0, chars: 0, scanned: false };
     var chain = Promise.resolve();
+    function tick(p) {
+      if (onProgress && (p === 1 || p % 10 === 0 || p === total)) onProgress(p, total);
+    }
     for (var p = 1; p <= total; p++) {
       (function (p) {
         chain = chain.then(function () {
           return pdf.getPage(p).then(function (page) {
             return page.getTextContent().then(function (tc) {
-              var text = CE.itemsToText(tc.items).slice(0, 2500);
+              var lines = CE.itemsToLines(tc.items);
+              var text = CE.itemsToText(tc.items);
+              var nChars = text.replace(/\s+/g, '').length;
+              if (nChars > 0) { stats.textPages++; stats.chars += nChars; }
               /* 앞부분의 목차 페이지는 장 표제가 아니라 차례라서 인덱스에서 뺀다 */
-              if (p <= 40 && isTocLikeText(CE.itemsToLines(tc.items).slice(0, 2000))) return;
-              pages.push({ page: p, text: text });
-              if (onProgress && p % 20 === 0) onProgress(p, total);
+              if (!(p <= 40 && isTocLikeText(lines.slice(0, 2000)))) {
+                pages.push({ page: p, text: lines.slice(0, 5000) });
+              }
+              tick(p);
             });
-          }).catch(function () {});
+          }).catch(function () { tick(p); });
         });
       })(p);
     }
-    return chain.then(function () { return CE.indexFromText(pages); });
+    return chain.then(function () {
+      tick(total);
+      /* 쪽당 글자가 거의 없으면 스캔/이미지 PDF로 본다 */
+      stats.scanned = total > 0 && (stats.textPages / total < 0.1 || (stats.chars / total) < 15);
+      return { books: CE.indexFromText(pages), stats: stats };
+    });
   }
 
   /* ------------------------------------------- 업로드 PDF 의 표지·저작권 앞부분 */
@@ -1320,18 +1528,30 @@
     return best || 1;
   }
 
+  function fileKind(file) {
+    var name = (file && file.name) || '';
+    var type = (file && file.type) || '';
+    if (/\.epub$/i.test(name) || type === 'application/epub+zip') return 'epub';
+    if (/\.pdf$/i.test(name) || type === 'application/pdf') return 'pdf';
+    return '';
+  }
+
   function handleFile(file) {
     if (!file) return;
-    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
-      toast(t('toastPdfOnly')); return;
-    }
+    var kindFile = fileKind(file);
+    if (!kindFile) { toast(t('toastPdfOnly')); return; }
+    if (kindFile === 'epub') { handleEpubFile(file); return; }
+
     S.source = 'upload';
     S.commentary = null;
+    S.epub = { file: null, book: null, selected: null };
+    S.upload = { file: null, pdf: null, index: null, key: null, front: null, ocr: {}, stats: null };
     if (file.size > 90 * 1024 * 1024) {
       toast(t('toastBigFile', { size: fmtBytes(file.size) }), 3500);
     }
     busy(true, t('busyPdf'));
     var kind = 'outline';
+    var stats = null;
     loadPdf(file).then(function (pdf) {
       S.upload.file = file;
       S.upload.pdf = pdf;
@@ -1341,15 +1561,16 @@
         if (toc && toc.length) books = CE.indexFromOutline(toc);
         if (!books || !books.length) {
           kind = 'text';
-          busy(true, t('busyNoOutline'));
-          return textIndex(pdf, function (p, total) { busy(true, t('busyPages', { page: p, total: total })); })
-            .then(function (b) { books = b; return b; });
+          busy(true, t('busyScan'));
+          return textIndex(pdf, function (p, total) { busy(true, t('busyScanPage', { page: p, total: total })); })
+            .then(function (res) { stats = res.stats; S.upload.stats = res.stats; return res.books; });
         }
         return books;
       }).then(function (books) {
         busy(false);
         if (!books || !books.length) {
-          toast(t('toastNoIndex'), 5000);
+          /* 목차도 본문 장 표제도 없음 — 막히지 않게 페이지 범위/OCR 화면으로 */
+          openPdfTools(file, pdf, stats, (stats && stats.scanned) ? 'scanned' : 'noindex');
           return;
         }
         var rec = {
@@ -1395,7 +1616,7 @@
       loadPdf(f).then(function (pdf) {
         S.source = 'upload';
         S.commentary = null;
-        S.upload = { file: f, pdf: pdf, index: rec, key: rec.key, front: rec.front || null };
+        S.upload = { file: f, pdf: pdf, index: rec, key: rec.key, front: rec.front || null, ocr: {}, stats: null };
         var shown = function () { busy(false); renderUploadBooks(rec); };
         if (rec.front) { shown(); return; }
         busy(true, t('busyFront'));
@@ -1422,7 +1643,12 @@
         chain = chain.then(function () {
           return pdf.getPage(p).then(function (page) {
             return page.getTextContent().then(function (tc) {
-              out.push(CE.itemsToText(tc.items));
+              var key = String(p);
+              if (S.upload.ocr && Object.prototype.hasOwnProperty.call(S.upload.ocr, key) && S.upload.ocr[key]) {
+                out.push(S.upload.ocr[key]);
+              } else {
+                out.push(CE.itemsToText(tc.items));
+              }
             });
           });
         });
@@ -1431,6 +1657,777 @@
     return chain.then(function () {
       return out.filter(function (txt) { return txt && txt.trim(); }).join('\n\n');
     });
+  }
+
+  /* ======================================================================
+   * PDF 페이지 직접 나누기 · 스캔 PDF OCR (tesseract.js 온디맨드)
+   * ==================================================================== */
+  function openPdfTools(file, pdf, stats, reason) {
+    S.source = 'upload';
+    S.commentary = null;
+    S.upload.file = file;
+    S.upload.pdf = pdf;
+    if (!S.upload.ocr) S.upload.ocr = {};
+    S.upload.index = null;
+    if (stats) S.upload.stats = stats;
+    S.pdfTools = { stats: S.upload.stats || null, reason: reason || 'manual', lastOcrRange: '', busy: false };
+    renderPdfToolsScreen();
+    show('pdfTools');
+  }
+
+  /* "1-20, 21-40" / "1-20 21-40" / "5" → [[1,20],[21,40]] */
+  function parsePageRanges(text, numPages) {
+    var raw = String(text === null || text === undefined ? '' : text)
+      .replace(/[~–—]/g, '-').replace(/\s*-\s*/g, '-').replace(/[;\n\r]+/g, ',').replace(/\s+/g, ' ');
+    var parts = raw.replace(/^\s+|\s+$/g, '').split(/[\s,]+/).filter(function (s) { return s; });
+    if (!parts.length) return { error: 'empty', ranges: [] };
+    var ranges = [];
+    for (var i = 0; i < parts.length; i++) {
+      var m = /^(\d+)(?:-(\d+))?$/.exec(parts[i]);
+      if (!m) return { error: 'format', ranges: [] };
+      var a = parseInt(m[1], 10);
+      var b = m[2] !== undefined ? parseInt(m[2], 10) : a;
+      if (isNaN(a) || isNaN(b) || a < 1 || b < a || b > numPages) return { error: 'bounds', ranges: [] };
+      ranges.push([a, b]);
+    }
+    return { error: '', ranges: ranges };
+  }
+
+  function splitEveryN(n, numPages) {
+    var out = [];
+    for (var p = 1; p <= numPages; p += n) out.push([p, Math.min(numPages, p + n - 1)]);
+    return out;
+  }
+
+  function pagesOfRanges(ranges) {
+    var out = [];
+    (ranges || []).forEach(function (r) {
+      for (var p = r[0]; p <= r[1]; p++) out.push(p);
+    });
+    return out;
+  }
+
+  function rangeLabelText(from, to) {
+    if (from === to) return t('pdfRangeSingle', { from: from });
+    return t('pdfRangeLabel', { from: from, to: to });
+  }
+
+  function rangeErrorText(code, pages) {
+    if (code === 'empty') return t('pdfRangeEmptyError');
+    if (code === 'bounds') return t('pdfRangeBoundsError', { pages: pages });
+    return t('pdfRangeFormatError');
+  }
+
+  function buildRangeRecord(ranges, kind) {
+    var file = S.upload.file;
+    var pdf = S.upload.pdf;
+    var chapters = ranges.map(function (r, i) {
+      return { n: i + 1, label: rangeLabelText(r[0], r[1]), start: r[0], end: r[1], custom: true };
+    });
+    return {
+      key: file.name + '|' + file.size + '|' + file.lastModified + '|' + (kind || 'manual'),
+      name: file.name,
+      size: file.size,
+      lastModified: file.lastModified,
+      pages: pdf.numPages,
+      indexedAt: Date.now(),
+      kind: kind || 'manual',
+      books: [{ id: '_custom', name: '', chapters: chapters }],
+      front: S.upload.front || null
+    };
+  }
+
+  function applyManualRanges(ranges, kind) {
+    var pdf = S.upload.pdf;
+    if (!pdf || !ranges || !ranges.length) return;
+    busy(true, t('busyManual'));
+    var rangeRec = buildRangeRecord(ranges, kind);
+    readFrontMatter(pdf, ranges[0][0]).then(function (front) {
+      rangeRec.front = front;
+      S.upload.front = front;
+      S.upload.index = rangeRec;
+      S.upload.key = rangeRec.key;
+      busy(false);
+      renderUploadBooks(rangeRec);
+    }).catch(function () {
+      busy(false);
+      S.upload.index = rangeRec;
+      S.upload.key = rangeRec.key;
+      renderUploadBooks(rangeRec);
+    });
+  }
+
+  function renderPdfToolsScreen() {
+    var root = $('screenPdfTools');
+    if (!root) return;
+    root.innerHTML = '';
+    var file = S.upload.file || {};
+    var pdf = S.upload.pdf || {};
+    var pages = pdf.numPages || 0;
+    var st = (S.pdfTools && S.pdfTools.stats) || S.upload.stats || { pages: pages, chars: 0, textPages: 0, scanned: false };
+    var scanned = (S.pdfTools && S.pdfTools.reason === 'scanned') || !!st.scanned;
+    setHeader(t('pdfToolsTitle'), t('pdfToolsSub', { name: file.name || t('uploadedPdf'), pages: pages }));
+
+    var reason = (S.pdfTools && S.pdfTools.reason) || 'manual';
+    var info = el('div', 'bookinfo pdf-info' + (scanned ? ' warn' : ''));
+    info.appendChild(el('h2', null, t(scanned ? 'pdfScannedTitle' : (reason === 'noindex' ? 'pdfNoIndexTitle' : 'pdfManualTitle'))));
+    info.appendChild(el('p', null, scanned ?
+      t('pdfScannedNotice', { pages: pages, chars: st.chars || 0 }) :
+      (reason === 'noindex' ? t('pdfNoIndexNotice', { n: 20 }) : t('pdfManualNotice'))));
+    root.appendChild(info);
+
+    /* 1) 직접 페이지 범위 입력 */
+    var panel = el('div', 'panel pdf-panel');
+    panel.appendChild(el('h3', 'panel-title', t('pdfRangeLabelInput')));
+    var row = el('div', 'pdf-row');
+    var rin = el('input', 'text-input');
+    rin.type = 'text';
+    rin.id = 'pdfRangeInput';
+    rin.placeholder = t('pdfRangePlaceholder');
+    rin.autocomplete = 'off';
+    if (S.pdfTools && S.pdfTools.lastOcrRange) rin.value = S.pdfTools.lastOcrRange;
+    var rbtn = el('button', 'primary small-primary', t('pdfRangeApply'));
+    rbtn.type = 'button';
+    rbtn.id = 'pdfRangeApply';
+    row.appendChild(rin);
+    row.appendChild(rbtn);
+    panel.appendChild(row);
+    var errP = el('p', 'form-error');
+    errP.id = 'pdfRangeError';
+    panel.appendChild(errP);
+    panel.appendChild(el('p', 'hint', t('pdfRangeHint')));
+    rbtn.addEventListener('click', function () {
+      var res = parsePageRanges(rin.value, pages);
+      if (res.error) { errP.textContent = rangeErrorText(res.error, pages); return; }
+      errP.textContent = '';
+      applyManualRanges(res.ranges, 'manual');
+    });
+    root.appendChild(panel);
+
+    /* 2) N쪽 단위 분할 */
+    var panel2 = el('div', 'panel pdf-panel');
+    panel2.appendChild(el('h3', 'panel-title', t('pdfSplitLabel')));
+    var row2 = el('div', 'pdf-row');
+    var nin = el('input', 'text-input narrow');
+    nin.type = 'number';
+    nin.id = 'pdfSplitN';
+    nin.value = String(Math.min(20, Math.max(1, pages || 20)));
+    nin.min = '1';
+    nin.max = String(pages || 1);
+    var unit = el('span', 'pdf-unit', t('pdfSplitUnit'));
+    var nbtn = el('button', 'ghost small-ghost', t('pdfSplitApply'));
+    nbtn.type = 'button';
+    nbtn.id = 'pdfSplitApply';
+    row2.appendChild(nin);
+    row2.appendChild(unit);
+    row2.appendChild(nbtn);
+    panel2.appendChild(row2);
+    var err2 = el('p', 'form-error');
+    err2.id = 'pdfSplitError';
+    panel2.appendChild(err2);
+    nbtn.addEventListener('click', function () {
+      var n = parseInt(nin.value, 10);
+      if (isNaN(n) || n < 1 || n > pages) { err2.textContent = t('pdfSplitError', { pages: pages }); return; }
+      err2.textContent = '';
+      applyManualRanges(splitEveryN(n, pages), 'manual');
+    });
+    root.appendChild(panel2);
+
+    /* 3) OCR — 버튼을 누를 때만 CDN에서 tesseract.js 를 내려받는다 */
+    var panel3 = el('div', 'panel pdf-panel pdf-ocr' + (scanned ? ' emphasize' : ''));
+    panel3.appendChild(el('h3', 'panel-title', t('pdfOcrTitle')));
+    panel3.appendChild(el('p', 'hint', t('pdfOcrDesc')));
+    var row3 = el('div', 'pdf-row');
+    var lsel = document.createElement('select');
+    lsel.id = 'pdfOcrLang';
+    lsel.className = 'select-input';
+    [['kor+eng', t('pdfOcrLangBoth')], ['kor', t('pdfOcrLangKo')], ['eng', t('pdfOcrLangEn')]].forEach(function (o) {
+      lsel.appendChild(new Option(o[1], o[0]));
+    });
+    lsel.value = 'kor+eng';
+    var rng = el('input', 'text-input');
+    rng.type = 'text';
+    rng.id = 'pdfOcrRange';
+    rng.placeholder = t('pdfOcrRangePlaceholder');
+    rng.autocomplete = 'off';
+    rng.value = pages ? ('1-' + Math.min(3, pages)) : '';
+    var obtn = el('button', 'ghost small-ghost', t('pdfOcrBtn'));
+    obtn.type = 'button';
+    obtn.id = 'pdfOcrBtn';
+    row3.appendChild(lsel);
+    row3.appendChild(rng);
+    row3.appendChild(obtn);
+    panel3.appendChild(row3);
+    var status = el('p', 'hint ocr-status');
+    status.id = 'pdfOcrStatus';
+    panel3.appendChild(status);
+    obtn.addEventListener('click', function () {
+      var res = parsePageRanges(rng.value, pages);
+      if (res.error) { status.textContent = rangeErrorText(res.error, pages); return; }
+      runOcr(res.ranges, lsel.value, status, obtn);
+    });
+    root.appendChild(panel3);
+  }
+
+  var OCR_MAX_PAGES = 30;
+
+  function loadTesseract() {
+    if (typeof Tesseract !== 'undefined') return Promise.resolve(Tesseract);
+    if (loadTesseract._p) return loadTesseract._p;
+    loadTesseract._p = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+      s.async = true;
+      s.onload = function () {
+        if (typeof Tesseract !== 'undefined') res(Tesseract);
+        else { loadTesseract._p = null; rej(new Error(t('pdfOcrEngineFail'))); }
+      };
+      s.onerror = function () { loadTesseract._p = null; rej(new Error(t('pdfOcrEngineFail'))); };
+      var host = document.head || document.body;
+      host.appendChild(s);
+    });
+    loadTesseract._p.catch(function () { loadTesseract._p = null; });
+    return loadTesseract._p;
+  }
+
+  function renderPdfPageCanvas(pdf, p, scale) {
+    return pdf.getPage(p).then(function (page) {
+      var viewport = page.getViewport({ scale: scale || 1.5 });
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      var ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      return page.render({ canvasContext: ctx, viewport: viewport }).promise.then(function () { return canvas; });
+    });
+  }
+
+  function runOcr(ranges, langs, statusEl, btn) {
+    if (S.pdfTools && S.pdfTools.busy) return;
+    var pdf = S.upload.pdf;
+    if (!pdf) return;
+    var list = pagesOfRanges(ranges);
+    if (!list.length) return;
+    if (list.length > OCR_MAX_PAGES) {
+      statusEl.textContent = t('pdfOcrTooMany', { max: OCR_MAX_PAGES });
+      return;
+    }
+    S.pdfTools.busy = true;
+    if (btn) btn.disabled = true;
+    statusEl.textContent = t('pdfOcrDownloading');
+    busy(true, t('busyOcr'));
+    var worker = null;
+    var results = {};
+    loadTesseract().then(function (T) {
+      statusEl.textContent = t('pdfOcrLoading');
+      if (T && typeof T.createWorker === 'function') {
+        return Promise.resolve(T.createWorker(langs, 1, {
+          logger: function (m) {
+            if (m && m.status && /recognizing text/i.test(m.status) && m.progress) {
+              /* 쪽별 진행은 아래 statusEl 로 따로 보여 준다 */
+            }
+          }
+        })).then(function (w) { worker = w; });
+      }
+      return null;
+    }).then(function () {
+      var chain = Promise.resolve();
+      list.forEach(function (p, i) {
+        chain = chain.then(function () {
+          statusEl.textContent = t('pdfOcrPreparing', { page: p });
+          busy(true, t('busyOcrPage', { page: i + 1, total: list.length }));
+          return renderPdfPageCanvas(pdf, p, 1.5).then(function (canvas) {
+            statusEl.textContent = t('pdfOcrStatus', { page: i + 1, total: list.length });
+            var recog = worker && worker.recognize
+              ? worker.recognize(canvas)
+              : Promise.resolve(Tesseract.recognize(canvas, langs));
+            return recog.then(function (out) {
+              var txt = out && out.data && out.data.text ? out.data.text : '';
+              results[p] = String(txt).replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').replace(/^\s+|\s+$/g, '');
+            });
+          });
+        });
+      });
+      return chain;
+    }).then(function () {
+      return (worker && worker.terminate) ? worker.terminate() : null;
+    }).then(function () {
+      S.pdfTools.busy = false;
+      if (btn) btn.disabled = false;
+      busy(false);
+      if (!S.upload.ocr) S.upload.ocr = {};
+      var countChars = 0;
+      var ocrPages = [];
+      list.forEach(function (p) {
+        S.upload.ocr[String(p)] = results[p] || '';
+        countChars += (results[p] || '').replace(/\s+/g, '').length;
+        ocrPages.push({ page: p, text: results[p] || '' });
+      });
+      var ocrTextRange = ranges.map(function (r) {
+        return r[0] === r[1] ? String(r[0]) : (r[0] + '-' + r[1]);
+      }).join(', ');
+      S.pdfTools.lastOcrRange = ocrTextRange;
+      var books = CE.indexFromText(ocrPages);
+      if (books && books.length) {
+        var nCh = books.reduce(function (a, b) { return a + b.chapters.length; }, 0);
+        var rec = buildRangeRecord(ranges, 'ocr');
+        rec.books = books;
+        S.upload.index = rec;
+        S.upload.key = rec.key;
+        S.upload.stats = { pages: pdf.numPages, textPages: list.length, chars: countChars, scanned: false };
+        toast(t('pdfOcrDoneIndexed', { pages: list.length, n: nCh }), 4500);
+        renderUploadBooks(rec);
+      } else {
+        statusEl.textContent = t('pdfOcrDoneManual', { pages: list.length });
+        var rinput = $('pdfRangeInput');
+        if (rinput && !rinput.value) rinput.value = ocrTextRange;
+      }
+    }).catch(function (e) {
+      S.pdfTools.busy = false;
+      if (btn) btn.disabled = false;
+      busy(false);
+      try { if (worker && worker.terminate) worker.terminate(); } catch (err) {}
+      var msg = e && e.message ? e.message : String(e);
+      if (/pdfOcrEngineFail|Failed to fetch|NetworkError|importScripts|Loading script failed/i.test(msg)) msg = t('pdfOcrEngineFail');
+      statusEl.textContent = t('pdfOcrFail', { msg: msg });
+      toast(t('pdfOcrFail', { msg: msg }), 4500);
+    });
+  }
+
+  /* ======================================================================
+   * EPUB 직접 올리기 — 목차·장 목록 · 체크 선택 · 내보내기
+   * ==================================================================== */
+  function handleEpubFile(file) {
+    if (typeof JSZip === 'undefined' || typeof EP === 'undefined') { toast(t('toastEpubEngine')); return; }
+    if (file.size > 200 * 1024 * 1024) toast(t('toastBigFile', { size: fmtBytes(file.size) }), 3500);
+    S.source = 'epub';
+    S.commentary = null;
+    S.upload = { file: null, pdf: null, index: null, key: null, front: null, ocr: null, stats: null };
+    busy(true, t('busyEpub'));
+    file.arrayBuffer().then(function (buf) {
+      return EP.open(new Uint8Array(buf), { fileName: file.name });
+    }).then(function (book) {
+      busy(false);
+      S.epub = { file: file, book: book, selected: {} };
+      for (var i = 0; i < book.chapters.length; i++) S.epub.selected[i] = true;
+      renderEpubScreen();
+      show('epub');
+      if (book.fontsObfuscated) toast(t('epubFontsObfuscated'), 4000);
+    }).catch(function (e) {
+      busy(false);
+      var code = e && e.code;
+      if (code === 'DRM') toast(t('toastEpubDrm'), 6500);
+      else if (code === 'NOT_EPUB') toast(t('toastEpubInvalid'), 5000);
+      else if (code === 'EMPTY') toast(t('toastEpubEmpty'), 5000);
+      else if (code === 'NO_ENGINE') toast(t('toastEpubEngine'), 4000);
+      else toast(t('toastEpubFail', { msg: e && e.message ? e.message : String(e) }), 5000);
+    });
+  }
+
+  function epubChapterTitle(ch, i) {
+    var ttl = ch && ch.title ? ch.title : '';
+    if (ttl) return ttl;
+    return t('epubSectionN', { n: (i + 1) });
+  }
+
+  function epubBookTitle() {
+    var book = S.epub.book || {};
+    var m = book.meta || {};
+    if (m.title) return m.title;
+    var fname = S.epub.file ? S.epub.file.name : '';
+    return fname.replace(/\.epub$/i, '') || t('epubNoTitle');
+  }
+
+  /* 본문 언어: 한국어 책은 영어 UI에서도 원문(한국어)을 그대로 살린다 */
+  function epubContentLang() {
+    var m = (S.epub.book && S.epub.book.meta) || {};
+    if (/^ko\b/i.test(m.language || '') || CE.hasKorean(m.title || '')) return 'ko';
+    if (/^en\b/i.test(m.language || '')) return 'en';
+    return S.lang === 'en' ? 'en' : 'ko';
+  }
+
+  function epubSelectedIndices() {
+    var out = [];
+    var chapters = (S.epub.book && S.epub.book.chapters) || [];
+    var sel = S.epub.selected || {};
+    for (var i = 0; i < chapters.length; i++) if (sel[i]) out.push(i);
+    return out;
+  }
+
+  function epubSelectedCount() { return epubSelectedIndices().length; }
+
+  function epubRangeText(selIdx) {
+    var chapters = (S.epub.book && S.epub.book.chapters) || [];
+    var idx = selIdx || epubSelectedIndices();
+    if (!idx.length) return '';
+    var first = epubChapterTitle(chapters[idx[0]], idx[0]);
+    if (idx.length === 1) return first;
+    return t('pdfRangeMulti', { first: first, n: idx.length - 1 });
+  }
+
+  function epubMeta(rangeTextValue, forChapterFile) {
+    var book = S.epub.book || {};
+    var m = book.meta || {};
+    var lang = epubContentLang();
+    var file = S.epub.file || {};
+    var title = epubBookTitle();
+    var total = (book.chapters || []).length;
+    var srcBits = ['EPUB'];
+    if (m.identifier) srcBits.push(m.identifier);
+    if (file.name) srcBits.push(file.name);
+    srcBits.push(total + (lang === 'en' ? ' items' : '개 항목'));
+    var source = srcBits.join(' · ');
+    var cv = null;
+    if (coverChecked()) {
+      cv = {
+        lang: lang,
+        title: title,
+        subtitle: (rangeTextValue || title) + ' · EPUB · ' + total + (lang === 'en' ? ' items' : '개 항목'),
+        author: m.author || undefined,
+        publisher: m.publisher || undefined,
+        source: source,
+        rights: m.rights || undefined,
+        note: m.description || t('epubCoverNote'),
+        range: rangeTextValue || title,
+        created: todayStr()
+      };
+    }
+    return {
+      lang: lang,
+      /* 장별 파일(.md)에서는 meta.title 에 장 제목을 넣지 않아야 CE.chapterMarkdown 이 "## 장 제목"을 넣는다 */
+      title: forChapterFile ? title : (title + ' — ' + (rangeTextValue || title)),
+      subtitle: rangeTextValue || title,
+      commentary: title + (m.author ? ' (' + m.author + ')' : ''),
+      book: rangeTextValue || title,
+      source: source,
+      created: todayStr(),
+      cover: cv
+    };
+  }
+
+  function epubFileName(ext) {
+    var idx = epubSelectedIndices();
+    var bookTitle = epubBookTitle();
+    if (S.lang === 'en') {
+      var chunk;
+      if (!idx.length) chunk = 'All';
+      else if (idx.length === 1) chunk = 'Part' + (idx[0] + 1);
+      else chunk = 'Parts' + (idx[0] + 1) + '-' + (idx[idx.length - 1] + 1);
+      return CE.safeName(bookTitle).replace(/\s+/g, '_') + '_' + chunk + '.' + ext;
+    }
+    return CE.safeName(bookTitle + ' ' + (epubRangeText(idx) || '')) + '.' + ext;
+  }
+
+  function epubFileBase(idx) {
+    var bookTitle = epubBookTitle();
+    var title = epubChapterTitle(S.epub.book.chapters[idx], idx);
+    if (S.lang === 'en') return CE.safeName(bookTitle).replace(/\s+/g, '_') + '_Part' + (idx + 1);
+    return CE.safeName(bookTitle + ' ' + title);
+  }
+
+  function updateEpubHint() {
+    var n = epubSelectedCount();
+    var total = (S.epub.book && S.epub.book.chapters.length) || 0;
+    var ext = S.format === 'md' ? 'md' : S.format;
+    var hint;
+    if (S.mode === 'each') hint = t('zipHint', { n: n, name: epubFileName('zip') });
+    else hint = t('fileHint', { name: epubFileName(ext), n: n });
+    var h = $('epubFileHint');
+    if (h) h.textContent = hint;
+    var cnt = $('epubCount');
+    if (cnt) cnt.textContent = t('epubSelectedCount', { n: n, total: total });
+    var all = $('epubAllChk');
+    if (all) all.checked = (n > 0 && n === total);
+  }
+
+  function renderEpubScreen() {
+    var root = $('screenEpub');
+    if (!root || !S.epub.book) return;
+    var book = S.epub.book;
+    var m = book.meta || {};
+    var chapters = book.chapters || [];
+    root.innerHTML = '';
+    var title = epubBookTitle();
+    var srcLabel = book.tocSource === 'nav' ? t('epubSourceNav') : (book.tocSource === 'ncx' ? t('epubSourceNcx') : t('epubSourceSpine'));
+    setHeader(title, t('epubIndexed', { n: chapters.length }) + ' · ' + srcLabel);
+
+    var info = el('div', 'bookinfo epub-info');
+    info.appendChild(el('h2', 'epub-title', title));
+    var metaBits = [];
+    if (m.author) metaBits.push(m.author);
+    if (m.publisher) metaBits.push(m.publisher);
+    metaBits.push(t('epubIndexed', { n: chapters.length }));
+    info.appendChild(el('p', null, metaBits.join(' · ')));
+    if (m.rights) info.appendChild(el('p', null, t('epubRightsLine', { rights: m.rights })));
+    if (m.description) info.appendChild(el('p', 'epub-desc', m.description));
+    root.appendChild(info);
+
+    var panel = el('div', 'panel');
+
+    var bar = el('div', 'epub-bar');
+    var allLabel = el('label', 'chk');
+    var allChk = document.createElement('input');
+    allChk.type = 'checkbox';
+    allChk.id = 'epubAllChk';
+    allChk.checked = chapters.length > 0 && epubSelectedCount() === chapters.length;
+    allLabel.appendChild(allChk);
+    allLabel.appendChild(el('span', null, t('epubSelectAll')));
+    bar.appendChild(allLabel);
+    var cnt = el('span', 'epub-count');
+    cnt.id = 'epubCount';
+    bar.appendChild(cnt);
+    panel.appendChild(bar);
+
+    var rrow = el('div', 'range epub-range');
+    var fl = el('label');
+    fl.appendChild(el('span', null, t('epubFromLabel')));
+    var fromSel = document.createElement('select');
+    fromSel.id = 'epubFrom';
+    var tl = el('label');
+    tl.appendChild(el('span', null, t('epubToLabel')));
+    var toSel = document.createElement('select');
+    toSel.id = 'epubTo';
+    chapters.forEach(function (ch, i) {
+      var label = (i + 1) + '. ' + epubChapterTitle(ch, i);
+      fromSel.appendChild(new Option(label, String(i)));
+      toSel.appendChild(new Option(label, String(i)));
+    });
+    fromSel.value = '0';
+    toSel.value = String(Math.max(0, chapters.length - 1));
+    fl.appendChild(fromSel);
+    tl.appendChild(toSel);
+    rrow.appendChild(fl);
+    rrow.appendChild(el('span', 'dash', '–'));
+    rrow.appendChild(tl);
+    var rbtn = el('button', 'ghost small-ghost', t('epubRangeSelect'));
+    rbtn.type = 'button';
+    rbtn.id = 'epubRangeBtn';
+    rrow.appendChild(rbtn);
+    panel.appendChild(rrow);
+
+    var list = el('div', 'epub-list');
+    list.id = 'epubChapters';
+    chapters.forEach(function (ch, i) {
+      var row = el('label', 'epub-item' + ((ch.level || 1) > 1 ? ' lvl2' : ''));
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'epub-chk';
+      cb.checked = !!S.epub.selected[i];
+      cb.setAttribute('data-i', String(i));
+      cb.addEventListener('change', function () {
+        if (cb.checked) S.epub.selected[i] = true;
+        else delete S.epub.selected[i];
+        updateEpubHint();
+      });
+      row.appendChild(cb);
+      row.appendChild(el('span', 'epub-num', String(i + 1)));
+      row.appendChild(el('span', 'epub-name', epubChapterTitle(ch, i)));
+      list.appendChild(row);
+    });
+    panel.appendChild(list);
+
+    allChk.addEventListener('change', function () {
+      for (var k = 0; k < chapters.length; k++) {
+        if (allChk.checked) S.epub.selected[k] = true;
+        else delete S.epub.selected[k];
+      }
+      renderEpubScreen();
+    });
+    rbtn.addEventListener('click', function () {
+      var a = parseInt(fromSel.value, 10);
+      var b = parseInt(toSel.value, 10);
+      if (isNaN(a)) a = 0;
+      if (isNaN(b)) b = chapters.length - 1;
+      if (b < a) { var tmp = a; a = b; b = tmp; }
+      S.epub.selected = {};
+      for (var k = a; k <= b; k++) S.epub.selected[k] = true;
+      renderEpubScreen();
+    });
+
+    var options = el('div', 'options');
+    var fmtRow = el('div', 'opt-row');
+    fmtRow.appendChild(el('span', 'opt-label', t('formatLabel')));
+    var fmtSeg = el('div', 'seg');
+    fmtSeg.id = 'epubFormatSeg';
+    [['md', t('fmtMd')], ['docx', t('fmtDocx')], ['doc', t('fmtDoc')]].forEach(function (o) {
+      var b = el('button', S.format === o[0] ? 'on' : null, o[1]);
+      b.type = 'button';
+      b.dataset.v = o[0];
+      b.addEventListener('click', function () {
+        S.format = o[0];
+        Array.prototype.forEach.call(fmtSeg.children, function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        updateEpubHint();
+      });
+      fmtSeg.appendChild(b);
+    });
+    fmtRow.appendChild(fmtSeg);
+    options.appendChild(fmtRow);
+
+    var modeRow = el('div', 'opt-row');
+    modeRow.appendChild(el('span', 'opt-label', t('modeLabel')));
+    var modeSeg = el('div', 'seg');
+    modeSeg.id = 'epubModeSeg';
+    [['one', t('modeOne')], ['each', t('modeEach')]].forEach(function (o) {
+      var b = el('button', S.mode === o[0] ? 'on' : null, o[1]);
+      b.type = 'button';
+      b.dataset.v = o[0];
+      b.addEventListener('click', function () {
+        S.mode = o[0];
+        Array.prototype.forEach.call(modeSeg.children, function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        updateEpubHint();
+      });
+      modeSeg.appendChild(b);
+    });
+    modeRow.appendChild(modeSeg);
+    options.appendChild(modeRow);
+
+    var coverRow = el('div', 'opt-row');
+    coverRow.appendChild(el('span', 'opt-label', t('coverLabel')));
+    var coverLbl = el('label', 'chk');
+    var coverChk = document.createElement('input');
+    coverChk.type = 'checkbox';
+    coverChk.id = 'epubCoverChk';
+    coverChk.checked = S.cover !== false;
+    coverChk.addEventListener('change', function () { S.cover = !!coverChk.checked; });
+    coverLbl.appendChild(coverChk);
+    coverLbl.appendChild(el('span', null, t('coverText')));
+    coverRow.appendChild(coverLbl);
+    options.appendChild(coverRow);
+    panel.appendChild(options);
+
+    var actions = el('div', 'actions');
+    var dl = el('button', 'primary', t('btnDownload'));
+    dl.type = 'button';
+    dl.id = 'epubDownloadBtn';
+    dl.addEventListener('click', epubDownload);
+    var cp = el('button', 'ghost', t('btnCopy'));
+    cp.type = 'button';
+    cp.id = 'epubCopyBtn';
+    cp.addEventListener('click', epubCopy);
+    var pv = el('button', 'ghost', t('btnPreview'));
+    pv.type = 'button';
+    pv.id = 'epubPreviewBtn';
+    pv.addEventListener('click', epubPreview);
+    actions.appendChild(dl);
+    actions.appendChild(cp);
+    actions.appendChild(pv);
+    panel.appendChild(actions);
+
+    var hintP = el('p', 'filename');
+    hintP.id = 'epubFileHint';
+    panel.appendChild(hintP);
+    root.appendChild(panel);
+
+    var prev = el('div', 'preview');
+    prev.id = 'epubPreview';
+    prev.hidden = true;
+    root.appendChild(prev);
+    updateEpubHint();
+  }
+
+  function collectEpubChapters() {
+    var idx = epubSelectedIndices();
+    if (!idx.length) return Promise.resolve([]);
+    var book = S.epub.book;
+    busy(true, t('busyEpubRead', { i: 0, n: idx.length }));
+    var out = [];
+    var chain = Promise.resolve();
+    idx.forEach(function (i, k) {
+      chain = chain.then(function () {
+        busy(true, t('busyEpubRead', { i: k + 1, n: idx.length }));
+        return book.readText(i).then(function (text) {
+          out.push({ heading: epubChapterTitle(book.chapters[i], i), n: i + 1, text: text || '' });
+        });
+      });
+    });
+    return chain.then(function () { busy(false); return out; });
+  }
+
+  function epubDownload() {
+    var idx = epubSelectedIndices();
+    if (!idx.length) { toast(t('toastPickChapters')); return; }
+    busy(true, t('busyDoc'));
+    collectEpubChapters().then(function (list) {
+      var chs = toBlocks(list);
+      var meta = epubMeta(epubRangeText());
+      if (S.mode === 'each') {
+        var files = [];
+        chs.forEach(function (ch, k) {
+          var i = idx[k];
+          var m = epubMeta(ch.heading, true);
+          var base = epubFileBase(i);
+          if (S.format === 'md') files.push({ name: CE.safeName(base + '.md'), data: CE.chapterMarkdown(m, ch) });
+          else if (S.format === 'doc') files.push({ name: CE.safeName(base + '.doc'), data: '\ufeff' + CE.renderDocHtml(m, [ch]) });
+          else files.push({ name: CE.safeName(base + '.docx'), data: CE.renderDocx(m, [ch]) });
+        });
+        var bytes = CE.zipFiles(files);
+        download(new Blob([new Uint8Array(bytes)], { type: 'application/zip' }), epubFileName('zip'));
+        busy(false);
+        toast(t('toastZip', { n: chs.length }));
+        return;
+      }
+      if (S.format === 'md') {
+        download(new Blob([CE.renderMarkdown(meta, chs)], { type: 'text/markdown;charset=utf-8' }), epubFileName('md'));
+      } else if (S.format === 'doc') {
+        download(new Blob(['\ufeff' + CE.renderDocHtml(meta, chs)], { type: 'application/msword;charset=utf-8' }), epubFileName('doc'));
+      } else {
+        var bytes2 = CE.renderDocx(meta, chs);
+        download(new Blob([new Uint8Array(bytes2)], {
+          type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        }), epubFileName('docx'));
+      }
+      busy(false);
+      toast(t('toastSaved'), 3200);
+    }).catch(function (e) {
+      busy(false);
+      toast(t('toastMakeFail', { msg: e && e.message ? e.message : e }), 4000);
+    });
+  }
+
+  function epubCopy() {
+    var idx = epubSelectedIndices();
+    if (!idx.length) { toast(t('toastPickChapters')); return; }
+    busy(true, t('busyCopy'));
+    collectEpubChapters().then(function (list) {
+      busy(false);
+      var md = CE.renderMarkdown(epubMeta(epubRangeText()), toBlocks(list));
+      var done = function () { toast(t('toastCopied')); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(md).then(done).catch(fallback);
+      } else fallback();
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = md;
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { toast(t('toastCopyBlocked')); }
+        document.body.removeChild(ta);
+      }
+    }).catch(function (e) { busy(false); toast(t('toastCopyFail', { msg: e.message })); });
+  }
+
+  function epubPreview() {
+    var box = $('epubPreview');
+    if (!box) return;
+    if (!box.hidden) { box.hidden = true; return; }
+    var idx = epubSelectedIndices();
+    if (!idx.length) { toast(t('toastPickChapters')); return; }
+    busy(true, t('busyPreview'));
+    collectEpubChapters().then(function (list) {
+      busy(false);
+      var md = CE.renderMarkdown(epubMeta(epubRangeText()), toBlocks(list));
+      var cut = md.length > 12000 ? md.slice(0, 12000) + '\n\n' + t('previewCut') : md;
+      box.innerHTML = '';
+      box.appendChild(el('h3', null, t('previewHead', { n: md.length.toLocaleString(S.lang === 'en' ? 'en-US' : 'ko-KR') })));
+      box.appendChild(document.createTextNode(cut));
+      box.hidden = false;
+    }).catch(function (e) { busy(false); toast(t('toastPreviewFail', { msg: e.message })); });
   }
 
   /* ======================================================================
@@ -1809,7 +2806,10 @@
     }
 
     $('backBtn').addEventListener('click', function () {
-      if ($('screenBible') && !$('screenBible').hidden) {
+      if (($('screenEpub') && !$('screenEpub').hidden) || ($('screenPdfTools') && !$('screenPdfTools').hidden)) {
+        show('home');
+        rerender();
+      } else if ($('screenBible') && !$('screenBible').hidden) {
         show('home');
         rerender();
       } else if (!$('screenChapters').hidden) {
@@ -1828,6 +2828,27 @@
       inp.onchange = function () { handleFile(inp.files && inp.files[0]); };
       inp.click();
     });
+
+    /* 직접 파일 올리기 카드에 PDF·EPUB 드래그 앤 드롭 */
+    var dz = $('uploadBtn');
+    if (dz) {
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        dz.addEventListener(ev, function (e) {
+          if (e && e.preventDefault) e.preventDefault();
+          dz.classList.add('drag-over');
+        });
+      });
+      ['dragleave', 'dragend'].forEach(function (ev) {
+        dz.addEventListener(ev, function () { dz.classList.remove('drag-over'); });
+      });
+      dz.addEventListener('drop', function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        dz.classList.remove('drag-over');
+        var dt = e && (e.dataTransfer || (e.originalEvent && e.originalEvent.dataTransfer));
+        var f = dt && dt.files && dt.files[0];
+        if (f) handleFile(f);
+      });
+    }
 
     $('formatSeg').addEventListener('click', function (e) {
       var b = e.target.closest('button');

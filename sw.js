@@ -3,7 +3,7 @@
  *  - 주석 데이터(data/…)는 처음 열 때 브라우저에 저장하고, 이후 오프라인에서도 꺼내 씀
  *  - '오프라인 저장'으로 원하는 주석을 미리 받아 둘 수 있음 (앱 화면에서)
  */
-var APP_VERSION = 'v2';
+var APP_VERSION = 'v3';
 var DATA_VERSION = 'v1';
 var APP_CACHE = 'ce-app-' + APP_VERSION;
 var DATA_CACHE = 'ce-data-' + DATA_VERSION;
@@ -14,7 +14,11 @@ var SHELL = [
   'assets/style.css',
   'assets/app.js',
   'assets/lib.js',
+  'assets/epub.js',
   'assets/bible.js',
+  'vendor/pdf.min.js',
+  'vendor/pdf.worker.min.js',
+  'vendor/jszip.min.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',

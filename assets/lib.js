@@ -186,14 +186,38 @@ var CE = (function () {
 
   function hasKorean(s) { return /[가-힣]/.test(String(s === null || s === undefined ? '' : s)); }
 
-  /* 한글 책 이름을 영문 책 이름으로 (+ "3장" → "Ch. 3", "서론" → "Introduction") */
+  /* 한글 책 이름을 영문 책 이름으로 (+ "3장" → "Ch. 3", "서론" → "Introduction")
+     짧은 약자(1~2음절, 예: '마' = 마태복음, '고전' = 고린도전서)는 낱말 안에서 바꾸지 않는다.
+     (예: "감마"의 '마', "고전적인"의 '고전'을 책 이름으로 오인하지 않게) */
   function toEnglish(s) {
     if (s === null || s === undefined) return s;
     var t = String(s);
     if (!hasKorean(t)) return t;
     for (var i = 0; i < KO_KEYS.length; i++) {
       var ko = KO_KEYS[i];
-      if (t.indexOf(ko) >= 0) t = t.split(ko).join(KO_TO_EN[ko]);
+      if (t.indexOf(ko) < 0) continue;
+      var en = KO_TO_EN[ko];
+      if (ko.length <= 2) {
+        var out = '', idx = 0;
+        while (idx < t.length) {
+          var at = t.indexOf(ko, idx);
+          if (at < 0) { out += t.slice(idx); break; }
+          var before = at > 0 ? t.charAt(at - 1) : '';
+          var after = t.charAt(at + ko.length);
+          var okBefore = !before || !/[가-힣]/.test(before);
+          var okAfter = !after || !/[가-힣]/.test(after);
+          if (okBefore && okAfter) {
+            out += t.slice(idx, at) + en;
+            idx = at + ko.length;
+          } else {
+            out += t.slice(idx, at + ko.length);
+            idx = at + ko.length;
+          }
+        }
+        t = out;
+      } else {
+        t = t.split(ko).join(en);
+      }
     }
     t = t.replace(/제?\s*([0-9]+)\s*장/g, 'Ch. $1');
     t = t.split('서론').join('Introduction');
@@ -309,15 +333,28 @@ var CE = (function () {
       .trim();
   }
 
+  var KO_KEYS_SORTED = Object.keys(KO_MAP).sort(function (a, b) { return b.length - a.length; });
+  /* 한글 책 이름/약자 찾기. 긴 이름을 먼저 보고, 뒤에 한글이 이어지면(예: "나의 책"의 '나',
+     "마음을"의 '마') 책 이름으로 보지 않는다. "사도행전"이 '사'(이사야)로 잡히지 않게 한다. */
+  function koBook(title) {
+    var s = normTitle(title);
+    if (KO_MAP[s]) return KO_MAP[s];
+    for (var i = 0; i < KO_KEYS_SORTED.length; i++) {
+      var k = KO_KEYS_SORTED[i];
+      if (s.indexOf(k) !== 0) continue;
+      var after = s.charAt(k.length);
+      if (after && !/[\s\d.:：,;()\[\]·\-–~]/.test(after)) continue;
+      return KO_MAP[k];
+    }
+    return null;
+  }
+
   /* 제목에서 성경 책 찾기: "Commentary on the First Epistle of John" → 1john */
   function findBook(title) {
     var t = normTitle(title).toLowerCase();
     t = t.replace(/^(commentary on|commentaries on|the commentary of|commentary upon)\s+/, '');
-    if (KO_MAP[title]) return KO_MAP[title];
-    var keys = Object.keys(KO_MAP);
-    for (var k = 0; k < keys.length; k++) {
-      if (String(title).indexOf(keys[k]) === 0) return KO_MAP[keys[k]];
-    }
+    var kb = koBook(title);
+    if (kb) return kb;
     var best = null, bestLen = 0;
     for (var key in ALIAS_MAP) {
       if (!Object.prototype.hasOwnProperty.call(ALIAS_MAP, key)) continue;
@@ -339,10 +376,8 @@ var CE = (function () {
       t = t.replace(/^the\s+/, '');
       t = t.replace(BOOK_PREFIX_RE, '');
     }
-    var kk;
-    for (kk in KO_MAP) {
-      if (Object.prototype.hasOwnProperty.call(KO_MAP, kk) && t.indexOf(kk) === 0) return KO_MAP[kk];
-    }
+    var kb = koBook(t);
+    if (kb) return kb;
     var keys = Object.keys(ALIAS_MAP).sort(function (a, b) { return b.length - a.length; });
     for (var i = 0; i < keys.length; i++) {
       var key = keys[i];
@@ -401,6 +436,32 @@ var CE = (function () {
     return null;
   }
 
+  /* 일반 책(주석이 아닌 책)의 장·부·서론 표제. 예: "제1장", "1장", "1부", "Chapter 1",
+     "Part 2", "I. 서론", "서론", "프롤로그", "부록 1", "Prologue" ... */
+  var GENERIC_NAMED_RE = /^(?:서론|머리말|지은이의\s*말|옮긴이의\s*말|들어가는\s*말|나가는\s*말|프롤로그|에필로그|결론|맺음말|추천사|감사의\s*말|부록(?:\s*[0-9]+|[A-Z])?|Introduction|Prologue|Epilogue|Conclusion|Preface|Foreword|Afterword|Appendix(?:\s+[A-Z0-9]+)?)(?=$|[\s.:：\-–·])/i;
+
+  function genericHeading(line) {
+    var t = normTitle(line);
+    if (!t || t.length > 90) return null;
+    var m;
+    m = t.match(/^(?:제\s*)?([0-9]+)\s*장(?=$|[\s.:：\-–·])/);
+    if (m) return { n: parseInt(m[1], 10), kind: 'num', label: t };
+    m = t.match(/^(?:제\s*)?([0-9]+)\s*(?:부|편|강|과)(?=$|[\s.:：\-–·])/);
+    if (m) return { n: parseInt(m[1], 10), kind: 'num', label: t };
+    m = t.match(/^(?:chapter|chap\.?|part|section|lesson)\s+([0-9]+|[IVXLCDM]+)(?=$|[\s.:：\-–·])/i);
+    if (m) {
+      var en = /^[0-9]+$/.test(m[1]) ? parseInt(m[1], 10) : romanToInt(m[1]);
+      if (!isNaN(en) && en > 0) return { n: en, kind: 'num', label: t };
+    }
+    m = t.match(/^([IVXLCDM]{1,7})\s*[.)]\s+\S/);
+    if (m) {
+      var rn = romanToInt(m[1]);
+      if (!isNaN(rn) && rn > 0 && rn <= 100) return { n: rn, kind: 'num', label: t };
+    }
+    if (GENERIC_NAMED_RE.test(t)) return { n: 0, kind: 'named', label: t };
+    return null;
+  }
+
   /* ------------------------------------------------------ 목차 → 책·장 인덱스 */
   /* toc: [[level, title, page], ...]  →  [{id,name,chapters:[{n,label,start,end}]}] */
   function indexFromOutline(toc) {
@@ -424,10 +485,28 @@ var CE = (function () {
       if (n !== null) {
         if (suppressed && !book) continue;
         var target = book ? bookFor(book, title, page) : cur;
-        if (!target) { target = generic || (generic = bookFor('_g' + order.length, '본문', page)); }
+        var isGenericTarget = false;
+        if (!target) {
+          target = generic || (generic = bookFor('_sections', '', page));
+          isGenericTarget = true;
+        }
         if (!target.seen[n]) {
           target.seen[n] = 1;
-          target.chapters.push({ n: n, label: title, start: page });
+          var chp = { n: n, label: title, start: page };
+          if (isGenericTarget) chp.custom = true;
+          target.chapters.push(chp);
+        }
+        continue;
+      }
+      /* 주석이 아닌 일반 책: 1부 · Part 2 · I. · 서론 · 프롤로그 · 부록 ... */
+      var gh = (!book && !isHead) ? genericHeading(title) : null;
+      if (gh && !(EXCLUDE_RE.test(title) && gh.kind === 'named')) {
+        if (suppressed) continue;
+        var gtarget = generic || (generic = bookFor('_sections', '', page));
+        var gkey = 'g:' + normTitle(title).toLowerCase();
+        if (!gtarget.seen[gkey]) {
+          gtarget.seen[gkey] = 1;
+          gtarget.chapters.push({ n: gtarget.chapters.length + 1, label: title, start: page, custom: true });
         }
         continue;
       }
@@ -471,43 +550,58 @@ var CE = (function () {
   /* 목차가 없을 때: 페이지 텍스트에서 장 머리글 찾기
      pages: [{page, text}] → indexFromOutline 과 같은 모양 */
   function indexFromText(pages) {
-    var books = [], byBook = {}, curBook = null, lastBookPage = 0;
+    var books = [], byBook = {}, curBook = null, generic = null;
     var i, j;
-    function addBook(id, page) {
+    function addBook(id, page, name) {
       if (!byBook[id]) {
-        byBook[id] = { id: id, name: BOOK_BY_ID[id] ? BOOK_BY_ID[id][1] : id, chapters: [], seen: {} };
+        byBook[id] = {
+          id: id,
+          name: name !== undefined ? name : (BOOK_BY_ID[id] ? BOOK_BY_ID[id][1] : id),
+          chapters: [], seen: {}
+        };
         books.push(byBook[id]);
       }
       return byBook[id];
     }
+    function addGeneric(page, label) {
+      if (!generic) generic = addBook('_sections', page, '');
+      var key = 'g:' + label.toLowerCase();
+      if (generic.seen[key]) return;
+      generic.seen[key] = 1;
+      generic.chapters.push({ n: generic.chapters.length + 1, label: label, start: page, custom: true });
+    }
     for (i = 0; i < pages.length; i++) {
       var text = String(pages[i].text || '');
       var cands = [];
-      var head = text.replace(/\s+/g, ' ').slice(0, 64).replace(/^\s+|\s+$/g, '');
-      if (head) cands.push(head);
       var lines = text.split('\n');
-      for (j = 0; j < Math.min(lines.length, 6); j++) {
+      for (j = 0; j < Math.min(lines.length, 8); j++) {
         var l = normTitle(lines[j]);
         if (l && l.length <= 90) cands.push(l);
       }
+      var head = text.replace(/\s+/g, ' ').slice(0, 80).replace(/^\s+|\s+$/g, '');
+      if (head && cands.indexOf(head) < 0) cands.push(head);
       var handledBook = false;
       for (j = 0; j < cands.length; j++) {
         var line = cands[j];
         var bk = findBook(line);
         if (bk && isBookHeading(line)) {
           curBook = bk;
-          lastBookPage = pages[i].page;
           addBook(bk, pages[i].page);
           handledBook = true;
           break;
         }
       }
       if (handledBook) continue;
+      /* 1) 성경 주석: 책 이름이 있거나 앞에서 책을 이어 가는 중이면 장 번호로 */
+      var matched = false;
       for (j = 0; j < cands.length; j++) {
         var ln = cands[j];
-        var n = chapterNumber(ln, findBook(ln) || curBook);
+        var lbk = findBook(ln);
+        if (!curBook && !lbk) continue;
+        var n = chapterNumber(ln, lbk || curBook);
         if (n === null || n <= 0) continue;
-        var bookId = findBook(ln) || curBook || '_';
+        var bookId = lbk || curBook;
+        if (!bookId) continue;
         var b = addBook(bookId, pages[i].page);
         var canon = BOOK_BY_ID[bookId] ? CHAPTERS[bookId] : 999;
         if (n > canon) continue;
@@ -515,7 +609,18 @@ var CE = (function () {
           b.seen[n] = 1;
           b.chapters.push({ n: n, label: cleanChapterLabel(ln, bookId, n), start: pages[i].page });
         }
+        matched = true;
         break;
+      }
+      if (matched) continue;
+      /* 2) 일반 책: 확장된 장 표제 패턴 (1장 · 제1부 · Chapter 1 · I. · 서론 · 프롤로그 ...) */
+      for (j = 0; j < cands.length; j++) {
+        var gl = cands[j];
+        if (findBook(gl) && isBookHeading(gl)) continue;
+        if (genericHeading(gl)) {
+          addGeneric(pages[i].page, gl);
+          break;
+        }
       }
     }
     for (i = 0; i < books.length; i++) {
@@ -1183,6 +1288,7 @@ var CE = (function () {
     romanToInt: romanToInt,
     indexFromOutline: indexFromOutline,
     indexFromText: indexFromText,
+    genericHeading: genericHeading,
     parseBlocks: parseBlocks,
     utf8Bytes: utf8Bytes,
     crc32: crc32,

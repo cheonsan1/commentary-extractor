@@ -42,11 +42,12 @@
 
     <section class="upload">
       <button id="uploadBtn" class="card upload-card">
-        <span class="card-kicker" id="uploadKicker">직접 PDF 올리기</span>
-        <span class="card-name" id="uploadName">PDF 주석 올리기</span>
-        <span class="card-meta" id="uploadMeta">내장 목차로 1초 만에 책·장을 인덱싱합니다</span>
+        <span class="card-kicker" id="uploadKicker">직접 파일 올리기 (PDF · EPUB)</span>
+        <span class="card-name" id="uploadName">주석·도서 PDF·EPUB 올리기</span>
+        <span class="card-meta" id="uploadMeta">PDF는 목차·본문에서 장을 찾고, EPUB은 목차에서 바로 뽑습니다</span>
       </button>
-      <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden>
+      <p class="drop-hint" id="dropHint">여기로 파일을 끌어다 놓아도 됩니다 (PDF · EPUB)</p>
+      <input id="fileInput" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden>
       <div id="savedIndexes" class="saved"></div>
     </section>
 
@@ -68,7 +69,7 @@
     </section>
 
     <p class="footnote" id="footnote">
-      모든 문서는 이 브라우저 안에서 만들어집니다. 올린 PDF는 서버로 전송되지 않습니다.
+      모든 문서는 이 브라우저 안에서 만들어집니다. 올린 PDF·EPUB은 서버로 전송되지 않습니다.
     </p>
     <p class="footnote"><a id="manualLink" href="manual/ko.html">사용 안내서 보기</a></p>
   </main>
@@ -181,6 +182,12 @@
     </p>
   </main>
 
+  <!-- 5. EPUB 직접 올리기 (JS로 동적 그림) -->
+  <main id="screenEpub" class="screen" hidden></main>
+
+  <!-- 6. PDF 페이지 직접 나누기 · 스캔 OCR (JS로 동적 그림) -->
+  <main id="screenPdfTools" class="screen" hidden></main>
+
   <!-- 진행 표시 -->
   <div id="busy" class="busy" hidden>
     <div class="busy-box">
@@ -193,7 +200,9 @@
 </div>
 
 <script src="vendor/pdf.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
 <script src="assets/lib.js"></script>
+<script src="assets/epub.js"></script>
 <script src="assets/bible.js"></script>
 <script src="assets/app.js"></script>
 </body>

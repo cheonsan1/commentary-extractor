@@ -7,10 +7,24 @@
   **칼빈의 율법 조화주석(출애굽기·레위기·민수기·신명기)** 과
   **복음서 조화주석(마태·마가·누가복음)** 을 정식 책으로 넣었습니다.
 - 내장 주석 3종: 칼빈(48권) · 카일·델리치 구약(39권) · 매튜 헨리(66권).
-- 「직접 PDF 올리기」: PDF 내장 목차를 먼저 읽어 1초 만에 책·장 인덱스를 만들고,
-  내려받을 때 **선택한 장의 페이지만** 읽습니다(16,000쪽 PDF도 가능).
-  목차가 없으면 본문 머리글 패턴으로 자동 인덱싱하고, 결과는 IndexedDB에 남겨
-  다음 방문 때 다시 쓸 수 있습니다(파일만 다시 연결).
+- 「직접 파일 올리기 (PDF · EPUB)」: PDF와 EPUB을 모두 이 브라우저 안에서만 처리합니다
+  (올린 파일은 서버로 전송하지 않습니다).
+  - **PDF**: 내장 목차(outline) → 없으면 본문 전체에서 확장된 장 표제(`제1장`·`1장`·`제 1 부`·
+    `Chapter 1`·`Part 2`·`I.`·`서론`·`프롤로그`·`부록` 등) 탐지 → 둘 다 없으면
+    **페이지 범위 직접 입력(`1-20, 21-40`) / N쪽 단위 분할** 화면으로 막힘 없이 이어집니다.
+    텍스트가 거의 없는 스캔(이미지) PDF는 자동 감지해 **OCR(한국어·English)** 을
+    버튼으로 실행한 페이지 범위만 읽습니다(tesseract.js는 버튼을 누를 때만 CDN에서 내려받음).
+    내려받을 때 **선택한 장의 페이지만** 읽습니다(16,000쪽 PDF도 가능).
+  - **EPUB**: 로컬 `vendor/jszip.min.js`로 압축을 풀고 `container.xml → content.opf`에서
+    제목·저자·출판사·저작권·spine을 읽습니다. 목차는 `toc.ncx`(navMap)와
+    EPUB3 `nav.xhtml`(`epub:type="toc"`)을 모두 지원하고, 없으면 spine 순서대로
+    `<title>`/`<h1>`/`<h2>`로 장을 만듭니다. DRM(`META-INF/encryption.xml`의 AES 등)은
+    친절한 안내로 멈추고, 글꼴 난독화만 있으면 본문을 그대로 읽습니다.
+    장별 체크·전체 선택·범위 선택 후 `.md` / `.docx` / `.doc` / 합본 / 장별 ZIP /
+    클립보드 복사·미리보기를 기존 `CE` 내보내기 함수로 만듭니다.
+    HTML→텍스트는 `<p>`, `<h1>~<h4>`(`###`), `<blockquote>`(`> `), `<ul>/<ol>/<li>`(`•`/`1.`),
+    `<br>`을 살리고 `<script>/<style>`와 엔티티를 정리합니다.
+  - PDF 인덱싱 결과는 IndexedDB에 남겨 다음 방문 때 다시 쓸 수 있습니다(파일만 다시 연결).
 
 ## 표지·저작권(출처) 맨 앞장
 
@@ -117,9 +131,11 @@ index.html              화면 뼈대
 assets/style.css        스타일
 assets/lib.js           공용 로직(문서 생성·목차 인덱싱·텍스트 정리) — DOM 의존 없음
 assets/bible.js         성경 본문: 본문 해석·역본 5종·출판사 HTML 파서·역본/비교표 문서·실시간 가져오기
-assets/app.js           화면 동작(fetch·IndexedDB·pdf.js·성경 본문 화면)
+assets/app.js           화면 동작(fetch·IndexedDB·pdf.js·성경 본문 화면·PDF 페이지 나누기·OCR·EPUB)
+assets/epub.js          EPUB 읽기(container·OPF·NCX/nav·spine) · HTML→구조 보존 텍스트 · DRM 감지
 vendor/pdf.min.js       pdf.js 3.11.174 (UMD)
 vendor/pdf.worker.min.js
+vendor/jszip.min.js     JSZip 3.10.1 (EPUB 압축 해제용, 로컬 번들 — CDN 의존 없음)
 data/manifest.json      주석 3종의 책·장 목록(첫 화면에서 바로 사용)
 data/calvin/*.json      칼빈 주석 48권 (책별 1파일)
 data/kd/*.json          카일·델리치 39권 (0장 = 각 권 서론)
@@ -183,6 +199,8 @@ python3 tests/test_lib.py        # 실제 PDF 목차 인덱싱, .md/.doc/.docx/.
 python3 tests/test_app.py        # 화면 흐름: 주석→책→장→내려받기(칼빈 창세기)
 python3 tests/test_flows.py      # 3종 주석·조화주석·.doc·큰 책(시편 150장)
 python3 tests/test_upload.py     # '직접 PDF 올리기'(목차 있음/없음)
+python3 tests/test_pdf_tools.py  # 확장 장 표제 · 페이지 범위 나누기 · N쪽 분할 · 스캔 감지/OCR
+python3 tests/test_epub.py       # EPUB: NCX/nav/spine 목차 · 구조 보존 · DRM · .md/.docx/.doc/ZIP
 python3 tests/test_cover.py      # 표지·저작권 맨 앞장(서지 정보·.md/.doc/.docx·옵션·업로드)
 python3 tests/test_bible.py      # 성경 본문: 입력 해석·역본 문서·비교표·파일 이름·영어 모드·ZIP
 python3 tests/test_bible_ui.py   # 성경 본문 화면 흐름(카드→본문 입력→역본 선택→언어 전환)
@@ -192,6 +210,12 @@ python3 tests/test_bible_ui.py   # 성경 본문 화면 흐름(카드→본문 �
 문단·한글 제목이 살아 있는지 확인합니다.
 
 ## 알려진 한계
+
+- **스캔 PDF OCR**은 사용자가 버튼을 누를 때만 `tesseract.js`를 CDN에서 내려받습니다
+  (초기 로딩 시 네트워크 필요, 한 번에 30쪽까지). OCR을 실행하지 않으면 저장소에 OCR
+  엔진·학습 데이터는 들어 있지 않습니다.
+- EPUB은 DRM이 없는 파일만 본문을 추출합니다. 텍스트 대신 그림만 있는 쪽(앞표지·
+  판권지 등)은 그림 설명(`alt`)을 본문으로 씁니다.
 
 - **칼빈 주석에 없는 책**: 사사기·룻기·사무엘상하·열왕기상하·역대상하·에스라·
   느헤미야·에스더·욥기·잠언·전도서·아가·요한이서·요한삼서·요한계시록.

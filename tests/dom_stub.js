@@ -24,6 +24,10 @@
       contains: function (c) { return self._classes.indexOf(c) >= 0; }
     };
   }
+  Object.defineProperty(Element.prototype, 'id', {
+    get: function () { return this._id || ''; },
+    set: function (v) { this._id = v; if (v) ids[v] = this; }
+  });
   Object.defineProperty(Element.prototype, 'className', {
     get: function () { return this._classes.join(' '); },
     set: function (v) { this._classes = String(v).split(/\s+/).filter(Boolean); }

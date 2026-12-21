@@ -12,7 +12,8 @@
 <section class="sheet cover">
   <div class="kicker">Cheonsan Central Church · User Guide</div>
   <h1>Commentary and Bible text,<br>in one place</h1>
-  <p class="lead">A free web app that extracts the chapters you need from three commentaries and five Bible versions — saved as Word or Markdown files.</p>
+  <p class="lead">A free web app that extracts the chapters you need from three commentaries and five Bible versions, and from your own PDF or EPUB books — saved as Word or Markdown files.</p>
+  <p class="maker">Created by: Pastor Jaedeok Park (Cheonsan Central Church)</p>
   <div class="url">cheonsan1.github.io/commentary-extractor/?lang=en</div>
   <div class="cover-grid">
     <div class="pills">
@@ -29,18 +30,19 @@
   <div class="cover-tools">
     <div class="tool"><b>① Commentaries</b><span>Pick a book and chapter from Calvin, Keil &amp; Delitzsch, or Matthew Henry</span></div>
     <div class="tool"><b>② Bible text</b><span>BHS · ESV · NKRV · NA28 · RNKSV as Word files and a comparison table</span></div>
+    <div class="tool wide"><b>③ Upload your own file (PDF · EPUB)</b><span>Find chapters in your PDF or EPUB, split page ranges, and read scanned PDFs with OCR</span></div>
   </div>
   <p class="lang-switch"><a href="ko.html">한국어 안내서 →</a> · <a href="manual-en.pdf">Download PDF</a></p>
-  <div class="foot"><span>December 2026 · English edition</span><span>cheonsan1.github.io/commentary-extractor</span></div>
+  <div class="foot"><span>Created by: Pastor Jaedeok Park (Cheonsan Central Church) · December 2026 · English edition</span><span>cheonsan1.github.io/commentary-extractor</span></div>
 </section>
 
 <!-- 2. At a glance -->
 <section class="sheet">
   <h2>At a glance</h2>
-  <p>When the app opens, <b>Bible text</b> is at the top, the <b>three commentaries</b> below it, and <b>Upload a commentary PDF</b> at the bottom.</p>
+  <p>When the app opens, <b>Bible text</b> is at the top, the <b>three commentaries</b> below it, and <b>Upload your own PDF · EPUB</b> at the bottom.</p>
   <figure>
     <img src="img/home-en.png" alt="Home screen">
-    <figcaption>Home — Bible text · Calvin · Keil &amp; Delitzsch · Matthew Henry · Upload a PDF</figcaption>
+    <figcaption>Home — Bible text · Calvin · Keil &amp; Delitzsch · Matthew Henry · Upload your own PDF · EPUB</figcaption>
   </figure>
   <table>
     <tr><th style="width:34%">Menu</th><th>What it does</th></tr>
@@ -48,10 +50,10 @@
     <tr><td><b>Calvin</b></td><td>Extract books and chapters from Calvin’s 48-volume set (including the Harmony of the Law and Gospels).</td></tr>
     <tr><td><b>Keil &amp; Delitzsch</b></td><td>Extract from the commentary covering all 39 Old Testament books.</td></tr>
     <tr><td><b>Matthew Henry</b></td><td>Extract from the commentary covering all 66 books of the Bible.</td></tr>
-    <tr><td><b>Upload a PDF</b></td><td>Upload your own commentary PDF, index its books and chapters, and extract only what you need.</td></tr>
+    <tr><td><b>Upload PDF · EPUB</b></td><td>Upload your own PDF or EPUB, find books and chapters, and extract only what you need. PDFs without an outline can be split by page ranges; scanned PDFs can be read with OCR.</td></tr>
   </table>
-  <div class="note"><b>Everything is created in your browser.</b> Uploaded PDFs are never sent to a server, and downloads are saved to your device’s Downloads folder.</div>
-  <div class="foot"><span>At a glance</span><span>1 / 6</span></div>
+  <div class="note"><b>Everything is created in your browser.</b> Uploaded PDFs and EPUBs are never sent to a server, and downloads are saved to your device’s Downloads folder.</div>
+  <div class="foot"><span>At a glance</span><span>1 / 10</span></div>
 </section>
 
 <!-- 3. Commentary -->
@@ -90,7 +92,7 @@
     <figcaption>Chapter range → quick picks → format → files → cover → download</figcaption>
   </figure>
   <div class="note"><b>Preview</b> and <b>Copy</b> let you check the text before saving. On iPhone or iPad, open the file from <b>Files → Downloads</b>.</div>
-  <div class="foot"><span>Commentaries</span><span>2 / 6</span></div>
+  <div class="foot"><span>Commentaries</span><span>2 / 10</span></div>
 </section>
 
 <!-- 4. Bible text -->
@@ -145,10 +147,163 @@
     <figcaption>File names, for example: 03_NKRV_Genesis_12.docx · 00_Comparison_Genesis_12.docx</figcaption>
   </figure>
   <div class="note"><b>An internet connection is needed.</b> The text is fetched live from each publisher’s website. If many people on the same Wi-Fi create files at once, the service may pause briefly — successful versions stay cached, so just press again a little later.</div>
-  <div class="foot"><span>Bible text</span><span>3 / 6</span></div>
+  <div class="foot"><span>Bible text</span><span>3 / 10</span></div>
 </section>
 
-<!-- 5. Offline -->
+<!-- 5. EPUB -->
+<section class="sheet">
+  <h2>Uploading an EPUB — three steps</h2>
+  <p class="lead">A DRM-free EPUB book’s table of contents lets you choose just the items you need and save them as Word or Markdown.</p>
+
+  <div class="step">
+    <div class="num">1</div>
+    <div>
+      <h3>Upload the file</h3>
+      <p>Tap <b>Upload a commentary PDF or EPUB</b> at the bottom of the home screen and choose an <b>EPUB</b> file. You can also <b>drag and drop</b> the file onto the page.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">2</div>
+    <div>
+      <h3>Check the contents and choose items</h3>
+      <p>The app shows the <b>bibliographic details</b> read from the EPUB — title, author, publisher and rights. It reads both <b>NCX</b> (EPUB2) and <b>EPUB3 nav</b> tables of contents; if there is none, it builds chapters from the page titles. Use <b>Select all</b>, the item checkboxes, or <b>From item ~ To item → Select range</b>.</p>
+    </div>
+  </div>
+
+  <figure>
+    <img src="img/epub-en.png" alt="EPUB upload screen">
+    <figcaption>Items found in the contents — Select all · item checkboxes · From–To range · format, files and cover</figcaption>
+  </figure>
+
+  <div class="step">
+    <div class="num">3</div>
+    <div>
+      <h3>Choose the format and download</h3>
+      <p>Choose <b>Markdown · Word .docx · Word .doc</b>, and <b>Combined single file</b> or <b>Per-chapter ZIP</b>. With <b>Include cover &amp; copyright front page</b> on, the EPUB’s bibliographic details go on the first page. <b>Copy</b> and <b>Preview</b> let you check the text before saving.</p>
+    </div>
+  </div>
+
+  <div class="note"><b>DRM-protected EPUBs cannot be opened.</b> If the app says the book is protected by DRM/encryption, please upload a DRM-free EPUB. An EPUB with only obfuscated fonts reads normally. EPUBs are processed inside your browser and are never sent to a server.</div>
+  <div class="foot"><span>Uploading an EPUB</span><span>4 / 10</span></div>
+</section>
+
+<!-- 6. Your own PDF — finding chapters -->
+<section class="sheet">
+  <h2>Your own PDF — finding chapters</h2>
+  <p class="lead">Upload a commentary or book PDF and the app finds its books and chapters, so you can pick them just like a built-in commentary.</p>
+
+  <div class="step">
+    <div class="num">1</div>
+    <div>
+      <h3>Upload a PDF</h3>
+      <p>Tap <b>Upload a commentary PDF or EPUB</b> at the bottom of the home screen and choose a PDF, or drag and drop the file onto the page.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">2</div>
+    <div>
+      <h3>It reads the built-in outline first</h3>
+      <p>If the PDF has <b>bookmarks (an outline)</b>, the app indexes books and chapters from them right away.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">3</div>
+    <div>
+      <h3>Without an outline, it finds chapters in the text</h3>
+      <p>If there is no outline, the app <b>scans the whole text</b> and detects headings such as <b>Chapter 1 · Part 2 · I. · Preface · Introduction · Prologue · Appendix</b>, grouping them as <b>Detected sections</b>.</p>
+    </div>
+  </div>
+
+  <figure>
+    <img src="img/pdf-chapters-en.png" alt="Chapters detected in a PDF">
+    <figcaption>‘Detected sections’ — choose From chapter and To chapter, then download in the same formats as a built-in commentary.</figcaption>
+  </figure>
+
+  <p><b>Saving</b> — open <b>Detected sections</b>, choose the chapters, then set the format (Markdown · Word .docx · Word .doc), files (Combined single file · Per-chapter ZIP) and cover, and use <b>Download · Copy · Preview</b>.</p>
+  <div class="note"><b>Only the pages of the chapters you choose are read when you download.</b> So even a PDF with more than 10,000 pages can be extracted quickly. The indexed list stays in this browser; choose the same file again next time to open it right away.</div>
+  <div class="foot"><span>Your own PDF</span><span>5 / 10</span></div>
+</section>
+
+<!-- 7. A PDF with no outline — page ranges -->
+<section class="sheet">
+  <h2>A PDF with no outline — split by page ranges</h2>
+  <p class="lead">Even when there is neither an outline nor a chapter heading, you are not stuck: cut the PDF into page ranges and download them like chapters.</p>
+
+  <div class="step">
+    <div class="num">1</div>
+    <div>
+      <h3>Type the page ranges</h3>
+      <p>In <b>Page ranges</b>, write <b>1-20, 21-40</b>. Separate several ranges with commas or new lines, then press <b>Split by these ranges</b> — each range becomes a chapter.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">2</div>
+    <div>
+      <h3>Or split every N pages</h3>
+      <p>Enter a number under <b>Split every N pages</b> and press <b>Split</b> — the PDF is cut from page 1 in chunks of that size. For example, 20 pages each → pp. 1–20, 21–40, …</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">3</div>
+    <div>
+      <h3>Choose ‘Page ranges’ → chapters and download</h3>
+      <p>Open <b>Page ranges</b>, pick the ranges you need and save them in the usual formats. Even for a PDF with an outline, you can open this screen from the <b>Split pages manually</b> link on the book screen.</p>
+    </div>
+  </div>
+
+  <figure>
+    <img src="img/pdf-tools-en.png" alt="Splitting a PDF into pages">
+    <figcaption>A PDF with no outline or chapter headings — page ranges · split every N pages · scanned OCR</figcaption>
+  </figure>
+
+  <div class="note"><b>When does this screen open?</b> It opens automatically when you upload a PDF with no outline and no chapter headings (or a scanned PDF). Page numbers can only be entered from 1 to the total number of pages, and a message appears right away if the format is wrong.</div>
+  <div class="foot"><span>A PDF with no outline</span><span>6 / 10</span></div>
+</section>
+
+<!-- 8. Scanned PDF — OCR -->
+<section class="sheet">
+  <h2>Scanned PDF — reading the text (OCR)</h2>
+  <p class="lead">A scanned image PDF has no text layer, but the app can read the letters, find chapters and turn them into documents.</p>
+
+  <div class="step">
+    <div class="num">1</div>
+    <div>
+      <h3>Scanned PDFs are detected automatically</h3>
+      <p>When you upload a PDF that has almost no text, the app shows <b>“This looks like a scanned (image) PDF”</b> and opens the OCR screen.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">2</div>
+    <div>
+      <h3>Choose the language and pages</h3>
+      <p>Choose <b>Korean + English · Korean · English</b>, then enter the <b>Pages to read</b> (e.g. 1-5). Up to <b>30 pages</b> can be read in one run.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">3</div>
+    <div>
+      <h3>Press ‘Run OCR on these pages’</h3>
+      <p>If chapter headings are found, they appear as <b>Detected sections</b>; otherwise split by page ranges and the document will contain the <b>OCR text</b>. You can also split by page ranges <b>without running OCR</b>.</p>
+    </div>
+  </div>
+
+  <figure>
+    <img src="img/pdf-ocr-en.png" alt="Scanned PDF OCR screen">
+    <figcaption>Scanned PDF — language · pages to read · Run OCR on these pages</figcaption>
+  </figure>
+
+  <div class="note"><b>The OCR engine is downloaded only when you press the button.</b> Because the OCR engine (Korean/English) is downloaded on first use, it needs an <b>internet connection</b>; OCR does not run offline (page-range splitting still works). More pages take longer.</div>
+  <div class="foot"><span>Scanned PDF · OCR</span><span>7 / 10</span></div>
+</section>
+
+<!-- 9. Offline -->
 <section class="sheet">
   <h2>Using it offline</h2>
   <p class="lead">In a mission field, on a flight, or anywhere without internet, you can still open the commentaries — two ways.</p>
@@ -185,39 +340,40 @@
     <tr><td><b>Updates</b></td><td>Automatic when you open the app</td><td>Download the new files</td></tr>
   </table>
 
-  <div class="note"><b>Bible text still needs internet.</b> The versions are fetched live from the publishers’ websites. Uploading your own PDF is available in the online app only. The offline editions contain the three commentaries.</div>
-  <div class="foot"><span>Using it offline</span><span>4 / 6</span></div>
+  <div class="note"><b>Bible text and OCR need internet.</b> Versions are fetched live from the publishers’ websites, and the OCR engine is downloaded when you press the button. Uploading your own PDF or EPUB works offline too once the app is installed (files never leave the browser). The offline HTML edition contains the three commentaries.</div>
+  <div class="foot"><span>Using it offline</span><span>8 / 10</span></div>
 </section>
 
-<!-- 6. PDF, tips, FAQ -->
+<!-- 10. Tips · FAQ -->
 <section class="sheet">
-  <h2>Your own PDF · FAQ</h2>
-  <h3>Upload your own commentary</h3>
-  <p>Tap <b>Upload a commentary PDF</b> at the bottom of the home screen and choose a PDF. The app reads its built-in outline and indexes books and chapters in a second. After that, use it just like a built-in commentary — book → chapters → download. The list stays in this browser for next time.</p>
-
-  <h3>Frequently asked questions</h3>
-  <table>
-    <tr><th style="width:30%">Situation</th><th>What to do</th></tr>
-    <tr><td>A book is grey</td><td>That commentary does not cover it. Choose another commentary, or upload it as a PDF.</td></tr>
-    <tr><td>Download does not start</td><td>Allow downloads in your browser. On iPhone/iPad, check <b>Files → Downloads</b>.</td></tr>
-    <tr><td>One version fails</td><td>The publisher’s site did not respond for a moment. Press again shortly; versions that already succeeded are skipped.</td></tr>
-    <tr><td>Many chapters are slow</td><td>The app fetches each version × chapter separately. Making only the chapters you need is faster.</td></tr>
-    <tr><td>I want English output</td><td>Tap <b>English</b> at the top right. The screen, file names and document titles become English; the Bible text itself stays as it is.</td></tr>
-    <tr><td>Word will not open it</td><td>.docx opens in Word, Hangul, or Google Docs. On a phone, choose “Open in Word” from the Files app.</td></tr>
-    <tr><td>No internet</td><td>Save the commentaries you need first with <b>Offline save</b>, or download the <b>offline HTML</b> (cheonsan1.github.io/commentary-offline) and double-click it.</td></tr>
-  </table>
-
+  <h2>Tips · Frequently asked questions</h2>
   <h3>Good ways to use it</h3>
   <ul>
     <li><b>Sermon preparation</b> — read the original languages (BHS · NA28) beside Korean and English in one comparison table.</li>
     <li><b>Study notes</b> — download commentary chapters as Markdown and paste them into your notes app or Notion.</li>
+    <li><b>From your own books</b> — upload an EPUB or PDF book and save only the items you need as Word or Markdown.</li>
     <li><b>Teaching and sharing</b> — save the chapters you need as Word files to print or share.</li>
   </ul>
-  <div class="note"><b>Browser storage:</b> clearing your browser’s site data also clears the list of uploaded PDFs. Your files are not deleted — just upload the same PDF again.</div>
-  <div class="foot"><span>Your own PDF · FAQ</span><span>5 / 6</span></div>
+
+  <h3>Frequently asked questions</h3>
+  <table>
+    <tr><th style="width:30%">Situation</th><th>What to do</th></tr>
+    <tr><td>A book is grey</td><td>That commentary does not cover it. Choose another commentary, or upload it as a PDF or EPUB.</td></tr>
+    <tr><td>Download does not start</td><td>Allow downloads in your browser. On iPhone/iPad, check <b>Files → Downloads</b>.</td></tr>
+    <tr><td>One version fails</td><td>The publisher’s site did not respond for a moment. Press again shortly; versions that already succeeded are skipped.</td></tr>
+    <tr><td>Many chapters are slow</td><td>The app fetches each version × chapter separately. Making only the chapters you need is faster.</td></tr>
+    <tr><td>An EPUB will not open</td><td>EPUBs protected by DRM (encryption) cannot be extracted. Upload a DRM-free EPUB. An EPUB with only obfuscated fonts reads normally.</td></tr>
+    <tr><td>No chapters found in my PDF</td><td>The PDF has no outline and no chapter headings. Split it by page ranges (e.g. 1-20, 21-40) or every N pages.</td></tr>
+    <tr><td>My scanned PDF has no text</td><td>In OCR, choose the language and page range, then press <b>Run OCR on these pages</b>. It needs internet and up to 30 pages at a time.</td></tr>
+    <tr><td>I want English output</td><td>Tap <b>English</b> at the top right. The screen, file names and document titles become English; the Bible text itself stays as it is.</td></tr>
+    <tr><td>Word will not open it</td><td>.docx opens in Word, Hangul, or Google Docs. On a phone, choose “Open in Word” from the Files app.</td></tr>
+    <tr><td>No internet</td><td>Save the commentaries you need first with <b>Offline save</b>, or download the <b>offline HTML</b> (cheonsan1.github.io/commentary-offline) and double-click it. Bible text and scanned OCR need internet.</td></tr>
+  </table>
+  <div class="note"><b>Browser storage:</b> clearing your browser’s site data also clears the list of uploaded PDFs. Your files are not deleted — just upload the same file again (EPUBs leave no list).</div>
+  <div class="foot"><span>Tips · FAQ</span><span>9 / 10</span></div>
 </section>
 
-<!-- 7. Copyright & sharing -->
+<!-- 11. Copyright & sharing -->
 <section class="sheet">
   <h2>Copyright and sharing</h2>
   <h3>Commentaries</h3>
@@ -226,15 +382,18 @@
   <h3>Bible text</h3>
   <p>BHS, ESV, NKRV, NA28 and RNKSV are copyrighted by their publishers. This app does not store the text — it fetches it live from the publishers’ websites and is intended for <b>personal sermon preparation and study</b>. Please do not republish or redistribute downloaded text.</p>
 
+  <h3>Your own PDF and EPUB files</h3>
+  <p>Files you upload are processed only inside this browser and are never sent to a server. The app does not keep the contents of uploaded files; only the index list for PDFs stays in this browser. Please upload only files you have the right to use.</p>
+
   <h3>Sharing</h3>
   <p>Anyone can use this app for free with just the link. Share the address and QR code with your church, mission field, or study group.</p>
   <div class="url">cheonsan1.github.io/commentary-extractor/?lang=en</div>
 
   <h3>Questions · changes</h3>
-  <p>If something is unclear or you need a feature, please let Pastor Park Jae-deok know. The app and this guide keep improving.</p>
+  <p>If something is unclear or you need a feature, please let Pastor Jaedeok Park know. The app and this guide keep improving.</p>
 
-  <div class="note"><b>Guide version</b> December 2026 · English edition. The Korean guide is at <b>manual/ko.html</b> on the same site. This guide is also available as a <a href="manual-en.pdf">PDF</a>.</div>
-  <div class="foot"><span>Copyright and sharing</span><span>6 / 6</span></div>
+  <div class="note"><b>Guide version</b> December 2026 · English edition (2nd edition) · <b>Created by: Pastor Jaedeok Park (Cheonsan Central Church)</b>. The Korean guide is at <b>manual/ko.html</b> on the same site. This guide is also available as a <a href="manual-en.pdf">PDF</a>.</div>
+  <div class="foot"><span>Copyright and sharing</span><span>10 / 10</span></div>
 </section>
 
 </body>

@@ -165,8 +165,8 @@ def main():
     js(ctx, "var nt = BV.versionsFor('NT').map(function(v){return v.key});")
     ot = js_json(ctx, "ot")
     nt = js_json(ctx, "nt")
-    check(ot == ["BHS", "ESV", "GAE", "SAENEW"], "구약 역본: %s" % ot)
-    check(nt == ["ESV", "GAE", "NA28", "SAENEW"], "신약 역본: %s" % nt)
+    check(ot == ["BHS", "ESV", "GAE", "SAENEW", "THSV11"], "구약 역본: %s" % ot)
+    check(nt == ["ESV", "GAE", "NA28", "SAENEW", "THSV11"], "신약 역본: %s" % nt)
 
     def fname(code, passage, lang):
         js(ctx, "var P = BV.parsePassage(%s, 'ko').passage;" % json.dumps(passage))
@@ -183,6 +183,12 @@ def main():
           "시편 단수 표기: " + fname("SAENEW", "시 23", "en"))
     check(fname("NA28", "마 1", "ko") == "04_NA28_마태복음_1.docx",
           "NA28 한국어 이름: " + fname("NA28", "마 1", "ko"))
+    check(fname("THSV11", "시편 1", "ko") == "06_태국어_표준역_시편_1.docx",
+          "THSV11 한국어 파일 이름: " + fname("THSV11", "시편 1", "ko"))
+    check(fname("THSV11", "Psalm 1", "en") == "06_THSV11_Psalm_1.docx",
+          "THSV11 영어 파일 이름: " + fname("THSV11", "Psalm 1", "en"))
+    check(js_json(ctx, "BV.VERSION_BY_KEY['THSV11'].def === false"),
+          "THSV11 은 기본 선택이 아니다(def:false)")
 
     js(ctx, "var PC = BV.parsePassage('창세기 12', 'ko').passage;")
     cmp_ko = js(ctx, "BV.comparisonFileName(PC, 'ko')")
@@ -198,7 +204,29 @@ def main():
     bhs = js(ctx, "BV.sourceUrl(BV.VERSION_BY_KEY['BHS'], PC.book, 12)")
     check("book=jnh" in jon, "요나서는 jnh: " + jon)
     check(psa == "https://biblehub.com/esv/psalms/23.htm", "Bible Hub 주소: " + psa)
-    check(bhs == "https://www.die-bibel.de/en/bible/BHS/GEN.12", "die-bibel 주소: " + bhs)
+    check(bhs == "https://catholiclibrary.org/bible/view?chunk.id=00000025&docId=Gen.bhs.html",
+          "BHS(catholiclibrary) 주소: " + bhs)
+    na28 = js(ctx, "BV.sourceUrl(BV.VERSION_BY_KEY['NA28'], BV.BOOK_BY_CODE['MAT'], 1)")
+    check(na28 == "https://bolls.life/get-text/NA28/40/1/", "NA28(bolls.life) 주소: " + na28)
+    th = js(ctx, "BV.sourceUrl(BV.VERSION_BY_KEY['THSV11'], PPS.book, 1)")
+    check(th == "https://www.bible.com/bible/174/PSA.1.THSV11", "THSV11(bible.com) 주소: " + th)
+    # 히브리어(원문) 번호 ↔ 한국어 번호 맞춤
+    js(ctx, "var OJ = BV.parsePassage('요엘 2:28', 'ko').passage;")
+    js(ctx, "var OM = BV.parsePassage('말라기 4', 'ko').passage;")
+    jol2 = js_json(ctx, "BV.bhsOrgChaps('JOL', 2)")
+    jol3 = js_json(ctx, "BV.bhsOrgChaps('JOL', 3)")
+    mal4 = js_json(ctx, "BV.bhsOrgChaps('MAL', 4)")
+    check(jol2 == [2, 3], "요엘 2장 → 히브리어 2·3장: %s" % jol2)
+    check(jol3 == [4], "요엘 3장 → 히브리어 4장: %s" % jol3)
+    check(mal4 == [3], "말라기 4장 → 히브리어 3장: %s" % mal4)
+    j228 = js_json(ctx, "BV.bhsEngToOrg('JOL', 2, 28)")
+    m41 = js_json(ctx, "BV.bhsEngToOrg('MAL', 4, 1)")
+    check(j228 == [3, 1], "요엘 2:28 → 히브리어 3:1: %s" % j228)
+    check(m41 == [3, 19], "말라기 4:1 → 히브리어 3:19: %s" % m41)
+    title = js_json(ctx, "BV.bhsOrgToEng('PSA', 51, 1)")
+    check(title is None, "시편 51편 첫 절(표제)은 번호 없음: %s" % title)
+    g321 = js_json(ctx, "BV.bhsOrgToEng('GEN', 32, 1)")
+    check(g321 == [31, 55], "창세기 히브리어 32:1 → 한국어 31:55: %s" % g321)
 
     # ---------------- 3) 역본별 문서
     print("[3] 역본별 Word 문서")

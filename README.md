@@ -49,41 +49,55 @@
 ## 성경 본문(역본) — 첫 화면의 ‘성경 본문’ 카드
 
 주석 추출과 별도로, **본문을 입력하면 역본별 Word 파일**을 만들어 줍니다.
-(원본: 사용자가 보낸 `Bible_Version_Generation` 파이썬 프로그램의 핵심 5역본을 웹으로 옮김)
+(원본: 사용자가 보낸 `Bible_Version_Generation` 파이썬 프로그램의 핵심 5역본에 태국어 표준역(THSV11)을 더해 6역본으로 웹에 옮김)
 
 | 번호 | 역본 | 사이트 | 범위 |
 |---|---|---|---|
-| 01 | BHS (히브리어) | die-bibel.de (독일성서공회) | 구약 |
+| 01 | BHS (히브리어) | catholiclibrary.org (BHS) → 막힌 곳은 bolls.life (WLC) | 구약 |
 | 02 | ESV | biblehub.com | 전체 |
 | 03 | 개역개정 NKRV | bskorea.or.kr (대한성서공회) | 전체 |
-| 04 | NA28 (헬라어) | die-bibel.de (독일성서공회) | 신약 |
+| 04 | NA28 (헬라어) | bolls.life (JSON 직접 호출) | 신약 |
 | 05 | 새번역 RNKSV | bskorea.or.kr (대한성서공회) | 전체 |
+| 06 | 태국어 표준역 THSV11 | bible.com / YouVersion | 전체 |
 
 - **본문 입력**: `창세기 12` · `창 12:1-9` · `창 12-13` · `마 1` · `Gen 12` · `1 Sam 3:1-10` · `시 23` · `Song of Songs 2`.
   입력하는 동안 책·장·구약/신약을 바로 알아보고, 구약이면 NA28, 신약이면 BHS 를 선택할 수 없게 합니다.
 - **파일 이름**: 한국어 `03_개역개정_창세기_12.docx` · `00_비교_창세기_12.docx`,
   영어 `03_NKRV_Genesis_12.docx` · `00_Comparison_Genesis_12.docx` (원본 `i18n.py` 규칙 그대로).
   영어 모드에서도 한국어 본문 글자는 그대로 둡니다(역본 본문은 번역하지 않음).
-- **비교표**: 고른 역본 2~5개를 절 단위로 나란히. 3개까지는 세로, 4개부터는 가로 A4,
+- **비교표**: 고른 역본 2~5개를 절 단위로 나란히(구약은 NA28, 신약은 BHS 가 꺼져 있어 한 본문에서 실제로는 최대 5개). 3개까지는 세로, 4개부터는 가로 A4,
   머리행 반복·소제목 회색 띠(병합 셀)·고정 열 너비.
 - **내려받기**: 파일별 버튼 + ‘ZIP으로 모두 받기’(iPad 사파리에서도 개별 다운로드 가능).
 - **문서 서식**: A4, 여백 2.2/2.0cm, 맑은 고딕 11pt·줄간격 1.3, 제목 16pt, 장 제목 13pt,
   절 번호는 파란 위첨자(한국어 역본은 굵은 파란 번호), 각주 목록 회색, 출처·원문 주소.
-  히브리어는 문단 `w:bidi`·런 `w:rtl`·오른쪽 정렬·SBL Hebrew 14pt, 헬라어는 SBL Greek 12pt.
+  히브리어는 문단 `w:bidi`·런 `w:rtl`·오른쪽 정렬·SBL Hebrew 14pt, 헬라어는 SBL Greek 12pt, 태국어는 Tahoma 12pt.
 
 ### 데이터 경로 (왜 Jina Reader 를 거치나)
 
 정적 앱이라 출판사 사이트를 직접 `fetch` 하면 CORS 에 막힙니다. 그래서
 **Jina Reader**(`https://r.jina.ai/<원본 URL>`, 헤더 `X-Return-Format: html`)를 통해
 원본 HTML 을 받아 브라우저에서 파싱합니다. Jina 는 원 사이트 DOM 을 그대로 돌려주므로
-파서는 원본 파이썬 프로그램과 같은 규칙(대한성서공회 `#tdBible1`, die-bibel
-`ibep-bible-chapter`, Bible Hub `div.chap`)을 씁니다.
+파서는 원본 파이썬 프로그램과 같은 규칙(대한성서공회 `#tdBible1`, Bible Hub `div.chap`,
+bible.com(YouVersion) `data-usfm`)을 씁니다. bolls.life(NA28 · WLC)는 CORS 가 열려 있어
+JSON 을 Jina 없이 바로 받습니다.
 
 - 원본 URL
   - 대한성서공회 `…/korbibReadpage.php?version=GAE|SAENEW&book=<USFM 소문자>&chap=N&sec=1` (요나서는 `jnh`)
   - Bible Hub `https://biblehub.com/esv/<book>/<chap>.htm`
-  - die-bibel.de `https://www.die-bibel.de/en/bible/<BHS|NA28>/<USFM>.<chap>`
-- 요청 시작 간격 1.2초 이상, 동시 3개, 실패 시 4초 뒤 1회 재시도, (역본×장) 결과는 세션 캐시.
+  - BHS `https://catholiclibrary.org/bible/view?chunk.id=<8자리>&docId=<책>.bhs.html` (장이 하나 늘 때마다 chunk.id 가 2씩 커짐 — 책별 문서 이름과 첫 chunk.id 는 `CATHLIB` 표)
+  - WLC 폴백 `https://bolls.life/get-text/WLC/<1~39>/<장>/`
+  - NA28 `https://bolls.life/get-text/NA28/<40~66>/<장>/` (직접 호출)
+  - THSV11 `https://www.bible.com/bible/174/<USFM>.<장>.THSV11`
+- 요청 시작 간격 1.2초 이상, 동시 3개, 실패 시 4초 뒤 1회 재시도(한도 초과 429 면 12초 뒤),
+  60초에 Jina 요청 16회까지만 보냄, (역본×장) 결과는 세션 캐시.
+- **BHS 소스**: catholiclibrary.org 의 BHS 를 먼저 쓰고, 그 사이트에서 본문이 비거나 잘못
+  나오는 곳(전도서 · 아가 · 말라기 — 어느 장을 열어도 같은 장만 돌려줌 — 과 빠져 있는 2대하 36장)은
+  bolls.life 의 WLC 로 대신 받습니다. 출처 줄은 실제로 받은 쪽(catholiclibrary.org 또는 bolls.life WLC)을 적습니다.
+- **BHS 장·절 번호**: 히브리어 원문의 장·절 번호를 한국어(개신교) 번호에 맞춰 보여 줍니다
+  (`BHS_MAP`; Copenhagen Alliance versification-specification `eng → org`, CC BY-SA 4.0).
+  한국어 성경에만 있는 절(느 7:68 · 시 13:6 · 사 64:1 — 히브리어에서는 앞 절에 합쳐짐)은 그 절이 빠지고,
+  히브리어에만 있는 절(시편 표제 등)은 번호 없이 제목 줄로 들어갑니다.
+- **NA28**: bolls.life 본문의 비평 기호(`<sup>⸀</sup>` 등)는 빼고, 단어를 묶는 대괄호 `[ ]`는 그대로 둡니다.
 - 사이트 구조가 바뀌면 그 역본만 실패하고 화면에 사유가 나옵니다.
 - 본문은 어디에도 저장하지 않습니다(실시간 요청만, 저장소에 본문 데이터 없음).
 
@@ -93,7 +107,7 @@
   `assets/bible.js` 의 `sourceUrl()`·`parseChapter()` 에 확장 지점만 남겨 두었습니다.
 - **Jina 무료 한도**(대략 20회/분): 장이 많은 본문을 한꺼번에 만들면 일부 역본이 실패할 수 있습니다.
   잠시 뒤 다시 누르면 캐시된 것은 건너뛰고 실패한 것만 다시 가져옵니다.
-- 히브리어 절 번호는 원본 프로그램과 같이 BHS 의 장·절 번호를 따릅니다(시편 표제 = 1절 등).
+- 히브리어 본문은 한국어 성경의 장·절 번호에 맞춰 보여 줍니다(위 `BHS_MAP`). BHS 는 39권의 장 범위를 넘는 장 번호를 넣으면 그 역본만 "장을 찾지 못했습니다"로 실패합니다.
 - 각 역본 본문의 저작권은 출판사에 있습니다. 개인 설교 준비·주해용으로만 쓰십시오.
 
 ## 한국어 / English 이중언어

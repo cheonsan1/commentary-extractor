@@ -144,7 +144,7 @@ python3 serve.py            # http://localhost:8000
 index.html              화면 뼈대
 assets/style.css        스타일
 assets/lib.js           공용 로직(문서 생성·목차 인덱싱·텍스트 정리) — DOM 의존 없음
-assets/bible.js         성경 본문: 본문 해석·역본 5종·출판사 HTML 파서·역본/비교표 문서·실시간 가져오기
+assets/bible.js         성경 본문: 본문 해석·역본 6종·원문 페이지 파서·역본/비교표 문서·실시간 가져오기
 assets/app.js           화면 동작(fetch·IndexedDB·pdf.js·성경 본문 화면·PDF 페이지 나누기·OCR·EPUB)
 assets/epub.js          EPUB 읽기(container·OPF·NCX/nav·spine) · HTML→구조 보존 텍스트 · DRM 감지
 vendor/pdf.min.js       pdf.js 3.11.174 (UMD)

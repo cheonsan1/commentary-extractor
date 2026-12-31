@@ -783,7 +783,7 @@ var BV = (function () {
 
   function parseNa28(body, book, chap, url, lang) {
     var verses = parseBollsVerses(body, true);
-    if (!verses.length) throw err(verses.length ? 'errNaNone' : 'errNaArea', lang);
+    if (!verses.length) throw err('errNaNone', lang);
     var ch = new Chapter(url);
     ch.heading = book.en + ' ' + chap;
     for (var i = 0; i < verses.length; i++) {
